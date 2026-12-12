@@ -62,8 +62,6 @@ export const useBrandingStore = create<BrandingState>((set) => ({
         set({
           websiteName: data.website_name || 'ThrobTech',
           websiteTitle: data.website_title || 'ThrobTech - Conversational CRM & Marketing Platform',
-          websiteLogo: data.website_logo || defaultLogo,
-          websiteFavicon: data.website_favicon || defaultFavicon,
           integrationTitle: data.integration_title || DEFAULT_INTEGRATION_TITLE,
           integrationLogos: (Array.isArray(parsedLogos) && parsedLogos.length > 0) ? parsedLogos : DEFAULT_INTEGRATION_LOGOS,
         });
@@ -73,15 +71,6 @@ export const useBrandingStore = create<BrandingState>((set) => ({
           document.title = data.website_title;
         }
 
-        // Update Favicon Link
-        let faviconLink = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
-        if (!faviconLink) {
-          faviconLink = document.createElement('link');
-          faviconLink.rel = 'icon';
-          document.getElementsByTagName('head')[0].appendChild(faviconLink);
-        }
-        faviconLink.type = 'image/png';
-        faviconLink.href = data.website_favicon || defaultFavicon;
       }
     } catch (error) {
       console.warn('Failed to load branding settings, using defaults.', error);
