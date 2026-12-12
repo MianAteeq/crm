@@ -32,30 +32,30 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-semibold transition-all duration-200 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98]';
+      'inline-flex items-center justify-center font-medium transition-colors duration-150 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/40 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98]';
 
     const variants = {
       primary:
-        'bg-[#166534] hover:bg-[#14532d] active:bg-[#0f3d21] text-white shadow-sm hover:shadow-[#166534]/20 border border-transparent',
+        'bg-[#166534] hover:bg-[#14532d] active:bg-[#0f3d21] text-white border border-transparent',
       secondary:
-        'bg-white hover:bg-[#F0FDF4] active:bg-emerald-50 text-[#12263A] hover:text-[#166534] border border-slate-200 hover:border-[#bbf7d0] shadow-xs',
+        'bg-white hover:bg-[#f5f5f4] active:bg-[#e7e5e4] text-[#12263A] border border-[#e7e5e4] hover:border-[#d6d3d1] shadow-xs',
       outline:
-        'bg-transparent hover:bg-[#F0FDF4] text-[#12263A] hover:text-[#166534] border border-slate-200 hover:border-[#bbf7d0]',
+        'bg-transparent hover:bg-[#f5f5f4] text-[#12263A] border border-[#e7e5e4] hover:border-[#d6d3d1]',
       ghost:
-        'bg-transparent hover:bg-[#F0FDF4] text-[#57534E] hover:text-[#166534] active:bg-emerald-50/80 border border-transparent',
+        'bg-transparent hover:bg-[#f5f5f4] text-[#57534E] hover:text-[#12263A] border border-transparent',
       danger:
-        'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white shadow-sm hover:shadow-rose-600/20 border border-transparent',
+        'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white border border-transparent',
       success:
-        'bg-[#22C55E] hover:bg-emerald-600 active:bg-emerald-700 text-white shadow-sm hover:shadow-emerald-500/20 border border-transparent',
+        'bg-[#166534] hover:bg-[#14532d] active:bg-[#0f3d21] text-white border border-transparent',
     };
 
     const sizes = {
-      xs: 'h-7 px-2.5 text-[11px] gap-1 rounded-lg',
-      sm: 'h-8.5 px-3.5 text-xs gap-1.5 rounded-xl',
-      md: 'h-10 px-4.5 text-xs sm:text-sm gap-2 rounded-xl',
-      lg: 'h-11.5 px-5.5 text-sm sm:text-base gap-2.5 rounded-xl font-bold',
+      xs: 'h-7 px-2.5 text-xs gap-1 rounded-md',
+      sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+      md: 'h-9 px-4 text-sm gap-2 rounded-lg',
+      lg: 'h-10 px-5 text-sm gap-2 rounded-lg',
       'icon-sm': 'w-8 h-8 p-0 rounded-lg',
-      icon: 'w-10 h-10 p-0 rounded-xl',
+      icon: 'w-9 h-9 p-0 rounded-lg',
     };
 
     return (

@@ -95,65 +95,38 @@ function KpiCard({
   value,
   change,
   positive = true,
-  icon: Icon,
-  accent,
-  spark,
   index = 0,
 }: {
   label: string;
   value: string;
   change: string;
   positive: boolean;
-  icon: any;
-  accent: string;
-  spark: number[];
+  icon?: any;
+  accent?: string;
+  spark?: number[];
   index?: number;
   key?: string;
 }) {
-  const sparkData = spark.map((v, i) => ({ i, v }));
-  const gradId = `spark-${label.replace(/\s+/g, '')}`;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4, ease: 'easeOut' }}
-      className="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 p-5 flex flex-col h-full"
+      transition={{ delay: index * 0.04, duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="bg-white rounded-xl border border-[#e7e5e4] shadow-xs p-4 flex flex-col justify-between h-full"
     >
-      <div className="flex items-center justify-between mb-4 shrink-0">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center"
-          style={{ backgroundColor: `${accent}14`, color: accent }}
-        >
-          <Icon size={18} strokeWidth={2.2} />
-        </div>
+      <p className="text-xs font-medium text-[#57534E]">{label}</p>
+      <div className="mt-3 flex items-baseline justify-between gap-2">
+        <h2 className="text-2xl font-medium text-[#12263A] tracking-tight tabular-nums leading-none">{value}</h2>
         {change && (
-          <div
+          <span
             className={cn(
-              'flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0',
-              positive ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'
+              'font-mono text-xs font-medium tabular-nums shrink-0',
+              positive ? 'text-[#166534]' : 'text-rose-600'
             )}
           >
-            {positive ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
             {change}
-          </div>
+          </span>
         )}
-      </div>
-      <p className="text-[13px] font-medium text-slate-500 flex-1">{label}</p>
-      <div className="flex items-end justify-between gap-2 mt-1 shrink-0">
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">{value}</h2>
-        <div className="w-20 h-9 -mb-1 shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={sparkData} margin={{ top: 4, bottom: 0, left: 0, right: 0 }}>
-              <defs>
-                <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={accent} stopOpacity={0.35} />
-                  <stop offset="100%" stopColor={accent} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <Area type="monotone" dataKey="v" stroke={accent} strokeWidth={2} fill={`url(#${gradId})`} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
       </div>
     </motion.div>
   );
@@ -162,10 +135,10 @@ function KpiCard({
 /* ---------------------------------- Section header ---------------------------------- */
 function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 mb-6">
+    <div className="flex items-center justify-between gap-4 mb-5">
       <div>
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-        {subtitle && <p className="text-[13px] text-slate-500 mt-0.5">{subtitle}</p>}
+        <h3 className="text-base font-medium text-[#12263A]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#57534E] mt-0.5">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -486,8 +459,7 @@ export default function Dashboard() {
     const last = (() => {
       if (c.lastMessage?.type && c.lastMessage.type !== 'text') {
         const typeStr = c.lastMessage.type.charAt(0).toUpperCase() + c.lastMessage.type.slice(1);
-        const icon = c.lastMessage.type === 'image' ? '📷 ' : c.lastMessage.type === 'video' ? '🎥 ' : c.lastMessage.type === 'audio' ? '🎵 ' : '📁 ';
-        return `${icon}${typeStr}`;
+        return typeStr;
       }
       return c.lastMessage?.content || (isRtl ? 'لا توجد رسائل بعد' : 'No messages yet');
     })();
@@ -519,11 +491,11 @@ export default function Dashboard() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-medium text-[#12263A] tracking-tight">
             {t('app.dashboard.dashboard_overview_5a0e11', undefined, 'Dashboard Overview')}
           </h1>
-          <p className="text-[13px] text-slate-500 mt-1">
-            {t('app.dashboard.track_conversations_campaigns_and_conversions_in_rea_2afc5f', undefined, 'Track conversations, campaigns and conversions in real time.')}
+          <p className="text-sm text-[#57534E] mt-1">
+            {t('app.dashboard.track_conversations_campaigns_and_conversions_in_rea_2afc5f', undefined, 'Track conversations, campaigns and conversions in real time')}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -533,16 +505,16 @@ export default function Dashboard() {
               {t('app.dashboard.syncing_5c8b9e', undefined, 'Syncing')}
             </div>
           )}
-          <div className="flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-xs">
+          <div className="flex items-center gap-1 p-1 bg-white border border-[#e7e5e4] rounded-lg shadow-xs">
             {[30, 90].map((d) => (
               <button
                 key={d}
                 onClick={() => handleTimeRangeChange(d)}
                 className={cn(
-                  'h-8 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer select-none',
+                  'h-7 px-3 rounded-md text-xs font-medium transition-colors duration-150 cursor-pointer select-none tabular-nums',
                   timeRange === d
-                    ? 'bg-[#166534] text-white shadow-xs'
-                    : 'text-[#57534E] hover:text-[#12263A] hover:bg-[#F0FDF4]'
+                    ? 'bg-[#166534] text-white'
+                    : 'text-[#57534E] hover:text-[#12263A] hover:bg-[#f5f5f4]'
                 )}
               >
                 {d} {isRtl ? 'يوم' : 'Days'}
@@ -678,23 +650,23 @@ export default function Dashboard() {
                 <div
                   key={c.id}
                   onClick={() => navigate(`/inbox?select=${c.id}`)}
-                  className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 cursor-pointer transition-all group"
+                  className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#f5f5f4] cursor-pointer transition-colors duration-150 group"
                 >
                   <div className="relative shrink-0">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#12263A] to-[#166534] text-white flex items-center justify-center text-xs font-bold">
+                    <div className="w-9 h-9 rounded-full bg-[#12263A] text-white flex items-center justify-center text-xs font-medium">
                       {c.name.substring(0, 1).toUpperCase()}
                     </div>
-                    <span className={cn('absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white', statusDot(c.status))} />
+                    <span className={cn('absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white', statusDot(c.status))} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-semibold text-[#12263A] truncate">{c.name}</p>
-                      <span className="text-[11px] text-[#57534E] shrink-0">{c.time}</span>
+                      <p className="text-sm font-medium text-[#12263A] truncate">{c.name}</p>
+                      <span className="font-mono text-xs text-[#78716c] tabular-nums shrink-0">{c.time}</span>
                     </div>
                     <p className="text-xs text-[#57534E] truncate">{c.last}</p>
                   </div>
                   {c.unread > 0 && (
-                    <span className="shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-[#166534] text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-md bg-[#166534] text-white font-mono text-[11px] font-medium tabular-nums flex items-center justify-center">
                       {c.unread}
                     </span>
                   )}
@@ -714,25 +686,22 @@ export default function Dashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div className="bg-white rounded-xl border border-[#e7e5e4] shadow-xs p-5">
         <SectionHeader
           title={t('app.dashboard.quick_actions_2cc2b6', undefined, 'Quick Actions')}
           subtitle={t('app.dashboard.jump_into_your_most_common_workflows_64f0e0', undefined, 'Jump into your most common workflows')}
         />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {quickActions.map((a) => (
             <button
               key={a.label}
               onClick={() => navigate(a.to)}
-              className="flex flex-col items-center gap-3 p-5 rounded-2xl bg-white hover:bg-[#F0FDF4]/50 border border-slate-200/90 hover:border-[#bbf7d0] shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 group cursor-pointer active:scale-95"
+              className="flex flex-col items-center gap-2.5 p-4 rounded-xl bg-[#FAFAF9] hover:bg-[#f5f5f4] border border-[#e7e5e4] transition-colors duration-150 group cursor-pointer active:scale-[0.98]"
             >
-              <div
-                className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 shadow-xs"
-                style={{ backgroundColor: `${a.accent}14`, color: a.accent }}
-              >
-                <a.icon size={20} />
+              <div className="w-9 h-9 rounded-lg bg-white border border-[#e7e5e4] text-[#57534E] group-hover:text-[#166534] flex items-center justify-center transition-colors duration-150">
+                <a.icon size={18} strokeWidth={1.5} />
               </div>
-              <span className="text-xs font-bold text-[#12263A] group-hover:text-[#166534] text-center leading-tight transition-colors">{a.label}</span>
+              <span className="text-xs font-medium text-[#12263A] text-center leading-tight">{a.label}</span>
             </button>
           ))}
         </div>
@@ -741,17 +710,17 @@ export default function Dashboard() {
       {/* Campaign Performance + Contact Sources */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Campaign Performance Table */}
-        <div className="xl:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-6 pb-4 flex items-center justify-between">
+        <div className="xl:col-span-2 bg-white rounded-xl border border-[#e7e5e4] shadow-xs overflow-hidden flex flex-col">
+          <div className="p-5 pb-4 flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">{t('app.dashboard.campaign_performance_09c256', undefined, 'Campaign Performance')}</h3>
-              <p className="text-[13px] text-slate-500 mt-0.5">{t('app.dashboard.real_time_status_of_active_campaigns_bb14c4', undefined, 'Real-time status of active campaigns')}</p>
+              <h3 className="text-base font-medium text-[#12263A]">{t('app.dashboard.campaign_performance_09c256', undefined, 'Campaign Performance')}</h3>
+              <p className="text-xs text-[#57534E] mt-0.5">{t('app.dashboard.real_time_status_of_active_campaigns_bb14c4', undefined, 'Real-time status of active campaigns')}</p>
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="text-[11px] font-semibold uppercase text-slate-400 tracking-wide border-y border-slate-100 bg-slate-50/50">
+                <tr className="text-xs font-medium text-[#78716c] border-y border-[#e7e5e4] bg-[#FAFAF9]">
                   <th className="px-6 py-3">{t('app.dashboard.campaign_ae81e5', undefined, 'Campaign')}</th>
                   <th className="px-6 py-3">{t('app.dashboard.reach_48cef9', undefined, 'Reach')}</th>
                   <th className="px-6 py-3">{t('app.dashboard.conversion_b27cc9', undefined, 'Conversion')}</th>

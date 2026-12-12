@@ -24,7 +24,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { useBrandingStore } from '../../store/brandingStore';
 import { crmApi } from '../../services/crmApi';
-import logoImg from '../../assets/logo-2.png';
+import logoImg from '../../assets/throbtech-logo.svg';
 import { useI18n } from '../../i18n';
 import { LanguageSwitcher } from '../../components/common/LanguageSwitcher';
 import { cn } from '../../lib/utils';
@@ -138,7 +138,7 @@ export default function SignupPage() {
             <img 
               src={websiteLogo || logoImg} 
               alt={websiteName || 'ThrobTech'} 
-              className="h-10 md:h-11 w-auto max-w-[220px] object-contain shrink-0 transition-transform duration-300 group-hover:scale-105" 
+className={`h-10 md:h-11 w-auto max-w-[220px] object-contain shrink-0 transition-transform duration-300 group-hover:scale-105 ${(!websiteLogo || websiteLogo === logoImg) ? "brightness-0 invert" : ""}`}
             />
           </Link>
         </div>

@@ -19,7 +19,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useBrandingStore } from '../../store/brandingStore';
 import { useI18n } from '../../i18n';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
-import logoImg from '../../assets/logo-2.png';
+import lightLogoImg from '../../assets/throbtech-logo.svg';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -51,19 +51,19 @@ export default function Navbar() {
 
   return (
     <nav className={cn(
-      "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+      "fixed top-0 left-0 right-0 z-50 transition-colors duration-150",
       showTransparent
         ? "py-5 bg-transparent"
-        : "py-3 bg-[#12263A] border-b border-white/5 shadow-xl"
+        : "py-3.5 bg-[#12263A]/95 border-b border-white/10"
     )}>
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between gap-4">
 
-        {/* Sleek Logo & Brand */}
-        <Link to="/" className="flex items-center gap-2.5 group">
+        {/* Logo & Brand */}
+        <Link to="/" className="flex items-center shrink-0">
           <img
-            src={websiteLogo || logoImg}
+            src={websiteLogo || lightLogoImg}
             alt={websiteName || "ThrobTech"}
-            className="h-10 md:h-12 lg:h-13 w-auto max-w-[260px] object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
+className={cn("h-9 md:h-10 w-auto max-w-[200px] object-contain shrink-0", (!websiteLogo || websiteLogo === lightLogoImg) && "brightness-0 invert")}
           />
         </Link>
 
@@ -71,8 +71,11 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-8">
           <Link
             to="/"
-            className={cn("text-[16px] font-semibold leading-[24px] tracking-[0.2px] transition-colors duration-200",
-              showTransparent ? "text-slate-300 hover:text-white" : "text-slate-200 hover:text-white"
+            className={cn(
+              "text-sm font-medium transition-colors duration-150 py-1",
+              location.pathname === '/'
+                ? "text-white border-b-2 border-[#22C55E]"
+                : "text-white/80 hover:text-white"
             )}
           >
             {isRtl ? t('shared.footer.home', 'الرئيسية') : 'Home'}
@@ -80,43 +83,46 @@ export default function Navbar() {
 
           {/* Services Mega Dropdown */}
           <div
-            className="relative"
+            className="relative flex items-center"
             onMouseEnter={() => setIsServicesOpen(true)}
             onMouseLeave={() => setIsServicesOpen(false)}
           >
-            <button className={cn("text-[16px] font-semibold leading-[24px] tracking-[0.2px] transition-colors duration-200 flex items-center gap-1.5 focus:outline-none cursor-pointer py-2",
-              showTransparent ? "text-slate-300 hover:text-white" : "text-slate-200 hover:text-white"
+            <button className={cn(
+              "text-sm font-medium transition-colors duration-150 flex items-center gap-1 focus:outline-none cursor-pointer py-1",
+              location.pathname.startsWith('/services')
+                ? "text-white border-b-2 border-[#22C55E]"
+                : "text-white/80 hover:text-white"
             )}>
-              {t('shared.nav.services', 'Services')} <ChevronDown size={15} className={cn("transition-transform duration-200 opacity-70", isServicesOpen && "rotate-180")} />
+              {t('shared.nav.services', 'Services')} <ChevronDown size={14} strokeWidth={1.5} className={cn("transition-transform duration-150 opacity-75", isServicesOpen && "rotate-180")} />
             </button>
 
-            {/* Megamenu layout: Compact Premium */}
+            {/* Megamenu layout */}
             {isServicesOpen && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 z-50 w-[380px]">
-                <div className="bg-white rounded-2xl p-2.5 animate-in fade-in zoom-in-95 duration-200 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] ring-1 ring-slate-200/60 text-start flex flex-col gap-1">
-                  
+              <div className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50 w-[380px]">
+                <div className="bg-white rounded-xl p-2 shadow-md border border-[#e7e5e4] text-start flex flex-col gap-0.5">
+
                   {/* Services List */}
                   {servicesList.map((item) => (
                     <Link
                       key={item.label}
                       to={item.href}
                       onClick={() => setIsServicesOpen(false)}
-                      className="flex items-start gap-4 p-3.5 rounded-xl hover:bg-slate-50 transition-all duration-200 group/item"
+                      className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#f5f5f4] transition-colors duration-150 group/item"
                     >
-                      <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200/60 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 group-hover/item:border-indigo-200 group-hover/item:bg-indigo-50 group-hover/item:text-indigo-600 transition-colors duration-300">
-                        <item.icon size={18} className="group-hover/item:scale-110 transition-transform duration-300" />
+                      <div className="w-9 h-9 rounded-lg bg-[#FAFAF9] border border-[#e7e5e4] text-[#57534E] flex items-center justify-center shrink-0 mt-0.5 group-hover/item:border-[#bbf7d0] group-hover/item:bg-[#F0FDF4] group-hover/item:text-[#166534] transition-colors duration-150">
+                        <item.icon size={17} strokeWidth={1.5} />
                       </div>
                       <div>
-                        <span className="block text-[14px] font-bold text-slate-900 group-hover/item:text-indigo-600 transition-colors">{item.label}</span>
-                        <span className="block text-[12px] text-slate-500 leading-snug mt-0.5">{item.desc}</span>
+                        <span className="block text-sm font-medium text-[#12263A] group-hover/item:text-[#166534] transition-colors">{item.label}</span>
+                        <span className="block text-xs text-[#57534E] leading-snug mt-0.5">{item.desc}</span>
                       </div>
                     </Link>
                   ))}
-                  
+
                   {/* Bottom link inside services */}
-                  <div className="mt-1 pt-3 border-t border-slate-100 px-3 pb-1 flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-slate-500">{t('shared.services_menu.custom_solution', 'Need a custom solution?')}</span>
-                    <Link to="/pricing" className="text-[12px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 group/custom">
+                  <div className="mt-1 pt-2.5 border-t border-[#e7e5e4] px-3 pb-1 flex items-center justify-between">
+                    <span className="text-xs font-normal text-[#57534E]">{t('shared.services_menu.custom_solution', 'Need a custom solution?')}</span>
+                    <Link to="/pricing" className="text-xs font-medium text-[#166534] hover:text-[#14532d] flex items-center gap-1 group/custom">
                       {t('shared.services_menu.view_pricing', 'View Pricing')}
                       <span className={cn("transition-transform duration-300", isRtl ? "group-hover/custom:-translate-x-0.5" : "group-hover/custom:translate-x-0.5")}>{isRtl ? '←' : '→'}</span>
                     </Link>
@@ -129,8 +135,11 @@ export default function Navbar() {
 
           <Link
             to="/pricing"
-            className={cn("text-[16px] font-semibold leading-[24px] tracking-[0.2px] transition-colors duration-200",
-              showTransparent ? "text-slate-300 hover:text-white" : "text-slate-200 hover:text-white"
+            className={cn(
+              "text-sm font-medium transition-colors duration-150 py-1",
+              location.pathname === '/pricing'
+                ? "text-white border-b-2 border-[#22C55E]"
+                : "text-white/80 hover:text-white"
             )}
           >
             {t('shared.nav.pricing', {}, 'Pricing')}
@@ -138,45 +147,33 @@ export default function Navbar() {
 
           <Link
             to="/contact"
-            className={cn("text-[16px] font-semibold leading-[24px] tracking-[0.2px] transition-colors duration-200",
-              showTransparent ? "text-slate-300 hover:text-white" : "text-slate-200 hover:text-white"
+            className={cn(
+              "text-sm font-medium transition-colors duration-150 py-1",
+              location.pathname === '/contact'
+                ? "text-white border-b-2 border-[#22C55E]"
+                : "text-white/80 hover:text-white"
             )}
           >
             {t('shared.nav.contact', {}, 'Contact')}
           </Link>
         </div>
 
-        {/* Clean, High-Conversion CTA Buttons & Language Switcher */}
-        <div className="hidden md:flex items-center gap-3">
-          {/* Language Switcher */}
+        {/* CTA & Language Switcher */}
+        <div className="hidden md:flex items-center gap-4 shrink-0">
           <LanguageSwitcher variant="navbar" />
 
           <Link
             to={user ? "/dashboard" : "/login"}
-            className={cn("text-[16px] font-semibold leading-[24px] tracking-[0.2px] transition-colors duration-200",
-              showTransparent ? "text-slate-300 hover:text-white" : "text-slate-200 hover:text-white"
-            )}
+            className="text-sm font-medium text-white/90 hover:text-white transition-colors duration-150"
           >
             {t('shared.nav.login', {}, 'Login')}
           </Link>
           <Link
             to="/contact"
-            className={cn("px-5 py-2.5 border rounded-xl text-[15px] font-semibold tracking-[0.3px] transition-all duration-200",
-              showTransparent
-                ? "border-white/20 text-slate-200 hover:bg-white/5 hover:border-white/40"
-                : "border-slate-700 text-slate-200 hover:bg-slate-800 hover:border-slate-500"
-            )}
+            className="h-10 px-5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white text-sm font-semibold inline-flex items-center justify-center transition-colors duration-150 active:scale-[0.98]"
           >
             {t('shared.actions.bookDemo', {}, 'Book Demo')}
           </Link>
-          {!user && (
-            <Link
-              to="/signup"
-              className="px-6 py-2.5 bg-gradient-to-r from-[#166534] to-[#22C55E] text-white rounded-xl text-[15px] font-semibold tracking-[0.3px] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_4px_20px_rgba(22,101,52,0.25)] active:scale-97"
-            >
-              {t('shared.actions.startFreeTrial', {}, 'Start Free Trial')}
-            </Link>
-          )}
         </div>
 
         {/* Mobile menu controls */}
@@ -184,10 +181,10 @@ export default function Navbar() {
           <LanguageSwitcher variant="navbar" />
           {!user && (
             <Link
-              to="/signup"
-              className="px-3 py-1.5 bg-gradient-to-r from-[#166534] to-[#22C55E] text-white rounded-lg text-xs font-bold"
+              to="/contact"
+              className="px-3 py-1.5 bg-[#166534] text-white rounded-lg text-xs font-semibold"
             >
-              {t('shared.actions.startFreeTrial', {}, 'Start Free')}
+              {t('shared.actions.bookDemo', {}, 'Book Demo')}
             </Link>
           )}
           <button className={cn("focus:outline-none cursor-pointer p-1", showTransparent ? "text-white" : "text-slate-200")} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>

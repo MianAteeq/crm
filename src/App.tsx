@@ -42,7 +42,13 @@ import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
 import OnboardingPage from './pages/auth/OnboardingPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
-import { PrivacyPage, TermsPage } from './pages/public/LegalPages';
+import {
+  AccountDataDeletionPage,
+  LocalizedLegalRedirect,
+  PrivacyPage,
+  SupportPage,
+  TermsPage,
+} from './pages/public/LegalPages';
 
 // New Enhanced Pages
 import WhatsAppConnectPage from './pages/whatsapp/WhatsAppConnectPage';
@@ -162,6 +168,16 @@ export default function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
+        <Route path="/support" element={<SupportPage />} />
+        <Route path="/account-data-deletion" element={<AccountDataDeletionPage />} />
+        <Route path="/en/privacy" element={<LocalizedLegalRedirect locale="en" slug="privacy" />} />
+        <Route path="/en/terms" element={<LocalizedLegalRedirect locale="en" slug="terms" />} />
+        <Route path="/en/support" element={<LocalizedLegalRedirect locale="en" slug="support" />} />
+        <Route path="/en/account-data-deletion" element={<LocalizedLegalRedirect locale="en" slug="account-data-deletion" />} />
+        <Route path="/ar/privacy" element={<LocalizedLegalRedirect locale="ar-SA" slug="privacy" />} />
+        <Route path="/ar/terms" element={<LocalizedLegalRedirect locale="ar-SA" slug="terms" />} />
+        <Route path="/ar/support" element={<LocalizedLegalRedirect locale="ar-SA" slug="support" />} />
+        <Route path="/ar/account-data-deletion" element={<LocalizedLegalRedirect locale="ar-SA" slug="account-data-deletion" />} />
         {/* Public Standalone Landing Page & Form Routes */}
         <Route path="/p/:slug" element={<PublicPageView />} />
         <Route path="/f/:slug" element={<PublicFormView />} />

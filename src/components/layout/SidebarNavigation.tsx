@@ -76,17 +76,17 @@ export function SidebarNavigation({
               <h2
                 id={`sidebar-section-${section.id}`}
                 className={cn(
-                  'mb-1.5 px-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-slate-400',
+                  'mb-2 mt-2 px-3 text-xs font-medium text-[#78716c]',
                   isRtl ? 'text-right' : 'text-left',
                 )}
               >
                 {section.label}
               </h2>
             ) : (
-              <div className="mx-2 my-2 h-px bg-slate-200" aria-hidden="true" />
+              <div className="mx-2 my-2 h-px bg-[#e7e5e4]" aria-hidden="true" />
             )}
 
-            <nav aria-label={section.label} className="space-y-1">
+            <nav aria-label={section.label} className="space-y-0.5">
               {visibleItems.map((item) => {
                 const children = item.children?.filter(isAllowed) || [];
                 if (children.length) {
@@ -95,7 +95,7 @@ export function SidebarNavigation({
                   const Icon = item.icon;
 
                   return (
-                    <div key={item.id} className="space-y-1">
+                    <div key={item.id} className="space-y-0.5">
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -110,17 +110,17 @@ export function SidebarNavigation({
                           setExpandedGroup(isOpen ? null : item.id);
                         }}
                         className={cn(
-                          'group relative flex min-h-10 w-full items-center rounded-xl text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1',
-                          isCollapsed ? 'justify-center px-2' : 'gap-3 px-3',
+                          'group relative flex h-9 w-full items-center rounded-lg text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-1',
+                          isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3',
                           isActive
-                            ? 'bg-emerald-50 text-emerald-800'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950',
+                            ? 'bg-[#F0FDF4] text-[#166534]'
+                            : 'text-[#57534E] hover:bg-[#f5f5f4] hover:text-[#12263A]',
                         )}
                       >
                         <Icon
-                          size={18}
-                          strokeWidth={1.9}
-                          className={cn('shrink-0', isActive ? 'text-emerald-700' : 'text-slate-500 group-hover:text-slate-800')}
+                          size={17}
+                          strokeWidth={1.5}
+                          className={cn('shrink-0', isActive ? 'text-[#166534]' : 'text-[#78716c] group-hover:text-[#12263A]')}
                         />
                         {!isCollapsed && (
                           <>
@@ -128,13 +128,14 @@ export function SidebarNavigation({
                               {item.label}
                             </span>
                             {item.badge !== undefined && (
-                              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
+                              <span className="rounded-md bg-[#f5f5f4] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#78716c]">
                                 {item.badge}
                               </span>
                             )}
                             <ChevronDown
                               size={14}
-                              className={cn('shrink-0 text-slate-400 transition-transform', isOpen && 'rotate-180')}
+                              strokeWidth={1.5}
+                              className={cn('shrink-0 text-[#78716c] transition-transform duration-150', isOpen && 'rotate-180')}
                             />
                           </>
                         )}
@@ -159,16 +160,16 @@ export function SidebarNavigation({
                                 onClick={onNavigate}
                                 aria-current={childActive ? 'page' : undefined}
                                 className={cn(
-                                  'flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500',
+                                  'flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-xs font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#166534]',
                                   childActive
-                                    ? 'bg-emerald-50 text-emerald-800'
-                                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900',
+                                    ? 'bg-[#F0FDF4] text-[#166534]'
+                                    : 'text-[#57534E] hover:bg-[#f5f5f4] hover:text-[#12263A]',
                                 )}
                               >
-                                <ChildIcon size={15} strokeWidth={1.9} className={childActive ? 'text-emerald-700' : 'text-slate-400'} />
+                                <ChildIcon size={15} strokeWidth={1.5} className={childActive ? 'text-[#166534]' : 'text-[#78716c]'} />
                                 <span className="min-w-0 flex-1 truncate">{child.label}</span>
                                 {child.badge !== undefined && (
-                                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px]">{child.badge}</span>
+                                  <span className="rounded-md bg-[#f5f5f4] px-1.5 py-0.5 font-mono text-[11px]">{child.badge}</span>
                                 )}
                               </NavLink>
                             );
@@ -190,17 +191,17 @@ export function SidebarNavigation({
                     aria-current={active ? 'page' : undefined}
                     title={isCollapsed ? item.label : undefined}
                     className={cn(
-                      'group relative flex min-h-10 items-center rounded-xl text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1',
-                      isCollapsed ? 'justify-center px-2' : 'gap-3 px-3',
+                      'group relative flex h-9 items-center rounded-lg text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-1',
+                      isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3',
                       active
-                        ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-900/10'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950',
+                        ? 'bg-[#166534] text-white'
+                        : 'text-[#57534E] hover:bg-[#f5f5f4] hover:text-[#12263A]',
                     )}
                   >
                     <Icon
-                      size={18}
-                      strokeWidth={1.9}
-                      className={cn('shrink-0', active ? 'text-white' : 'text-slate-500 group-hover:text-slate-800')}
+                      size={17}
+                      strokeWidth={1.5}
+                      className={cn('shrink-0', active ? 'text-white' : 'text-[#78716c] group-hover:text-[#12263A]')}
                     />
                     {!isCollapsed && (
                       <>
@@ -209,8 +210,8 @@ export function SidebarNavigation({
                         </span>
                         {item.badge !== undefined && (
                           <span className={cn(
-                            'rounded-full px-1.5 py-0.5 text-[9px] font-bold',
-                            active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500',
+                            'rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium',
+                            active ? 'bg-white/15 text-white' : 'bg-[#f5f5f4] text-[#78716c]',
                           )}>
                             {item.badge}
                           </span>

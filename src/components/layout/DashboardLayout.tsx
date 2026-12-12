@@ -45,13 +45,13 @@ import {
   Columns3,
   ListTodo,
   CalendarDays,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Search
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { useAuthStore } from '../../store/authStore';
 import { useBrandingStore } from '../../store/brandingStore';
-import darkLogoImg from '../../assets/logo.png';
-import favIconImg from '../../assets/fav-icon.png';
+import darkLogoImg from '../../assets/throbtech-logo.svg';
 import { motion, AnimatePresence } from 'motion/react';
 import { crmApi } from '../../services/crmApi';
 import { whatsappApi } from '../../services/whatsappApi';
@@ -63,12 +63,12 @@ import { SidebarNavigation } from './SidebarNavigation';
 
 
 const GRADIENTS = {
-  royal: "from-slate-800 to-[#12263A] shadow-[#12263A]/20 bg-gradient-to-br text-white",
-  forest: "from-[#12263A] to-[#166534] shadow-[#166534]/20 bg-gradient-to-br text-white",
-  emerald: "from-[#166534] to-[#22C55E] shadow-[#22C55E]/20 bg-gradient-to-br text-white",
-  ocean: "from-[#1c3650] to-[#12263A] shadow-[#12263A]/20 bg-gradient-to-br text-white",
-  stone: "from-[#57534E] to-[#292524] shadow-[#57534E]/20 bg-gradient-to-br text-white",
-  charcoal: "from-[#12263A] to-slate-900 shadow-slate-900/10 bg-gradient-to-br text-white",
+  royal: "bg-[#12263A] text-white",
+  forest: "bg-[#166534] text-white",
+  emerald: "bg-[#15803d] text-white",
+  ocean: "bg-[#1c3650] text-white",
+  stone: "bg-[#57534E] text-white",
+  charcoal: "bg-[#292524] text-white",
 };
 
 const isImageAvatar = (avatarStr?: string) => {
@@ -316,7 +316,7 @@ export function Sidebar({
           >
             {isCollapsed ? (
               <img
-                src={favIconImg}
+src="/throbtech-icon.png"
                 alt="Logo"
                 className="w-8 h-8 object-contain rounded-xl shrink-0 hover:scale-105 transition-transform"
               />
@@ -554,16 +554,16 @@ export function Sidebar({
               onClick={() => {
                 if (!isSaving) setIsProfileModalOpen(false);
               }}
-              className="fixed inset-0 bg-slate-950/65 backdrop-blur-md"
+              className="fixed inset-0 bg-[#12263A]/40"
             />
 
             {/* Modal Body Container */}
             <motion.div 
-              initial={{ scale: 0.95, opacity: 0, y: 15 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 15 }}
-              transition={{ type: "spring", duration: 0.5, bounce: 0.1 }}
-              className="relative w-full max-w-lg bg-white border border-slate-200/90 rounded-3xl shadow-xl overflow-hidden z-[110]"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-full max-w-lg bg-white border border-[#e7e5e4] rounded-2xl shadow-md overflow-hidden z-[110]"
             >
               <form onSubmit={handleSaveProfile} className="flex flex-col">
                 {/* Header Profile Title */}
@@ -1020,7 +1020,7 @@ export function Header() {
   };
 
   return (
-    <header className="h-[72px] flex items-center justify-between px-6 lg:px-8 bg-white/90 backdrop-blur-xl border-b border-slate-200 sticky top-0 z-40">
+    <header className="h-16 flex items-center justify-between px-6 lg:px-8 bg-white border-b border-[#e7e5e4] sticky top-0 z-40">
       {/* Click-away overlay when search results are open */}
       {isFocused && (
         <div 
@@ -1031,7 +1031,7 @@ export function Header() {
 
       <div className="flex items-center gap-6 flex-1 relative z-50">
         <div className="relative max-w-xl w-full hidden md:block group">
-          <Sparkles size={16} className={cn("absolute top-1/2 -translate-y-1/2 text-[#166534] transition-all", isRtl ? "right-4" : "left-4")} strokeWidth={2.2}/>
+          <Search size={16} className={cn("absolute top-1/2 -translate-y-1/2 text-[#78716c] transition-colors", isRtl ? "right-3.5" : "left-3.5")} strokeWidth={1.5}/>
           <input
             ref={inputRef}
             type="text"
@@ -1040,26 +1040,26 @@ export function Header() {
             onFocus={() => setIsFocused(true)}
             placeholder={isRtl ? "Ø§Ù„Ø¨Ø­Ø« ÙÙŠ Ø¬Ù‡Ø§Øª Ø§Ù„Ø§ØªØµØ§Ù„ ÙˆØ§Ù„Ø­Ù…Ù„Ø§Øª Ø£Ùˆ Ø·Ø±Ø­ Ø³Ø¤Ø§Ù„..." : "Search contacts, campaigns, or ask a question..."}
             className={cn(
-              "w-full bg-[#FAFAF9] border border-[#e7e5e4] rounded-full py-2.5 text-[13px] font-medium text-[#12263A] focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-4 focus:ring-[#22C55E]/10 shadow-sm transition-all placeholder:text-[#57534E]/60",
-              isRtl ? "pr-11 pl-12 text-right" : "pl-11 pr-12 text-left"
+              "w-full bg-[#FAFAF9] border border-[#e7e5e4] rounded-lg py-2 text-sm font-normal text-[#12263A] focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-2 focus:ring-[#166534]/15 transition-colors duration-150 placeholder:text-[#78716c]",
+              isRtl ? "pr-10 pl-12 text-right" : "pl-10 pr-12 text-left"
             )}
           />
           <div className={cn(
-            "absolute top-1/2 -translate-y-1/2 flex items-center gap-1 bg-white px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-400 border border-slate-200 pointer-events-none",
+            "absolute top-1/2 -translate-y-1/2 flex items-center gap-0.5 bg-white px-1.5 py-0.5 rounded text-[11px] font-mono font-medium text-[#78716c] border border-[#e7e5e4] pointer-events-none",
             isRtl ? "left-3" : "right-3"
           )}>
-            <Command size={10} strokeWidth={3} className="-mt-0.5" />
+            <Command size={10} strokeWidth={1.5} />
             <span>K</span>
           </div>
 
           <AnimatePresence>
             {isFocused && (
               <motion.div 
-                initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                transition={{ duration: 0.2 }}
-                className="absolute left-0 right-0 mt-4 bg-white border border-slate-200/85 rounded-2xl shadow-floating max-h-[500px] overflow-y-auto z-50 overflow-x-hidden custom-scrollbar flex flex-col"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-0 right-0 mt-2 bg-white border border-[#e7e5e4] rounded-xl shadow-md max-h-[500px] overflow-y-auto z-50 overflow-x-hidden custom-scrollbar flex flex-col"
               >
                 {/* Search Meta Info */}
                 <div className="bg-slate-50 border-b border-slate-100 px-5 py-3 flex items-center justify-between text-[9px] font-black text-slate-400 uppercase tracking-widest">

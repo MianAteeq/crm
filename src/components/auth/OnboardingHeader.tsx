@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useBrandingStore } from '../../store/brandingStore';
 import { useI18n } from '../../i18n';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
-import darkLogoImg from '../../assets/logo.png';
+import darkLogoImg from '../../assets/throbtech-logo.svg';
 
 interface OnboardingHeaderProps {
   showLogout?: boolean;

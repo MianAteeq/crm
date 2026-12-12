@@ -42,15 +42,15 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer",
+            "flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer",
             variant === 'navbar'
-              ? "bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md shadow-sm"
-              : "bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200/80 shadow-xs"
+              ? "bg-white/10 hover:bg-white/15 text-white border border-white/15"
+              : "bg-stone-100 hover:bg-stone-200 text-stone-700 border border-[#e7e5e4]"
           )}
           aria-label="Select Language"
           title={isArabic ? 'تغيير اللغة' : 'Change Language'}
         >
-          <Globe size={14} className={variant === 'navbar' ? "text-emerald-400" : "text-emerald-600"} />
+          <Globe size={14} strokeWidth={1.5} className={variant === 'navbar' ? "text-[#4ade80]" : "text-[#166534]"} />
           <span>{isArabic ? 'العربية' : 'English'}</span>
           <span className="text-[10px] opacity-70">▾</span>
         </button>
@@ -58,11 +58,11 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         {isOpen && (
           <div
             className={cn(
-              "absolute z-[100] mt-1.5 w-36 rounded-xl p-1.5 shadow-xl border transition-all animate-in fade-in zoom-in-95",
+              "absolute z-[100] mt-1.5 w-36 rounded-lg p-1 shadow-md border",
               isArabic ? "right-0" : "left-0",
               variant === 'navbar'
-                ? "bg-[#0f1d32] border-slate-700/80 text-white"
-                : "bg-white border-slate-200 text-slate-800"
+                ? "bg-[#12263A] border-white/15 text-white"
+                : "bg-white border-[#e7e5e4] text-[#12263A]"
             )}
           >
             {(Object.keys(SUPPORTED_LOCALES) as SupportedLocale[]).map((loc) => {

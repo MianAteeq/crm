@@ -43,8 +43,8 @@ export function ChartSkeleton() {
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton
             key={i}
-            className="w-full rounded-t-lg bg-gradient-to-t from-slate-100 to-slate-200"
-            style={{ height: `${20 + Math.random() * 70}%` }}
+            className="w-full rounded-t-md bg-[#e7e5e4]"
+            style={{ height: `${20 + (i % 4) * 18}%` }}
           />
         ))}
       </div>

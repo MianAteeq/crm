@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { crmApi } from '../services/crmApi';
-import defaultLogo from '../assets/logo-2.png';
-import defaultFavicon from '../assets/fav-icon.png';
+import defaultLogo from '../assets/throbtech-logo.svg';
+const defaultFavicon = '/throbtech-icon.png';
 
 export interface IntegrationLogoItem {
   id: string | number;

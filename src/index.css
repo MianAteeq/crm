@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "react-phone-number-input/style.css";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   
   --color-navy: #12263A;
@@ -80,10 +79,10 @@
   --color-primary-800: #12263A;
   --color-primary-900: #0a1826;
 
-  --shadow-premium: 0 1px 2px 0 rgb(18 38 58 / 0.05), 0 4px 6px -1px rgb(18 38 58 / 0.02);
-  --shadow-subtle: 0 1px 3px 0 rgb(18 38 58 / 0.08), 0 1px 2px -1px rgb(18 38 58 / 0.08);
-  --shadow-floating: 0 20px 25px -5px rgb(18 38 58 / 0.1), 0 8px 10px -6px rgb(18 38 58 / 0.1);
-  --shadow-glass: 0 8px 32px 0 rgba(18, 38, 58, 0.07);
+  --shadow-premium: 0 1px 2px 0 rgb(18 38 58 / 0.05);
+  --shadow-subtle: 0 1px 2px 0 rgb(18 38 58 / 0.05);
+  --shadow-floating: 0 8px 24px -4px rgb(18 38 58 / 0.06);
+  --shadow-glass: 0 4px 16px 0 rgba(18, 38, 58, 0.05);
 }
 
 @layer base {
@@ -92,7 +91,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight text-[#12263A];
+    @apply font-sans font-medium tracking-tight text-[#12263A];
   }
 
   /* When inside dark hero sections or elements marked with text-white, ensure headings are crisp and visible light */
@@ -107,63 +106,63 @@
 }
 
 @utility glass-panel {
-  @apply bg-white/80 backdrop-blur-md border border-[#e7e5e4] shadow-glass rounded-3xl;
+  @apply bg-white border border-[#e7e5e4] shadow-xs rounded-2xl;
 }
 
 @utility premium-card {
-  @apply bg-white border border-[#e7e5e4] shadow-premium rounded-2xl transition-all duration-300 hover:shadow-floating hover:border-[#166534]/30;
+  @apply bg-white border border-[#e7e5e4] shadow-xs rounded-xl transition-[border-color,box-shadow] duration-150 hover:border-[#d6d3d1];
 }
 
 @utility input-premium {
-  @apply w-full bg-[#FAFAF9] border border-[#e7e5e4] rounded-xl px-4 py-3 text-sm font-medium text-[#12263A] placeholder:text-[#57534E]/60 focus:outline-none focus:ring-4 focus:ring-[#22C55E]/10 focus:border-[#166534] focus:bg-white transition-all;
+  @apply w-full bg-[#FAFAF9] border border-[#e7e5e4] rounded-lg px-3 py-2.5 text-sm font-normal text-[#12263A] placeholder:text-[#78716c] focus:outline-none focus:ring-2 focus:ring-[#166534]/15 focus:border-[#166534] focus:bg-white transition-colors duration-150;
 }
 
 @utility btn-premium {
-  @apply relative px-6 py-3 rounded-2xl text-sm font-bold transition-all active:scale-[0.97] flex items-center justify-center gap-2 overflow-hidden shadow-sm disabled:opacity-50 disabled:pointer-events-none uppercase tracking-wider text-[11px];
+  @apply relative px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none;
 }
 
 @utility btn-premium-primary {
-  @apply btn-premium bg-[#166534] text-white hover:bg-[#14532d] hover:shadow-xl hover:shadow-[#166534]/15;
+  @apply btn-premium bg-[#166534] text-white hover:bg-[#14532d];
 }
 
 @utility btn-premium-secondary {
-  @apply btn-premium bg-[#FAFAF9] text-[#12263A] border border-[#e7e5e4] hover:bg-[#F0FDF4] hover:border-[#166534]/40 hover:shadow-md;
+  @apply btn-premium bg-white text-[#12263A] border border-[#e7e5e4] hover:bg-[#f5f5f4] hover:border-[#d6d3d1];
 }
 
 @utility btn-premium-gradient {
-  @apply btn-premium bg-gradient-to-r from-[#12263A] to-[#166534] text-white hover:shadow-xl hover:shadow-[#166534]/20;
+  @apply btn-premium bg-[#166534] text-white hover:bg-[#14532d];
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 h-10 px-4.5 rounded-xl font-semibold text-xs sm:text-sm text-white bg-[#166534] hover:bg-[#14532d] active:scale-[0.98] shadow-sm hover:shadow-[#166534]/20 border border-transparent transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg font-medium text-sm text-white bg-[#166534] hover:bg-[#14532d] active:scale-[0.98] border border-transparent transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 h-10 px-4.5 rounded-xl font-semibold text-xs sm:text-sm text-[#12263A] hover:text-[#166534] bg-white hover:bg-[#F0FDF4] border border-slate-200 hover:border-[#bbf7d0] active:scale-[0.98] shadow-xs transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg font-medium text-sm text-[#12263A] hover:text-[#166534] bg-white hover:bg-[#f5f5f4] border border-[#e7e5e4] hover:border-[#d6d3d1] active:scale-[0.98] shadow-xs transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility btn-danger {
-  @apply inline-flex items-center justify-center gap-2 h-10 px-4.5 rounded-xl font-semibold text-xs sm:text-sm text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.98] shadow-sm hover:shadow-rose-600/20 border border-transparent transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg font-medium text-sm text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.98] border border-transparent transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility btn-outline {
-  @apply inline-flex items-center justify-center gap-2 h-10 px-4.5 rounded-xl font-semibold text-xs sm:text-sm text-[#12263A] hover:text-[#166534] bg-transparent hover:bg-[#F0FDF4] border border-slate-200 hover:border-[#bbf7d0] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg font-medium text-sm text-[#12263A] hover:text-[#166534] bg-transparent hover:bg-[#f5f5f4] border border-[#e7e5e4] hover:border-[#d6d3d1] active:scale-[0.98] transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-xl font-semibold text-xs sm:text-sm text-[#57534E] hover:text-[#166534] bg-transparent hover:bg-[#F0FDF4] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center gap-2 h-9 px-3 rounded-lg font-medium text-sm text-[#57534E] hover:text-[#12263A] bg-transparent hover:bg-[#f5f5f4] active:scale-[0.98] transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility btn-icon {
-  @apply inline-flex items-center justify-center w-10 h-10 rounded-xl text-[#57534E] hover:text-[#166534] bg-white hover:bg-[#F0FDF4] border border-slate-200 hover:border-[#bbf7d0] active:scale-90 transition-all duration-200 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#57534E] hover:text-[#12263A] bg-white hover:bg-[#f5f5f4] border border-[#e7e5e4] active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility btn-icon-sm {
-  @apply inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#57534E] hover:text-[#166534] bg-white hover:bg-[#F0FDF4] border border-slate-200 hover:border-[#bbf7d0] active:scale-90 transition-all duration-200 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
+  @apply inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#57534E] hover:text-[#12263A] bg-white hover:bg-[#f5f5f4] border border-[#e7e5e4] active:scale-[0.98] transition-colors duration-150 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
 }
 
 @utility badge-premium {
-  @apply px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-current;
+  @apply px-2 py-0.5 rounded-md text-xs font-medium border border-[#e7e5e4] bg-[#f5f5f4] text-[#57534E];
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -190,16 +189,6 @@
 }
 
 /* Animations */
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
-  100% { transform: translateY(0px); }
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
@@ -272,12 +261,13 @@
    Arabic & RTL Typography and Bidirectional Layout Rules
    ========================================================================= */
 [dir="rtl"], html.rtl, body.rtl {
-  font-family: 'Noto Sans Arabic', 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Noto Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
 }
 
 [dir="rtl"] .font-display,
 html.rtl .font-display {
-  font-family: 'Cairo', 'Noto Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
 }
 
 /* Mixed direction isolation */

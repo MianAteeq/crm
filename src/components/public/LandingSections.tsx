@@ -95,263 +95,132 @@ const NotionLogo = () => (
 );
 
 // ==========================================
-// HERO SECTION & CHAT MOCKUP
+// HERO SECTION (DARK EMERALD + LAYERED WAVES)
 // ==========================================
-const AnimatedChatMockup = () => {
-  const { t, isRtl } = useI18n();
-  const [messages, setMessages] = useState<any[]>([
-    { id: 1, text: `${t('home.aiPreview.greeting')} ${t('home.aiPreview.helpQuestion')}`, isUser: false }
-  ]);
-  const [isTyping, setIsTyping] = useState(false);
-  const [inputValue, setInputValue] = useState("");
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({
-        top: scrollContainerRef.current.scrollHeight,
-        behavior: "smooth"
-      });
-    }
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, isTyping]);
-
-  const handleSend = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!inputValue.trim() || isTyping) return;
-
-    const userMsg = inputValue.trim();
-    setInputValue("");
-
-    // Add user message
-    setMessages(prev => [...prev, { id: Date.now(), text: userMsg, isUser: true }]);
-    setIsTyping(true);
-
-    // Simulate AI response
-    setTimeout(() => {
-      setIsTyping(false);
-      const lowerInput = userMsg.toLowerCase();
-      let responseText = isRtl
-        ? "مفهوم تمامًا! تم تحديث تفضيلاتك وستصلك التحديثات التلقائية عبر واتساب مباشرة."
-        : "Understood! I've updated your preferences. You'll receive automated updates directly through WhatsApp.";
-
-      if (lowerInput.includes('pricing') || lowerInput.includes('cost') || lowerInput.includes('سعر') || lowerInput.includes('باقة')) {
-        responseText = isRtl
-          ? "تبدأ باقاتنا مع إمكانية الوصول الكامل إلى واجهة WhatsApp Cloud API الرسمية وجهات اتصال غير محدودة. هل تود تفاصيل الباقات؟"
-          : "Our plans start with full WhatsApp Cloud API access and unlimited contacts. Would you like a link to our plan details?";
-      } else if (lowerInput.includes('calendar') || lowerInput.includes('yes') || lowerInput.includes('نعم') || lowerInput.includes('حجز')) {
-        responseText = isRtl
-          ? "رائع! تم حجز الموعد وتأكيده عبر بريدك الإلكتروني ومحادثة واتساب 📅"
-          : "Awesome! The calendar invite has been sent to your email. See you tomorrow at 3:00 PM! 📅";
-      } else if (lowerInput.includes('help') || lowerInput.includes('مساعدة') || lowerInput.includes('دعم')) {
-        responseText = isRtl
-          ? "فريق الدعم متاح على مدار الساعة لمساعدتك في أي استفسار أو إعدادات!"
-          : "I'm here to help! Our team is available 24/7 if you need human assistance as well.";
-      }
-
-      setMessages(prev => [...prev, { id: Date.now() + 1, text: responseText, isUser: false }]);
-    }, 1100);
-  };
-
-  return (
-    <div className="w-full max-w-[360px] bg-[#0b141a] border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col h-[480px] relative group transition-all hover:shadow-indigo-500/10">
-      {/* WhatsApp Header Mockup */}
-      <div className="bg-[#202c33] px-4 py-3 flex items-center gap-3 border-b border-white/5 relative z-10 shadow-sm">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center p-0.5 shadow-lg shadow-indigo-500/20">
-          <div className="w-full h-full bg-[#202c33] rounded-full flex items-center justify-center">
-            <Bot size={22} className="text-[#22C55E]" />
-          </div>
-        </div>
-        <div>
-          <h4 className="text-slate-100 font-semibold text-[15px] leading-tight flex items-center gap-1.5">
-            {t('home.aiPreview.agentTitle')} <CheckCircle2 size={12} className="text-[#22C55E]" />
-          </h4>
-          <span className="text-emerald-500 text-[11px] font-medium flex items-center gap-1">
-            <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" /> {t('home.aiPreview.alwaysActive')}
-          </span>
-        </div>
-      </div>
-
-      {/* Chat Background (Subtle Texture) */}
-      <div className="absolute inset-0 opacity-5 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CiAgPHBhdGggZD0iTTAgMGg0MHY0MEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0wIDEwaDQwdjJIMHptMCAyMGg0MHYySDB6IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjEiLz4KPC9zdmc+')] pointer-events-none" />
-
-      {/* Messages Area */}
-      <div ref={scrollContainerRef} className="flex-1 p-4 flex flex-col gap-3 overflow-y-auto z-10 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-        <AnimatePresence initial={false}>
-          {messages.map((msg) => (
-            <motion.div
-              key={msg.id}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.2 }}
-              className={cn(
-                "max-w-[85%] rounded-[1.25rem] p-3 text-[13.5px] leading-[1.45] relative shadow-md backdrop-blur-md",
-                msg.isUser
-                  ? "bg-[#005c4b] text-white self-end rounded-tr-sm"
-                  : "bg-[#202c33] text-slate-100 self-start rounded-tl-sm border border-white/5"
-              )}
-            >
-              {!msg.isUser && (
-                <Sparkles size={12} className={cn("absolute -top-1.5 text-[#22C55E]", isRtl ? "-right-1.5" : "-left-1.5")} />
-              )}
-              <div className="whitespace-pre-wrap"><bdi dir="auto">{msg.text}</bdi></div>
-              <div className="text-[10px] text-white/50 text-right mt-1.5 flex justify-end items-center gap-1">
-                <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                {msg.isUser && <CheckCircle2 size={12} className="text-[#53bdeb]" />}
-              </div>
-            </motion.div>
-          ))}
-          {isTyping && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
-              className="bg-[#202c33] text-white self-start rounded-[1.25rem] rounded-tl-sm p-3.5 border border-white/5 flex gap-1.5 w-16 shadow-md"
-            >
-              <motion.div className="w-1.5 h-1.5 bg-slate-400 rounded-full" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} />
-              <motion.div className="w-1.5 h-1.5 bg-slate-400 rounded-full" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} />
-              <motion.div className="w-1.5 h-1.5 bg-slate-400 rounded-full" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Interactive Input Area */}
-      <form onSubmit={handleSend} className="bg-[#202c33] px-3 py-3 flex items-center gap-2 border-t border-white/5 z-10">
-        <div className="w-8 h-8 rounded-full text-slate-400 flex items-center justify-center hover:bg-white/5 cursor-pointer transition-colors shrink-0">
-          <Plus size={20} />
-        </div>
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          placeholder={isRtl ? "اكتب رسالة للمساعد الذكي..." : "Message AI Copilot..."}
-          className="flex-1 bg-[#2a3942] focus:bg-[#344651] transition-colors rounded-full h-10 px-4 text-slate-200 text-[13.5px] border border-white/5 outline-none placeholder:text-slate-400"
-        />
-        <button
-          type="submit"
-          disabled={!inputValue.trim() || isTyping}
-          className="w-10 h-10 rounded-full bg-[#166534] disabled:bg-[#166534]/50 text-white flex items-center justify-center shadow-lg hover:bg-[#F0FDF4]0 transition-colors shrink-0 disabled:cursor-not-allowed"
-        >
-          <Send size={16} className={cn("ml-0.5", isRtl && "rotate-180")} />
-        </button>
-      </form>
-    </div>
-  );
-};
-
 export function Hero() {
-  const { t, isRtl } = useI18n();
+  const { isRtl } = useI18n();
 
   return (
-    <section className="relative min-h-[90vh] pt-40 pb-24 px-6 overflow-hidden bg-[#12263A] text-white flex items-center">
-      {/* Background Animated Tech Mesh & Gradients */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none z-0" />
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#166534]/25 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#22C55E]/15 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
+    <section className="relative min-h-[82vh] md:min-h-[88vh] pt-36 pb-48 md:pt-40 md:pb-56 px-6 overflow-hidden bg-[#12263A] text-white flex items-center justify-center">
+      {/* Subtle system navy-to-forest radial depth */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(28, 54, 80, 0.55) 0%, rgba(18, 38, 58, 0.96) 72%, #0a1826 100%)',
+        }}
+        aria-hidden="true"
+      />
 
-      {/* Floating Automation Icons (Background) */}
-      <motion.div
-        animate={{ y: [-15, 15, -15], rotate: [0, 5, -5, 0] }}
-        transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-        className="absolute top-[20%] left-[10%] opacity-20 hidden lg:block"
-      >
-        <MessageCircle size={48} className="text-[#22C55E]" />
-      </motion.div>
-      <motion.div
-        animate={{ y: [15, -15, 15], rotate: [0, -10, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 7, ease: "easeInOut" }}
-        className="absolute bottom-[20%] right-[8%] opacity-20 hidden lg:block"
-      >
-        <Zap size={56} className="text-[#166534]" />
-      </motion.div>
-      <motion.div
-        animate={{ scale: [0.9, 1.1, 0.9], opacity: [0.1, 0.3, 0.1] }}
-        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-        className="absolute top-[30%] right-[15%] hidden lg:block"
-      >
-        <Bot size={40} className="text-[#22C55E]" />
-      </motion.div>
-
-      <div className="max-w-7xl mx-auto relative z-10 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-
-        {/* Left Content Column */}
-        <div className="space-y-8 flex flex-col items-center lg:items-start text-center lg:text-left z-10">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#166534]/30 border border-[#22C55E]/30 rounded-full shadow-lg shadow-[#166534]/10 backdrop-blur-md"
-          >
-            <Sparkles size={14} className="text-[#22C55E]" />
-            <span className="font-sans font-medium text-[13px] tracking-wide text-[#F0FDF4]">{t('home.hero.aiLive')}</span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="font-display font-[800] text-[44px] sm:text-[54px] md:text-[64px] lg:text-[72px] leading-[1.05] tracking-[-2.5px] text-white max-w-2xl"
-          >
-            {t('home.hero.title')}
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="font-sans font-normal text-[18px] md:text-[20px] leading-[1.7] max-w-[580px] text-stone-300"
-          >
-            {t('home.hero.description')}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2 w-full max-w-md lg:max-w-none"
-          >
-            <NavLink
-              to="/signup"
-              className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#166534] to-[#22C55E] text-white font-sans font-bold text-[16px] tracking-[0.3px] rounded-xl transition-all hover:scale-[1.03] hover:shadow-[0_8px_30px_rgba(34,197,94,0.3)] active:scale-97 text-center shadow-lg flex items-center justify-center gap-2"
-            >
-              {t('shared.actions.startFreeTrial')} <ArrowRight size={18} className={cn(isRtl && "rotate-180")} />
-            </NavLink>
-            <NavLink
-              to="/contact"
-              className="w-full sm:w-auto px-8 py-4 bg-white/10 border border-white/20 text-white font-sans font-semibold text-[16px] tracking-[0.3px] rounded-xl transition-all hover:bg-white/20 hover:text-white active:scale-95 text-center shadow-sm flex items-center justify-center gap-2"
-            >
-              <Bot size={18} className="text-[#22C55E]" /> {t('home.hero.seeAiDemo')}
-            </NavLink>
-          </motion.div>
-
-          {/* Trust Badges Checklist */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="pt-6 mt-4 border-t border-white/10 flex flex-wrap items-center justify-center lg:justify-start gap-y-3 gap-x-6 text-[11px] font-bold text-stone-400 uppercase tracking-widest"
-          >
-            <span className="flex items-center gap-1.5 text-stone-300"><CheckCircle2 size={14} className="text-[#22C55E]" /> {t('home.hero.officialWhatsappApi')}</span>
-            <span className="flex items-center gap-1.5 text-stone-300"><CheckCircle2 size={14} className="text-[#22C55E]" /> {t('home.hero.aiRouting')}</span>
-            <span className="flex items-center gap-1.5 text-stone-300"><CheckCircle2 size={14} className="text-[#22C55E]" /> {t('home.hero.autopilot247')}</span>
-          </motion.div>
-        </div>
-
-        {/* Right Content Column - AI Chat Mockup */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2, duration: 0.6, type: "spring" }}
-          className="flex justify-center lg:justify-end relative z-10 mt-8 lg:mt-0"
+      {/* Centered Content Block */}
+      <div className="max-w-4xl mx-auto relative z-10 w-full flex flex-col items-center text-center">
+        <motion.h1
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="font-sans font-bold text-4xl sm:text-5xl md:text-[56px] lg:text-[64px] leading-[1.08] tracking-[-0.025em] text-white"
         >
-          {/* Decorative halo around mockup */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 blur-3xl -z-10 rounded-full transform scale-110" />
-          <AnimatedChatMockup />
-        </motion.div>
+          {isRtl ? (
+            <>
+              صندوق وارد واتساب واحد
+              <br className="hidden sm:inline" />{' '}
+              <span className="text-[#22C55E]">لفريقك بالكامل</span>
+            </>
+          ) : (
+            <>
+              One WhatsApp inbox
+              <br className="hidden sm:inline" />{' '}
+              for your <span className="text-[#22C55E]">whole team</span>
+            </>
+          )}
+        </motion.h1>
 
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-5 font-sans font-normal text-base sm:text-lg leading-relaxed max-w-2xl text-white/80"
+        >
+          {isRtl
+            ? 'أدر محادثات العملاء، وزّع المهام عبر القوائم، واستجب معاً كفريق واحد.'
+            : 'Manage customer conversations, assign work across queues, and respond together as a team.'}
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
+        >
+          <NavLink
+            to="/signup"
+            className="w-full sm:w-auto h-12 px-7 bg-[#166534] hover:bg-[#14532d] text-white font-sans font-semibold text-sm rounded-xl transition-colors duration-150 active:scale-[0.98] inline-flex items-center justify-center gap-2"
+          >
+            <span>{isRtl ? 'ابدأ التجربة المجانية' : 'Start Free Trial'}</span>
+            <ArrowRight size={16} strokeWidth={2} className={cn(isRtl && 'rotate-180')} />
+          </NavLink>
+          <NavLink
+            to="/contact"
+            className="w-full sm:w-auto h-12 px-7 bg-transparent hover:bg-white/10 border border-white/75 text-white font-sans font-semibold text-sm rounded-xl transition-colors duration-150 active:scale-[0.98] inline-flex items-center justify-center"
+          >
+            {isRtl ? 'شاهد العرض المباشر' : 'See Live Demo'}
+          </NavLink>
+        </motion.div>
+      </div>
+
+      {/* Layered System Green Waves Along Bottom */}
+      <div className="absolute inset-x-0 bottom-0 h-[210px] sm:h-[260px] md:h-[300px] pointer-events-none select-none overflow-hidden" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          className="w-full h-full block"
+        >
+          <defs>
+            <linearGradient id="heroWaveBack" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#166534" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="#22C55E" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#4ade80" stopOpacity="0.55" />
+            </linearGradient>
+            <linearGradient id="heroWaveMid" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#22C55E" stopOpacity="0.65" />
+              <stop offset="40%" stopColor="#166534" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#4ade80" stopOpacity="0.78" />
+            </linearGradient>
+            <linearGradient id="heroWaveFront" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#0a1826" stopOpacity="0.92" />
+              <stop offset="55%" stopColor="#14532d" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#166534" stopOpacity="0.85" />
+            </linearGradient>
+            <linearGradient id="heroWaveCrest" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#4ade80" stopOpacity="0.9" />
+              <stop offset="50%" stopColor="#22C55E" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#4ade80" stopOpacity="0.9" />
+            </linearGradient>
+          </defs>
+
+          {/* Back sweeping wave */}
+          <path
+            d="M0,190 C280,100 540,290 880,220 C1150,165 1300,70 1440,30 L1440,320 L0,320 Z"
+            fill="url(#heroWaveBack)"
+          />
+          {/* Middle luminous wave */}
+          <path
+            d="M0,145 C190,115 410,235 760,245 C1060,255 1290,145 1440,55 L1440,320 L0,320 Z"
+            fill="url(#heroWaveMid)"
+          />
+          {/* Front deep emerald wave */}
+          <path
+            d="M0,225 C310,165 560,285 940,260 C1190,244 1330,190 1440,155 L1440,320 L0,320 Z"
+            fill="url(#heroWaveFront)"
+          />
+          {/* Crisp mint crest highlight */}
+          <path
+            d="M0,145 C190,115 410,235 760,245 C1060,255 1290,145 1440,55"
+            fill="none"
+            stroke="url(#heroWaveCrest)"
+            strokeWidth="2.5"
+          />
+        </svg>
       </div>
     </section>
   );
@@ -428,9 +297,9 @@ export function TrustedBy() {
   };
 
   return (
-    <section className="py-16 border-y border-slate-100 bg-white overflow-hidden">
+    <section className="py-12 border-y border-[#e7e5e4] bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 text-center">
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-10">
+        <p className="text-xs font-medium text-[#78716c] mb-8">
           {integrationTitle || t('home.trust.heading')}
         </p>
 
@@ -618,43 +487,34 @@ export function AIWorkflow() {
   ];
 
   return (
-    <section className="py-32 px-6 bg-[#12263A] text-white relative overflow-hidden">
-      {/* Glow Effects */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
-
+    <section className="py-24 px-6 bg-[#12263A] text-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto text-center relative z-10">
-        <div className="max-w-2xl mx-auto space-y-4 mb-20 text-center flex flex-col items-center">
-          <span className="font-sans font-[500] text-[14px] uppercase tracking-[1px] text-purple-400 bg-purple-500/10 px-3.5 py-1.5 rounded-full border border-purple-500/20 flex items-center gap-2">
-            <Sparkles size={14} className="text-purple-400" />
+        <div className="max-w-2xl mx-auto space-y-4 mb-16 text-center flex flex-col items-center">
+          <span className="font-mono text-xs font-medium text-[#4ade80]">
             {t('home.workflow.fullyAutomatedBadge')}
           </span>
-          <h2 className="font-display font-[700] text-[32px] md:text-[40px] lg:text-[48px] leading-[1.15] tracking-[-1px] text-white">{t('home.workflow.title')}</h2>
-          <p className="font-sans font-normal text-[18px] leading-[1.8] max-w-[620px] text-slate-300">{t('home.workflow.description')}</p>
+          <h2 className="font-sans font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.15] tracking-tight text-white">{t('home.workflow.title')}</h2>
+          <p className="font-sans font-normal text-base md:text-lg leading-relaxed max-w-[580px] text-stone-300">{t('home.workflow.description')}</p>
         </div>
 
         {/* Step-by-Step Flow diagram */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-6 relative">
-          {/* Connecting Line Overlay for Desktop */}
-          <div className="hidden md:block absolute top-[28px] left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-purple-500/0 via-purple-500/40 to-purple-500/0 -z-10" />
-
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 relative">
           {steps.map((s, idx) => {
             const Icon = s.icon;
             return (
               <motion.div
                 key={idx}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-                className="flex flex-col items-center group bg-white/5 border border-white/10 p-6 rounded-2xl backdrop-blur-md hover:border-purple-500/30 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1"
+                transition={{ delay: idx * 0.05, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center bg-white/5 border border-white/10 p-5 rounded-xl hover:border-white/20 transition-colors duration-150"
               >
-                <div className="w-14 h-14 bg-purple-500/10 border border-purple-500/30 text-purple-400 rounded-xl flex items-center justify-center shadow-inner group-hover:bg-purple-600 group-hover:text-white group-hover:border-purple-600 transition-all duration-300 relative">
-                  <Icon size={24} strokeWidth={2} />
-                  {/* Pulse dot (kept Emerald for WhatsApp vibe) */}
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
+                <div className="w-10 h-10 bg-white/10 border border-white/10 text-stone-200 rounded-lg flex items-center justify-center">
+                  <Icon size={18} strokeWidth={1.5} />
                 </div>
-                <h3 className="font-display font-[700] text-[16px] text-white mt-6 mb-2 tracking-tight text-center group-hover:text-purple-300 transition-colors">{s.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed font-normal text-center">{s.desc}</p>
+                <h3 className="font-sans font-medium text-sm text-white mt-4 mb-1.5 text-center">{s.title}</h3>
+                <p className="text-xs text-stone-400 leading-relaxed font-normal text-center">{s.desc}</p>
               </motion.div>
             )
           })}
@@ -679,20 +539,20 @@ export function OmnichannelInbox() {
   ];
 
   return (
-    <section id="solutions" className="py-32 px-6 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+    <section id="solutions" className="py-24 px-6 bg-white overflow-hidden">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
         {/* Visual Console Mockup */}
         <div className="lg:col-span-6 w-full flex justify-center">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-[2.5rem] p-5 shadow-2xl relative overflow-hidden flex flex-col h-[380px] text-white">
+          <div className="w-full max-w-lg bg-[#0b141a] border border-[#1c3650] rounded-2xl p-5 shadow-md relative overflow-hidden flex flex-col h-[380px] text-white">
 
             {/* Console Header */}
-            <div className="flex items-center justify-between border-b border-white/5 pb-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs font-bold tracking-tight text-slate-200">{t('home.workspace.title')}</span>
+                <div className="w-2 h-2 rounded-full bg-[#22C55E]" />
+                <span className="text-xs font-medium text-stone-200">{t('home.workspace.title')}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-[#12263A] px-2.5 py-1 rounded-lg border border-white/5 text-[9px] font-mono text-emerald-400">
+              <div className="flex items-center gap-1.5 bg-[#12263A] px-2 py-0.5 rounded-md border border-white/10 text-[11px] font-mono text-[#4ade80]">
                 <span>{t('home.workspace.officialApi')}</span>
               </div>
             </div>
@@ -745,11 +605,10 @@ export function OmnichannelInbox() {
 
                   {/* AI Suggested Response */}
                   <div className="flex flex-col items-end max-w-[85%] self-end space-y-1">
-                    <div className="p-3 bg-gradient-to-r from-[#166534] to-[#22C55E] rounded-2xl rounded-tr-none text-xs leading-relaxed text-white relative">
-                      <Sparkles size={10} className={cn("absolute top-2 text-indigo-200 animate-pulse", isRtl ? "left-2" : "right-2")} />
+                    <div className="p-3 bg-[#166534] rounded-xl rounded-tr-none text-xs leading-relaxed text-white">
                       {t('home.workspace.aiDemoReply')}
                     </div>
-                    <span className="text-[8px] text-slate-500 font-semibold pr-1">{t('home.workspace.aiDraftTime')}</span>
+                    <span className="font-mono text-[11px] text-stone-500 pr-1">{t('home.workspace.aiDraftTime')}</span>
                   </div>
 
                 </div>
@@ -775,19 +634,19 @@ export function OmnichannelInbox() {
         </div>
 
         {/* Text Area */}
-        <div className="lg:col-span-6 space-y-8 text-start">
-          <span className="font-sans font-[500] text-[14px] uppercase tracking-[1px] text-[#166534] bg-[#F0FDF4] px-3.5 py-1.5 rounded-full border border-[#bbf7d0]/50">{t('home.automation.eyebrow')}</span>
-          <h2 className="font-display font-[700] text-[32px] md:text-[40px] lg:text-[48px] leading-[1.15] tracking-[-1px] text-slate-900">{t('home.automation.title')}</h2>
-          <p className="font-sans font-normal text-[18px] leading-[1.8] max-w-[620px] text-slate-500">{t('home.automation.description')}</p>
+        <div className="lg:col-span-6 space-y-6 text-start">
+          <span className="inline-block font-mono text-xs font-medium text-[#166534]">{t('home.automation.eyebrow')}</span>
+          <h2 className="font-sans font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.15] tracking-tight text-[#12263A]">{t('home.automation.title')}</h2>
+          <p className="font-sans font-normal text-base md:text-lg leading-relaxed max-w-[580px] text-[#57534E]">{t('home.automation.description')}</p>
 
-          <div className="grid grid-cols-2 gap-6 pt-4">
-            <div className="space-y-2">
-              <span className="block text-2xl font-black text-slate-900">98%</span>
-              <span className="block text-xs font-bold text-slate-400 uppercase tracking-widest">{t('home.metrics.messageOpenRate')}</span>
+          <div className="grid grid-cols-2 gap-6 pt-4 border-t border-[#e7e5e4]">
+            <div className="space-y-1">
+              <span className="block text-2xl font-medium text-[#12263A] tabular-nums">98%</span>
+              <span className="block text-xs font-medium text-[#57534E]">{t('home.metrics.messageOpenRate')}</span>
             </div>
-            <div className="space-y-2">
-              <span className="block text-2xl font-black text-slate-900">24/7</span>
-              <span className="block text-xs font-bold text-slate-400 uppercase tracking-widest">{t('home.metrics.automatedSupport')}</span>
+            <div className="space-y-1">
+              <span className="block text-2xl font-medium text-[#12263A] tabular-nums">24/7</span>
+              <span className="block text-xs font-medium text-[#57534E]">{t('home.metrics.automatedSupport')}</span>
             </div>
           </div>
         </div>
@@ -1174,39 +1033,30 @@ export function Testimonials() {
   ];
 
   return (
-    <section id="resources" className="py-32 px-6 bg-slate-50 relative overflow-hidden border-y border-slate-100">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-[#F0FDF4]0/5 blur-[120px] rounded-full" />
-        <div className="absolute top-[60%] -right-[10%] w-[50%] h-[50%] bg-purple-500/5 blur-[120px] rounded-full" />
-      </div>
-
-      <div className="max-w-7xl mx-auto space-y-20 relative z-10">
-        <div className="text-center max-w-2xl mx-auto space-y-6">
-          <span className="font-sans font-[600] text-[13px] uppercase tracking-[1.5px] text-[#166534] bg-white px-4 py-2 rounded-full border border-[#bbf7d0] shadow-sm shadow-indigo-100/50 inline-flex items-center gap-2">
-            <Star size={14} className="fill-indigo-600 text-[#166534]" />
+    <section id="resources" className="py-24 px-6 bg-[#FAFAF9] relative overflow-hidden border-y border-[#e7e5e4]">
+      <div className="max-w-7xl mx-auto space-y-14 relative z-10">
+        <div className="text-center max-w-2xl mx-auto space-y-4">
+          <span className="font-mono text-xs font-medium text-[#166534] inline-flex items-center gap-1.5">
             {t('home.testimonials.eyebrow')}
           </span>
-          <h2 className="font-display font-[800] text-[36px] md:text-[48px] lg:text-[56px] leading-[1.1] tracking-[-1.5px] text-slate-900">
+          <h2 className="font-sans font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.15] tracking-tight text-[#12263A]">
             {t('home.testimonials.title')}
           </h2>
-          <p className="font-sans font-medium text-[18px] leading-[1.8] max-w-[620px] mx-auto text-slate-500">
+          <p className="font-sans font-normal text-base md:text-lg leading-relaxed max-w-[580px] mx-auto text-[#57534E]">
             {t('home.testimonials.description')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {reviews.map((r, idx) => (
             <motion.div
               key={r.author}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: idx * 0.2 }}
-              className="group relative bg-white p-10 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500 flex flex-col justify-between overflow-hidden"
+              transition={{ delay: idx * 0.08, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="relative bg-white p-8 rounded-2xl shadow-xs border border-[#e7e5e4] flex flex-col justify-between overflow-hidden"
             >
-              {/* Subtle background gradient on hover */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${r.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
 
               {/* Massive decorative quote mark */}
               <div className="absolute -top-6 -left-6 text-slate-50 opacity-100 group-hover:text-indigo-50/80 transition-colors duration-500 pointer-events-none">
@@ -1569,60 +1419,54 @@ export function FinalCTA() {
   const { t } = useI18n();
 
   return (
-    <section id="contact" className="py-36 px-6 bg-[#12263A] text-white text-center relative overflow-hidden">
-      {/* Mesh Grid & Radial Glow overlays */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.12),transparent_70%)] pointer-events-none" />
+    <section id="contact" className="py-28 px-6 bg-[#12263A] text-white text-center relative overflow-hidden">
+      <div className="max-w-4xl mx-auto space-y-8 relative z-10 flex flex-col items-center">
 
-      <div className="max-w-4xl mx-auto space-y-10 relative z-10 flex flex-col items-center">
-
-        {/* Sparkles tag */}
-        <span className="font-sans font-[500] text-[14px] uppercase tracking-[1px] text-[#22C55E] bg-[#166534]/30 px-3.5 py-1.5 rounded-full border border-[#22C55E]/30 flex items-center gap-1.5">
-          <Sparkles size={12} className="text-[#22C55E] animate-pulse" />
+        <span className="font-mono text-xs font-medium text-[#4ade80]">
           {t('home.finalCta.eyebrow')}
         </span>
 
         {/* Header */}
-        <h2 className="font-display font-[800] text-[38px] md:text-[48px] lg:text-[60px] xl:text-[68px] leading-[1.05] tracking-[-2px] text-white max-w-3xl">
+        <h2 className="font-sans font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.1] tracking-tight text-white max-w-3xl">
           {t('home.finalCta.title')}
         </h2>
 
         {/* Description */}
-        <p className="font-sans font-normal text-[18px] leading-[1.8] max-w-[620px] text-slate-400">
+        <p className="font-sans font-normal text-base md:text-lg leading-relaxed max-w-[580px] text-stone-300">
           {t('home.finalCta.description')}
         </p>
 
-        {/* Glassmorphic Checklist Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-y-3 gap-x-8 text-[12px] font-semibold text-slate-300 font-sans uppercase tracking-[0.5px] bg-white/5 border border-white/10 px-8 py-3.5 rounded-full backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#22C55E]" />
+        {/* Checklist */}
+        <div className="flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs font-normal text-stone-300">
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
             <span>{t('home.finalCta.unlimitedMessaging')}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#22C55E]" />
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
             <span>{t('home.finalCta.aiIncluded')}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#22C55E]" />
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
             <span>{t('home.finalCta.crmIncluded')}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#22C55E]" />
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
             <span>{t('home.finalCta.noCard')}</span>
           </div>
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 w-full">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 w-full">
           <NavLink
             to="/signup"
-            className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#166534] to-[#22C55E] text-white font-sans font-semibold text-[16px] tracking-[0.3px] rounded-xl transition-all hover:scale-[1.02] hover:shadow-[0_8px_30px_rgba(22,101,52,0.35)] active:scale-97 text-center shadow-lg"
+            className="w-full sm:w-auto px-6 py-3 bg-[#FAFAF9] hover:bg-white text-[#12263A] font-sans font-medium text-sm rounded-lg transition-colors duration-150 active:scale-[0.98] text-center"
           >
             {t('shared.actions.startFreeTrial')}
           </NavLink>
           <NavLink
             to="/contact"
-            className="w-full sm:w-auto px-8 py-4 bg-slate-900 border border-slate-800 text-slate-200 font-sans font-semibold text-[16px] tracking-[0.3px] rounded-xl transition-all hover:bg-slate-850 hover:text-white active:scale-95 text-center shadow-sm"
+            className="w-full sm:w-auto px-6 py-3 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans font-medium text-sm rounded-lg transition-colors duration-150 active:scale-[0.98] text-center"
           >
             {t('shared.actions.bookDemo')}
           </NavLink>

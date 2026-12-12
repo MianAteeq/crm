@@ -1,266 +1,74 @@
-import React, { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { FileText } from 'lucide-react';
 import Navbar from '../../components/public/Navbar';
 import Footer from '../../components/public/Footer';
-import { useI18n } from '../../i18n';
-import { cn } from '../../lib/utils';
-import { ShieldCheck, FileText, Scale } from 'lucide-react';
+import { SupportedLocale, useI18n } from '../../i18n';
 
-// Reusable scroll behavior helper
-function useScrollToTop() {
+export type LegalDocumentSlug = 'privacy' | 'terms' | 'support' | 'account-data-deletion';
+
+export function LegalDocumentPage({ slug }: { slug: LegalDocumentSlug }) {
+  const { locale, isRtl } = useI18n();
+  const [html, setHtml] = useState('');
+  const [error, setError] = useState(false);
+  const language = locale === 'ar-SA' ? 'ar' : 'en';
+
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
-}
-
-export function PrivacyPage() {
-  useScrollToTop();
-  const { t, isRtl } = useI18n();
+    setHtml('');
+    setError(false);
+    const controller = new AbortController();
+    fetch(`/legal/${language}/${slug}.html`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Unable to load legal document (${response.status})`);
+        return response.text();
+      })
+      .then(setHtml)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setError(true);
+      });
+    return () => controller.abort();
+  }, [language, slug]);
 
   return (
-    <div 
-      className={cn(
-        "bg-white text-slate-900 min-h-screen selection:bg-[#166534]/20 selection:text-[#166534] font-sans overflow-x-hidden",
-        isRtl && "text-right"
-      )}
-      dir={isRtl ? 'rtl' : 'ltr'}
-    >
+    <div className="min-h-screen overflow-x-hidden bg-stone-50 text-slate-900" dir={isRtl ? 'rtl' : 'ltr'}>
       <Navbar />
-
-      <main>
-        {/* Hero Header */}
-        <section className="pt-48 pb-36 px-6 bg-[#12263A] text-white text-center relative overflow-hidden">
-          {/* Background Tech Mesh & Gradients */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none z-0" />
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#166534]/25 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#22C55E]/15 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.1),transparent_70%)] pointer-events-none z-0" />
-
-          <div className="max-w-4xl mx-auto space-y-6 relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#F0FDF4] uppercase tracking-[0.2em] bg-[#166534]/30 px-3.5 py-1.5 rounded-full border border-[#22C55E]/30">
-              <ShieldCheck size={11} className="text-[#22C55E]" />
-              {t('legal.privacy.eyebrow', 'Trust & Transparency')}
-            </span>
-            <h1 className="font-display font-[800] text-4xl md:text-6xl tracking-tight text-white leading-tight">
-              {t('legal.privacy.title', 'Privacy Policy')}
-            </h1>
-            <p className="font-sans font-normal text-stone-300 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed tracking-wider">
-              {t('legal.updated', 'Last updated: June 30, 2026')}
-            </p>
-          </div>
-        </section>
-
-        {/* Content Section */}
-        <section className="py-20 px-6 max-w-4xl mx-auto">
-          <div className="space-y-12">
-            
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.introduction.heading', '1. Introduction')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.privacy.introduction.body')}
-              </p>
+      <main className="px-6 pb-20 pt-32 md:pt-40">
+        <div className="mx-auto max-w-5xl">
+          {error ? (
+            <div className="rounded-2xl border border-red-200 bg-white p-10 text-center shadow-sm">
+              <FileText className="mx-auto mb-4 text-red-600" size={28} />
+              <h1 className="text-2xl font-bold">{isRtl ? 'تعذر تحميل المستند' : 'Document unavailable'}</h1>
+              <p className="mt-2 text-sm text-slate-600">{isRtl ? 'يرجى المحاولة مرة أخرى أو التواصل مع الدعم.' : 'Please try again or contact support.'}</p>
             </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.collection.heading', '2. Information We Collect')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9] mb-2">
-                {t('legal.privacy.collection.introduction')}
-              </p>
-              <ul className={cn("list-disc text-slate-600 text-sm space-y-2.5", isRtl ? "pr-5 pl-0" : "pl-5 pr-0")}>
-                <li>{t('legal.privacy.collection.account_data')}</li>
-                <li>{t('legal.privacy.collection.integration_settings')}</li>
-                <li>{t('legal.privacy.collection.database_syncs')}</li>
-                <li>{t('legal.privacy.collection.usage_data')}</li>
-              </ul>
+          ) : html ? (
+            <div
+              className="legal-document rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-10 md:p-14 [&_.legal-page]:space-y-10 [&_h1]:text-3xl [&_h1]:font-extrabold [&_h1]:tracking-tight [&_h1]:text-[#12263A] sm:[&_h1]:text-5xl [&_.legal-meta]:!-mt-7 [&_.legal-meta]:text-sm [&_.legal-meta]:text-slate-500 [&_.legal-toc]:rounded-xl [&_.legal-toc]:border [&_.legal-toc]:border-emerald-100 [&_.legal-toc]:bg-emerald-50/60 [&_.legal-toc]:p-5 sm:[&_.legal-toc]:p-7 [&_.legal-toc_ol]:space-y-2 [&_.legal-toc_ol]:text-sm [&_section]:scroll-mt-28 [&_section]:space-y-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-[#12263A] sm:[&_h2]:text-2xl [&_p]:text-[15px] [&_p]:leading-8 [&_p]:text-slate-600 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-6 [&_ul]:text-[15px] [&_ul]:leading-8 [&_ul]:text-slate-600 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:ps-6 [&_ol]:text-[15px] [&_ol]:leading-8 [&_ol]:text-slate-600 [&_a]:font-medium [&_a]:text-[#166534] [&_a]:underline [&_a]:decoration-emerald-300 [&_a]:underline-offset-4 hover:[&_a]:text-[#14532d] [&_strong]:font-semibold [&_strong]:text-slate-800"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          ) : (
+            <div className="space-y-5 rounded-2xl border border-stone-200 bg-white p-10 shadow-sm" aria-live="polite">
+              <div className="h-10 w-2/3 animate-pulse rounded bg-stone-200" />
+              <div className="h-4 w-1/3 animate-pulse rounded bg-stone-100" />
+              <div className="h-32 animate-pulse rounded-xl bg-stone-100" />
+              <span className="sr-only">{isRtl ? 'جارٍ تحميل المستند' : 'Loading document'}</span>
             </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.use.heading', '3. How We Use Your Information')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9] mb-2">
-                {t('legal.privacy.use.introduction')}
-              </p>
-              <ul className={cn("list-disc text-slate-600 text-sm space-y-2.5", isRtl ? "pr-5 pl-0" : "pl-5 pr-0")}>
-                <li>{t('legal.privacy.use.messaging')}</li>
-                <li>{t('legal.privacy.use.sync')}</li>
-                <li>{t('legal.privacy.use.diagnostics')}</li>
-                <li>{t('legal.privacy.use.billing')}</li>
-              </ul>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.security.heading', '4. Data Retention & Security')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.privacy.security.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.third_parties.heading', '5. Third-Party Service Integrations')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.privacy.third_parties.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.changes.heading', '6. Changes to This Policy')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.privacy.changes.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.privacy.contact.heading', '7. Contact Information')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.privacy.contact.body')}
-              </p>
-            </div>
-
-          </div>
-        </section>
+          )}
+        </div>
       </main>
-
       <Footer />
     </div>
   );
 }
 
-export function TermsPage() {
-  useScrollToTop();
-  const { t, isRtl } = useI18n();
-
-  return (
-    <div 
-      className={cn(
-        "bg-white text-slate-900 min-h-screen selection:bg-[#166534]/20 selection:text-[#166534] font-sans overflow-x-hidden",
-        isRtl && "text-right"
-      )}
-      dir={isRtl ? 'rtl' : 'ltr'}
-    >
-      <Navbar />
-
-      <main>
-        {/* Hero Header */}
-        <section className="pt-48 pb-36 px-6 bg-[#12263A] text-white text-center relative overflow-hidden">
-          {/* Background Tech Mesh & Gradients */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none z-0" />
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#166534]/25 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#22C55E]/15 rounded-full blur-[120px] pointer-events-none z-0 mix-blend-screen" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.1),transparent_70%)] pointer-events-none z-0" />
-
-          <div className="max-w-4xl mx-auto space-y-6 relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#F0FDF4] uppercase tracking-[0.2em] bg-[#166534]/30 px-3.5 py-1.5 rounded-full border border-[#22C55E]/30">
-              <Scale size={11} className="text-[#22C55E]" />
-              {t('legal.terms.eyebrow', 'User Agreement')}
-            </span>
-            <h1 className="font-display font-[800] text-4xl md:text-6xl tracking-tight text-white leading-tight">
-              {t('legal.terms.title', 'Terms & Conditions')}
-            </h1>
-            <p className="font-sans font-normal text-stone-300 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed tracking-wider">
-              {t('legal.updated', 'Last updated: June 30, 2026')}
-            </p>
-          </div>
-        </section>
-
-        {/* Content Section */}
-        <section className="py-20 px-6 max-w-4xl mx-auto">
-          <div className="space-y-12">
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.agreement.heading', '1. Agreement to Terms')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.agreement.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.scope.heading', '2. Scope of Service')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.scope.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.responsibilities.heading', '3. User Responsibilities & Acceptable Use')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9] mb-2">
-                {t('legal.terms.responsibilities.introduction')}
-              </p>
-              <ul className={cn("list-disc text-slate-600 text-sm space-y-2.5", isRtl ? "pr-5 pl-0" : "pl-5 pr-0")}>
-                <li>{t('legal.terms.responsibilities.opt_in')}</li>
-                <li>{t('legal.terms.responsibilities.spam')}</li>
-                <li>{t('legal.terms.responsibilities.data')}</li>
-                <li>{t('legal.terms.responsibilities.credentials')}</li>
-              </ul>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.billing.heading', '4. Fees, Plans, & Billing')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.billing.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.ip.heading', '5. Intellectual Property')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.ip.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.liability.heading', '6. Limitation of Liability')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.liability.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.termination.heading', '7. Account Termination')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.termination.body')}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {t('legal.terms.disputes.heading', '8. Legal Disputes')}
-              </h2>
-              <p className="text-slate-600 text-sm leading-[1.9]">
-                {t('legal.terms.disputes.body')}
-              </p>
-            </div>
-
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
-  );
+export function LocalizedLegalRedirect({ locale, slug }: { locale: SupportedLocale; slug: LegalDocumentSlug }) {
+  const setLocale = useI18n((state) => state.setLocale);
+  const { hash } = useLocation();
+  useEffect(() => setLocale(locale), [locale, setLocale]);
+  return <Navigate to={`/${slug}${hash}`} replace />;
 }
+
+export const PrivacyPage = () => <LegalDocumentPage slug="privacy" />;
+export const TermsPage = () => <LegalDocumentPage slug="terms" />;
+export const SupportPage = () => <LegalDocumentPage slug="support" />;
+export const AccountDataDeletionPage = () => <LegalDocumentPage slug="account-data-deletion" />;
