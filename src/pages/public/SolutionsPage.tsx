@@ -2,8 +2,10 @@ import React, { useEffect } from 'react';
 import Navbar from '../../components/public/Navbar';
 import Footer from '../../components/public/Footer';
 import { OmnichannelInbox, AIWorkflow, CRMDashboardPreview, FinalCTA } from '../../components/public/LandingSections';
+import { useI18n } from '../../i18n';
 
 export default function SolutionsPage() {
+  const { isRtl } = useI18n();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -21,9 +23,9 @@ export default function SolutionsPage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.1),transparent_70%)] pointer-events-none z-0" />
 
           <div className="max-w-4xl mx-auto space-y-6 relative z-10">
-            <span className="text-[10px] font-black text-[#F0FDF4] uppercase tracking-[0.2em] bg-[#166534]/30 px-3.5 py-1.5 rounded-full border border-[#22C55E]/30">SaaS Use Cases</span>
-            <h1 className="font-display font-[800] text-4xl md:text-6xl tracking-tight text-white">Custom Business Automation Solutions</h1>
-            <p className="font-sans font-normal text-stone-300 text-sm md:text-base max-w-xl mx-auto leading-relaxed">Centralize your social planner calendars, capture lead forms from FB/IG/TikTok/Snapchat, build WhatsApp broadcast funnels, and deploy AI auto-responses.</p>
+            <span className="text-[10px] font-black text-[#F0FDF4] uppercase tracking-[0.2em] bg-[#166534]/30 px-3.5 py-1.5 rounded-full border border-[#22C55E]/30">{isRtl ? 'حالات استخدام البرمجيات السحابية' : 'SaaS Use Cases'}</span>
+            <h1 className="font-display font-[800] text-4xl md:text-6xl tracking-tight text-white">{isRtl ? 'حلول أتمتة مخصصة لأعمالك' : 'Custom Business Automation Solutions'}</h1>
+            <p className="font-sans font-normal text-stone-300 text-sm md:text-base max-w-xl mx-auto leading-relaxed">{isRtl ? 'وحّد تقاويم تخطيط المحتوى الاجتماعي، واجمع نماذج العملاء المحتملين من فيسبوك وإنستغرام، وأنشئ مسارات بث واتساب، وفعّل الردود التلقائية بالذكاء الاصطناعي.' : 'Centralize your social planner calendars, capture lead forms from Facebook and Instagram, build WhatsApp broadcast funnels, and deploy AI auto-responses.'}</p>
           </div>
         </section>
 

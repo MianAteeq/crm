@@ -22,6 +22,9 @@ import {
 import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { SocialAccount } from '../../types/socialPlanner';
 import { toast } from '../../components/ui/Toast';
+import SnapchatConnections from './SnapchatConnections';
+import TikTokConnections from './TikTokConnections';
+import TikTokBusinessStatus from './TikTokBusinessStatus';
 
 export default function SocialAccountsPage() {
   const [accounts, setAccounts] = useState<SocialAccount[]>([]);
@@ -209,28 +212,28 @@ export default function SocialAccountsPage() {
       case 'webhook_active':
         return {
           label: 'Webhook Active',
-          className: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-          dot: 'bg-emerald-500',
+          className: 'text-[#16865C] bg-[#16865C]/10 border-[#16865C]/20',
+          dot: 'bg-[#16865C]',
         };
       case 'webhook_failed':
         return {
           label: 'Webhook Failed',
-          className: 'text-rose-700 bg-rose-50 border-rose-200',
-          dot: 'bg-rose-500',
+          className: 'text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/20',
+          dot: 'bg-[#DC2626]',
         };
       case 'disconnected':
         return {
           label: 'Disconnected',
-          className: 'text-slate-600 bg-slate-100 border-slate-200',
-          dot: 'bg-slate-400',
+          className: 'text-[#64748B] bg-[#F8FAFC] border-[#E5EAF0]',
+          dot: 'bg-[#64748B]',
         };
       case 'webhook_pending':
       case 'connected':
       default:
         return {
           label: 'Webhook Pending',
-          className: 'text-amber-700 bg-amber-50 border-amber-200',
-          dot: 'bg-amber-500',
+          className: 'text-[#B7791F] bg-[#B7791F]/10 border-[#B7791F]/20',
+          dot: 'bg-[#B7791F]',
         };
     }
   };
@@ -254,16 +257,18 @@ export default function SocialAccountsPage() {
   const instagramAccounts = accounts.filter((a) => a.platform === 'instagram');
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-5 max-w-7xl mx-auto pb-12">
       {/* Page Header Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-[12px] border border-[#E5EAF0] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold mb-1.5">
-            <Lock size={12} />
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#1877F2]/10 border border-[#1877F2]/20 text-[#1877F2] text-[11px] font-medium mb-1.5">
+            <Lock size={11} />
             <span>Encrypted Token Vault (AES-256)</span>
           </div>
-          <h1 className="text-xl font-bold text-slate-800">Connected Social Accounts</h1>
-          <p className="text-xs text-slate-500 max-w-xl">
+          <h1 className="text-[22px] sm:text-[24px] font-semibold text-[#172B4D] leading-tight">
+            Connected Social Accounts
+          </h1>
+          <p className="text-[12px] sm:text-[13px] text-[#64748B] max-w-xl mt-1">
             Authorize and manage your Facebook Pages and Instagram Professional accounts. Tokens are securely encrypted and never shared.
           </p>
         </div>
@@ -273,13 +278,9 @@ export default function SocialAccountsPage() {
             type="button"
             onClick={handleConnectMeta}
             disabled={connecting}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#1877F2] hover:bg-[#1565d8] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
-            {connecting ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <Facebook size={15} />
-            )}
+            {connecting ? <Loader2 size={14} className="animate-spin" /> : <Facebook size={14} />}
             Connect Facebook
           </button>
 
@@ -287,140 +288,143 @@ export default function SocialAccountsPage() {
             type="button"
             onClick={handleConnectMeta}
             disabled={connecting}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#E4405F] hover:bg-[#cf3350] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
-            {connecting ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <Instagram size={15} />
-            )}
+            {connecting ? <Loader2 size={14} className="animate-spin" /> : <Instagram size={14} />}
             Connect Instagram
           </button>
         </div>
       </div>
 
+      {/* Unified Social Platform Integrations */}
+      <SnapchatConnections />
+      <TikTokConnections />
+      <TikTokBusinessStatus />
+
       {/* Security & Token Info Banner */}
-      <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3 text-xs text-emerald-900">
-        <ShieldCheck size={18} className="text-emerald-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-bold">Meta Graph API & Data Protection</p>
-          <p className="text-[11px] text-emerald-800 leading-relaxed">
+      <div className="p-4 rounded-[12px] bg-[#16865C]/8 border border-[#16865C]/20 flex items-start gap-3 text-xs text-[#172B4D]">
+        <ShieldCheck size={16} className="text-[#16865C] shrink-0 mt-0.5" />
+        <div className="space-y-0.5">
+          <p className="text-[13px] font-semibold text-[#172B4D]">Meta Graph API & Data Protection</p>
+          <p className="text-[12px] text-[#64748B] leading-relaxed">
             All Facebook and Instagram access tokens are encrypted with AES-256-CBC at rest in your database. Tokens are never transmitted to the browser or frontend. Long-lived page tokens do not expire under normal conditions.
           </p>
         </div>
       </div>
 
+      {/* Meta Connected Social Accounts Section */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-200">
-          <Loader2 size={32} className="animate-spin text-[#166534] mb-2" />
-          <p className="text-xs font-semibold text-slate-500">Loading connected accounts...</p>
+        <div className="flex flex-col items-center justify-center py-12 bg-white rounded-[12px] border border-[#E5EAF0]">
+          <Loader2 size={24} className="animate-spin text-[#1877F2] mb-2" />
+          <p className="text-[13px] font-medium text-[#64748B]">Loading connected accounts...</p>
         </div>
       ) : accounts.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200 p-8">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#1877F2] flex items-center justify-center mx-auto mb-4">
-            <Facebook size={32} />
+        <div className="text-center py-8 px-6 bg-white rounded-[12px] border border-[#E5EAF0]">
+          <div className="flex items-center justify-center gap-2.5 mx-auto mb-3">
+            <div className="w-9 h-9 rounded-full bg-[#1877F2] text-white flex items-center justify-center">
+              <Facebook size={18} />
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-[#E4405F] text-white flex items-center justify-center">
+              <Instagram size={18} />
+            </div>
           </div>
-          <h2 className="text-base font-bold text-slate-800">No Social Accounts Connected Yet</h2>
-          <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
-            Click the button below to authorize Facebook and import your Facebook Pages along with connected Instagram Professional accounts.
+          <h2 className="text-[15px] font-semibold text-[#172B4D]">No Social Accounts Connected</h2>
+          <p className="text-[12px] sm:text-[13px] text-[#64748B] max-w-md mx-auto mt-1 mb-4">
+            Connect your Meta account to import and manage Facebook Pages and Instagram Professional accounts.
           </p>
           <button
             type="button"
             onClick={handleConnectMeta}
             disabled={connecting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#1877F2] hover:bg-[#1565d8] text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
-            {connecting ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+            {connecting ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
             Connect Meta Account
           </button>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5">
           {/* Section 1: Facebook Pages */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#1877F2] flex items-center justify-center">
-                  <Facebook size={16} />
-                </div>
-                <h2 className="text-sm font-bold text-slate-800">
-                  Facebook Pages ({facebookAccounts.length})
-                </h2>
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-[#1877F2]/10 border border-[#1877F2]/20 text-[#1877F2] flex items-center justify-center">
+                <Facebook size={15} />
               </div>
+              <h2 className="text-[15px] font-semibold text-[#172B4D]">
+                Facebook Pages ({facebookAccounts.length})
+              </h2>
             </div>
 
             {facebookAccounts.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">No Facebook Pages connected.</p>
+              <p className="text-[13px] text-[#64748B]">No Facebook Pages connected.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {facebookAccounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between space-y-4"
+                    className="bg-white rounded-[12px] border border-[#E5EAF0] p-4 flex flex-col justify-between space-y-3"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        {acc.profile_picture_url ? (
-                          <img
-                            src={acc.profile_picture_url}
-                            alt={acc.name}
-                            className="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-11 h-11 rounded-full bg-[#1877F2] text-white flex items-center justify-center text-sm font-bold shrink-0">
-                            {acc.name.charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-800 truncate">{acc.name}</p>
-                          <p className="text-[11px] text-slate-400 truncate">
-                            {acc.category || 'Facebook Page'}
-                          </p>
-                          <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                              <CheckCircle2 size={10} /> Connected
-                            </span>
-                            {(() => {
-                              const badge = getWebhookStatusBadge(acc.webhook_status);
-                              return (
-                                <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded border ${badge.className}`}>
-                                  <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
-                                  {badge.label}
-                                </span>
-                              );
-                            })()}
-                          </div>
+                    <div className="flex items-start gap-3 min-w-0">
+                      {acc.profile_picture_url ? (
+                        <img
+                          src={acc.profile_picture_url}
+                          alt={acc.name}
+                          className="w-10 h-10 rounded-full object-cover border border-[#E5EAF0] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#1877F2] text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                          {acc.name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-semibold text-[#172B4D] truncate">{acc.name}</p>
+                        <p className="text-[12px] text-[#64748B] truncate">
+                          {acc.category || 'Facebook Page'}
+                        </p>
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16865C] bg-[#16865C]/10 px-2 py-0.5 rounded-md border border-[#16865C]/20">
+                            <CheckCircle2 size={10} /> Connected
+                          </span>
+                          {(() => {
+                            const badge = getWebhookStatusBadge(acc.webhook_status);
+                            return (
+                              <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md border ${badge.className}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
+                                {badge.label}
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>
 
                     {/* Subscription error banner if any */}
                     {acc.webhook_subscription_error && (
-                      <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 flex items-start gap-1.5">
-                        <AlertTriangle size={13} className="text-rose-600 shrink-0 mt-0.5" />
+                      <div className="p-2.5 rounded-lg bg-[#DC2626]/5 border border-[#DC2626]/20 text-[11px] text-[#DC2626] flex items-start gap-1.5">
+                        <AlertTriangle size={13} className="text-[#DC2626] shrink-0 mt-0.5" />
                         <span className="line-clamp-2">{acc.webhook_subscription_error}</span>
                       </div>
                     )}
 
-                    <div className="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex flex-col gap-1">
+                    <div className="text-[12px] text-[#64748B] pt-2.5 border-t border-[#E5EAF0] flex flex-col gap-1">
                       <div className="flex items-center justify-between">
-                        <span>Followers: {acc.followers_count.toLocaleString()}</span>
-                        <span className="text-slate-400 font-mono">ID: {acc.account_id}</span>
+                        <span>Followers: <strong className="font-medium text-[#172B4D] tabular-nums">{acc.followers_count.toLocaleString()}</strong></span>
+                        <span className="text-[#64748B] font-mono text-[11px]">ID: {acc.account_id}</span>
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <div className="flex items-center justify-between text-[11px] text-[#64748B]">
                         <span>Last Webhook: {acc.last_webhook_received_at ? new Date(acc.last_webhook_received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' }) : 'Never'}</span>
                         <span>Synced: {acc.last_synced_at ? new Date(acc.last_synced_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pending'}</span>
                       </div>
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-1 flex-wrap">
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-[#E5EAF0] gap-2 flex-wrap">
+                      <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={() => handleCheckHealth(acc)}
                           disabled={checkingHealthId === acc.id}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#166534] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[12px] font-medium text-[#172B4D] hover:text-[#16865C] transition-colors cursor-pointer"
                         >
                           <RefreshCw
                             size={12}
@@ -432,12 +436,12 @@ export default function SocialAccountsPage() {
                           type="button"
                           onClick={() => handleRetryWebhook(acc)}
                           disabled={retryingWebhookId === acc.id}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[12px] font-medium text-[#1877F2] hover:underline transition-colors cursor-pointer"
                           title="Retry Webhook Subscription"
                         >
                           <RefreshCw
                             size={12}
-                            className={retryingWebhookId === acc.id ? 'animate-spin text-blue-600' : ''}
+                            className={retryingWebhookId === acc.id ? 'animate-spin text-[#1877F2]' : ''}
                           />
                           Retry Webhook
                         </button>
@@ -446,7 +450,7 @@ export default function SocialAccountsPage() {
                       <button
                         type="button"
                         onClick={() => setDisconnectModalAccount(acc)}
-                        className="text-[11px] font-bold text-rose-600 hover:text-rose-700 transition-colors cursor-pointer"
+                        className="text-[12px] font-medium text-[#DC2626] hover:underline transition-colors cursor-pointer"
                       >
                         Disconnect
                       </button>
@@ -459,26 +463,24 @@ export default function SocialAccountsPage() {
 
           {/* Section 2: Instagram Professional Accounts */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-rose-50 text-[#E4405F] flex items-center justify-center">
-                  <Instagram size={16} />
-                </div>
-                <h2 className="text-sm font-bold text-slate-800">
-                  Instagram Professional Accounts ({instagramAccounts.length})
-                </h2>
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-[#E4405F]/10 border border-[#E4405F]/20 text-[#E4405F] flex items-center justify-center">
+                <Instagram size={15} />
               </div>
+              <h2 className="text-[15px] font-semibold text-[#172B4D]">
+                Instagram Professional Accounts ({instagramAccounts.length})
+              </h2>
             </div>
 
             {instagramAccounts.length === 0 ? (
-              <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-5 rounded-[12px] bg-white border border-[#E5EAF0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shrink-0 shadow-xs">
-                    <Instagram size={20} />
+                  <div className="w-9 h-9 rounded-lg bg-[#E4405F] flex items-center justify-center text-white shrink-0">
+                    <Instagram size={18} />
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold text-slate-800">Connect Instagram Professional Account</h3>
-                    <p className="text-[11px] text-slate-500 mt-0.5 max-w-xl">
+                    <h3 className="text-[13px] font-semibold text-[#172B4D]">Connect Instagram Professional Account</h3>
+                    <p className="text-[12px] text-[#64748B] mt-0.5 max-w-xl">
                       Connect your Instagram Business or Creator account to publish posts, reels, and manage comments. Instagram accounts must be linked to your Facebook Page in Meta Accounts Center.
                     </p>
                   </div>
@@ -487,7 +489,7 @@ export default function SocialAccountsPage() {
                   type="button"
                   onClick={handleConnectMeta}
                   disabled={connecting}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#E4405F] hover:bg-[#cf3350] text-white rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer disabled:opacity-60"
                 >
                   {connecting ? <Loader2 size={14} className="animate-spin" /> : <Instagram size={14} />}
                   Connect Instagram
@@ -498,45 +500,43 @@ export default function SocialAccountsPage() {
                 {instagramAccounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between space-y-4"
+                    className="bg-white rounded-[12px] border border-[#E5EAF0] p-4 flex flex-col justify-between space-y-3"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        {acc.profile_picture_url ? (
-                          <img
-                            src={acc.profile_picture_url}
-                            alt={acc.name}
-                            className="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0"
-                          />
-                        ) : (
-                          <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
-                            {acc.name.charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-800 truncate">{acc.name}</p>
-                          <p className="text-[11px] text-slate-400 truncate">
-                            @{acc.username || 'instagram_account'}
-                          </p>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded mt-1">
-                            <CheckCircle2 size={10} /> Professional IG
-                          </span>
+                    <div className="flex items-start gap-3 min-w-0">
+                      {acc.profile_picture_url ? (
+                        <img
+                          src={acc.profile_picture_url}
+                          alt={acc.name}
+                          className="w-10 h-10 rounded-full object-cover border border-[#E5EAF0] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#E4405F] text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                          {acc.name.charAt(0).toUpperCase()}
                         </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-semibold text-[#172B4D] truncate">{acc.name}</p>
+                        <p className="text-[12px] text-[#64748B] truncate">
+                          @{acc.username || 'instagram_account'}
+                        </p>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#16865C] bg-[#16865C]/10 border border-[#16865C]/20 px-2 py-0.5 rounded-md mt-1.5">
+                          <CheckCircle2 size={10} /> Professional IG
+                        </span>
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span>Followers: {acc.followers_count.toLocaleString()}</span>
-                      <span className="text-slate-400">IG ID: {acc.account_id}</span>
+                    <div className="text-[12px] text-[#64748B] pt-2.5 border-t border-[#E5EAF0] flex items-center justify-between">
+                      <span>Followers: <strong className="font-medium text-[#172B4D] tabular-nums">{acc.followers_count.toLocaleString()}</strong></span>
+                      <span className="text-[#64748B] font-mono text-[11px]">IG ID: {acc.account_id}</span>
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-[#E5EAF0]">
                       <button
                         type="button"
                         onClick={() => handleCheckHealth(acc)}
                         disabled={checkingHealthId === acc.id}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 hover:text-[#166534] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#172B4D] hover:text-[#16865C] transition-colors cursor-pointer"
                       >
                         <RefreshCw
                           size={12}
@@ -548,7 +548,7 @@ export default function SocialAccountsPage() {
                       <button
                         type="button"
                         onClick={() => setDisconnectModalAccount(acc)}
-                        className="text-[11px] font-bold text-rose-600 hover:text-rose-700 transition-colors"
+                        className="text-[12px] font-medium text-[#DC2626] hover:underline transition-colors cursor-pointer"
                       >
                         Disconnect
                       </button>
@@ -563,18 +563,18 @@ export default function SocialAccountsPage() {
 
       {/* Disconnect Confirmation Modal */}
       {disconnectModalAccount && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-xl space-y-3">
-            <h3 className="text-sm font-bold text-slate-800">Disconnect Account?</h3>
-            <p className="text-xs text-slate-500">
-              Are you sure you want to disconnect <strong>{disconnectModalAccount.name}</strong>?
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#172B4D]/40">
+          <div className="bg-white rounded-[12px] max-w-sm w-full p-5 border border-[#E5EAF0] shadow-md space-y-3">
+            <h3 className="text-[15px] font-semibold text-[#172B4D]">Disconnect Account?</h3>
+            <p className="text-[13px] text-[#64748B]">
+              Are you sure you want to disconnect <strong className="text-[#172B4D]">{disconnectModalAccount.name}</strong>?
               Scheduled posts for this account will be suspended.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setDisconnectModalAccount(null)}
-                className="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="px-3 py-1.5 text-xs font-medium text-[#172B4D] border border-[#E5EAF0] hover:bg-[#F8FAFC] rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
@@ -582,7 +582,7 @@ export default function SocialAccountsPage() {
                 type="button"
                 disabled={isDisconnecting}
                 onClick={handleDisconnect}
-                className="px-3.5 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg"
+                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DC2626] hover:bg-red-700 rounded-lg cursor-pointer"
               >
                 {isDisconnecting ? 'Disconnecting...' : 'Yes, Disconnect'}
               </button>
@@ -593,17 +593,17 @@ export default function SocialAccountsPage() {
 
       {/* Page Selection Modal (When User Manages Multiple Pages) */}
       {isSelectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#172B4D]/40">
+          <div className="bg-white rounded-[12px] max-w-lg w-full border border-[#E5EAF0] shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
-            <div className="p-5 border-b border-slate-100 flex items-start justify-between bg-gradient-to-r from-emerald-50/50 to-blue-50/40">
+            <div className="p-5 border-b border-[#E5EAF0] flex items-start justify-between bg-[#F8FAFC]">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1877F2] to-[#E1306C] flex items-center justify-center text-white shrink-0 shadow-sm">
-                  <Layers size={20} />
+                <div className="w-9 h-9 rounded-lg bg-[#1877F2] flex items-center justify-center text-white shrink-0">
+                  <Layers size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-800">Select Facebook Pages & Instagram Accounts</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h3 className="text-[15px] font-semibold text-[#172B4D]">Select Facebook Pages & Instagram Accounts</h3>
+                  <p className="text-[12px] text-[#64748B] mt-0.5">
                     Choose which Facebook Pages and linked Instagram accounts you want to connect to this CRM.
                   </p>
                 </div>
@@ -611,7 +611,7 @@ export default function SocialAccountsPage() {
               <button
                 type="button"
                 onClick={handleCancelPageSelection}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg"
+                className="text-[#64748B] hover:text-[#172B4D] p-1 rounded-lg cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -689,8 +689,8 @@ export default function SocialAccountsPage() {
 
                               {/* Linked Instagram Badge if present */}
                               {page.instagram && (
-                                <div className="mt-2 p-2 rounded-lg bg-pink-50/70 border border-pink-100 flex items-center gap-2">
-                                  <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shrink-0">
+                                <div className="mt-2 p-2 rounded-lg bg-[#F8FAFC] border border-[#E5EAF0] flex items-center gap-2">
+                                  <div className="w-6 h-6 rounded-md bg-[#E4405F] flex items-center justify-center text-white shrink-0">
                                     <Instagram size={13} />
                                   </div>
                                   <div className="min-w-0 flex-1">

@@ -40,7 +40,7 @@ export default function FeaturesPage() {
     },
     {
       question: "Can I schedule posts to multiple social pages simultaneously?",
-      answer: "Yes. Our Social Planner supports scheduling drafts, custom captions, and media publishing to Facebook, Instagram, TikTok, LinkedIn, and X (Twitter) simultaneously from a unified scheduling calendar."
+      answer: "Yes. Our Social Planner supports scheduling drafts, custom captions, and media publishing to Facebook and Instagram from a unified scheduling calendar."
     }
   ];
 
@@ -81,7 +81,7 @@ export default function FeaturesPage() {
       icon: Globe,
       title: "Social Media Planner",
       desc: "Draft, schedule, and publish to multiple channels.",
-      bullets: ["Facebook & Instagram", "TikTok & LinkedIn scheduler", "Comments monitoring"],
+      bullets: ["Facebook & Instagram", "Scheduled publishing", "Comments monitoring"],
       route: "/services/social-media",
       color: "bg-purple-500/10 text-purple-400 border-purple-500/20"
     },
@@ -89,7 +89,7 @@ export default function FeaturesPage() {
       icon: Zap,
       title: "Lead Forms Integration",
       desc: "Sync leads from ads directly to contact lists.",
-      bullets: ["Instant webhook sync", "FB, TikTok & Snap APIs", "Auto welcome template"],
+      bullets: ["Instant webhook sync", "Facebook Lead Ads", "Auto welcome template"],
       route: "/services/lead-forms",
       color: "bg-rose-500/10 text-rose-400 border-rose-500/20"
     },
@@ -421,7 +421,7 @@ export default function FeaturesPage() {
                 Social Media Planner
               </h2>
               <p className="text-slate-500 font-medium text-sm leading-relaxed">
-                Manage all social platforms from one calendar interface. Schedule drafts, monitor user comments, and evaluate metrics across Facebook, Instagram, TikTok, LinkedIn, and X.
+                Manage all social platforms from one calendar interface. Schedule drafts, monitor user comments, and evaluate metrics across Facebook and Instagram.
               </p>
               
               <div className="grid grid-cols-2 gap-4 pt-4">
@@ -449,7 +449,7 @@ export default function FeaturesPage() {
                   </div>
                   <div className="p-3 bg-slate-50 border border-slate-150 rounded-xl space-y-1">
                     <span className="text-[8px] text-slate-400 block font-bold">TOMORROW, 10:00 AM</span>
-                    <span className="font-bold text-slate-800">TikTok Video</span>
+                    <span className="font-bold text-slate-800">Facebook Video</span>
                     <span className="block text-[8px] text-indigo-600 font-bold font-mono">📅 Scheduled</span>
                   </div>
                 </div>
@@ -474,8 +474,8 @@ export default function FeaturesPage() {
                     <span className="text-emerald-400 font-bold">Connected</span>
                   </div>
                   <div className="p-2.5 bg-slate-950 border border-white/5 rounded-xl flex justify-between items-center">
-                    <span>🎵 TikTok Lead Sync</span>
-                    <span className="text-emerald-400 font-bold">Connected</span>
+                    <span>TikTok Lead Sync</span>
+                    <span className="text-amber-300 font-bold">Not available</span>
                   </div>
                   <div className="p-2.5 bg-slate-950 border border-white/5 rounded-xl flex justify-between items-center">
                     <span>👻 Snapchat Webhook</span>
@@ -498,7 +498,7 @@ export default function FeaturesPage() {
               </p>
               
               <div className="grid grid-cols-2 gap-4 pt-4">
-                {["Facebook Lead Ads", "Instagram DM Sync", "TikTok Form Webhooks", "Snapchat Webhooks", "Website Leads", "Landing Page Leads", "Contact Import Validation"].map((item, idx) => (
+                {["Facebook Lead Ads", "Instagram DM Sync", "Snapchat Webhooks", "Website Leads", "Landing Page Leads", "Contact Import Validation"].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                     <CheckCircle2 size={14} className="text-rose-500" />
                     <span>{item}</span>
@@ -671,7 +671,7 @@ export default function FeaturesPage() {
                 { name: "WhatsApp", desc: "Official Business Messaging" },
                 { name: "Meta Pages", desc: "Facebook Lead Ads sync" },
                 { name: "Instagram", desc: "Story comment replies" },
-                { name: "TikTok", desc: "Profile Lead sync webhooks" },
+                { name: "TikTok", desc: "Account connection subject to TikTok approval" },
                 { name: "Google Business", desc: "Local SEO review replies" },
                 { name: "Slack Alerts", desc: "Team notifications feed" },
                 { name: "Zapier", desc: "Connect 5,000+ app routes" },

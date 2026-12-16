@@ -98,6 +98,19 @@ export default function SocialAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Platform Filter */}
+          <select
+            aria-label="Filter by platform"
+            value={platform ?? 'all'}
+            onChange={(e) => setPlatform(e.target.value === 'all' ? undefined : (e.target.value as SocialPlatform))}
+            className="text-xs font-semibold bg-white text-slate-700 border border-slate-200/90 rounded-xl px-3 py-1.5 shadow-2xs focus:outline-none focus:ring-1 focus:ring-[#166534]"
+          >
+            <option value="all">All Platforms</option>
+            <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
+            <option value="tiktok_business">TikTok</option>
+          </select>
+
           {/* Manual Sync Button */}
           <button
             type="button"
@@ -225,7 +238,7 @@ export default function SocialAnalyticsPage() {
           </div>
 
           {/* Platform Performance Comparison */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Facebook Card */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -313,6 +326,58 @@ export default function SocialAnalyticsPage() {
                 </div>
               </div>
             </div>
+
+            {/* TikTok Card */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs font-bold">
+                    TT
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-800">TikTok Accounts Performance</h3>
+                    <p className="text-[11px] text-slate-400">
+                      {analytics?.platforms?.tiktok?.accounts_count || 0} Connected Account(s)
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <p className="text-[11px] text-slate-400 font-semibold">Views</p>
+                  <p className="text-lg font-bold text-slate-800 mt-0.5">
+                    {(analytics?.platforms?.tiktok?.views ?? 0).toLocaleString()}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <p className="text-[11px] text-slate-400 font-semibold">Likes</p>
+                  <p className="text-lg font-bold text-slate-800 mt-0.5">
+                    {analytics?.platforms?.tiktok?.likes ?? 0}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <p className="text-[11px] text-slate-400 font-semibold">Comments</p>
+                  <p className="text-lg font-bold text-slate-800 mt-0.5">
+                    {analytics?.platforms?.tiktok?.comments ?? 0}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50">
+                  <p className="text-[11px] text-slate-400 font-semibold">Shares</p>
+                  <p className="text-lg font-bold text-slate-800 mt-0.5">
+                    {analytics?.platforms?.tiktok?.shares ?? 0}
+                  </p>
+                </div>
+              </div>
+
+              {(analytics?.platforms?.tiktok?.views ?? 0) === 0 &&
+                (analytics?.platforms?.tiktok?.likes ?? 0) === 0 &&
+                (analytics?.platforms?.tiktok?.posts_count ?? 0) === 0 && (
+                  <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+                    No TikTok metrics synced yet. Insights require a connected <strong>TikTok Accounts API</strong> account with approved <code className="font-mono">user.info.stats</code> and <code className="font-mono">video.list</code> permissions.
+                  </p>
+                )}
+            </div>
           </div>
 
           {/* Top Performing Posts Table */}
@@ -375,7 +440,7 @@ export default function SocialAnalyticsPage() {
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-[10px] text-[#166534] font-medium hover:underline mt-0.5"
                                 >
-                                  View on {post.platform === 'facebook' ? 'Facebook' : 'Instagram'}
+                                  View on {post.platform === 'facebook' ? 'Facebook' : post.platform === 'instagram' ? 'Instagram' : 'TikTok'}
                                   <ExternalLink size={10} />
                                 </a>
                               )}
@@ -388,13 +453,17 @@ export default function SocialAnalyticsPage() {
                             className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md ${
                               post.platform === 'facebook'
                                 ? 'bg-blue-50 text-blue-700'
-                                : 'bg-rose-50 text-rose-700'
+                                : post.platform === 'instagram'
+                                  ? 'bg-rose-50 text-rose-700'
+                                  : 'bg-slate-100 text-slate-800'
                             }`}
                           >
                             {post.platform === 'facebook' ? (
                               <Facebook size={10} />
-                            ) : (
+                            ) : post.platform === 'instagram' ? (
                               <Instagram size={10} />
+                            ) : (
+                              <span className="text-[9px] font-black">TT</span>
                             )}
                             {post.account_name}
                           </span>

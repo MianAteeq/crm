@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import TikTokBusinessStatus from './TikTokBusinessStatus';
 import {
   MessageSquare,
   Facebook,
@@ -78,7 +79,7 @@ export default function SocialInboxPage() {
   // Filter & Search State
   const [activeTab, setActiveTab] = useState<'all' | 'direct_message' | 'comment'>('all');
   const [filterView, setFilterView] = useState<'all' | 'unread' | 'assigned_me' | 'unassigned' | 'open' | 'pending' | 'resolved'>('all');
-  const [filterPlatform, setFilterPlatform] = useState<'all' | 'facebook' | 'instagram'>('all');
+  const [filterPlatform, setFilterPlatform] = useState<'all' | 'facebook' | 'instagram' | 'tiktok' | 'tiktok_business'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Team & Quick Replies
@@ -914,6 +915,7 @@ export default function SocialInboxPage() {
 
   return (
     <div className="space-y-3 max-w-[1720px] mx-auto pb-3 overflow-x-hidden">
+      <TikTokBusinessStatus product="messaging" />
       {/* ========================================================================= */}
       {/* TOP HEADER: Clean Talkinexx Workspace Header */}
       {/* ========================================================================= */}
@@ -1079,6 +1081,7 @@ export default function SocialInboxPage() {
                 <option value="all">All Platforms</option>
                 <option value="facebook">Facebook Only</option>
                 <option value="instagram">Instagram Only</option>
+                <option value="tiktok_business">TikTok Business Only</option>
               </select>
             </div>
           </div>

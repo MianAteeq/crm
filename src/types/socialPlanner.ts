@@ -1,4 +1,4 @@
-export type SocialPlatform = 'facebook' | 'instagram';
+export type SocialPlatform = 'facebook' | 'instagram' | 'tiktok' | 'tiktok_business';
 
 export type SocialPostStatus = 'draft' | 'scheduled' | 'publishing' | 'published' | 'failed';
 
@@ -147,6 +147,15 @@ export interface SocialAnalyticsSummary {
       likes: number;
       comments: number;
       shares: number;
+    };
+    tiktok?: {
+      posts_count: number;
+      accounts_count: number;
+      likes: number;
+      comments: number;
+      shares: number;
+      views?: number;
+      followers_count?: number;
     };
   };
   top_posts: Array<{

@@ -392,8 +392,8 @@ export function Features() {
     {
       icon: Users,
       title: 'Lead Form CRM Integration',
-      desc: 'Automatically capture lead data from your campaigns on Facebook, Instagram, TikTok, and Snapchat to maximize deals.',
-      bullets: ['FB & IG lead forms sync', 'TikTok & Snapchat webhooks', 'Automatic contact assignment'],
+      desc: 'Automatically capture lead data from your campaigns on Facebook and Instagram to maximize deals.',
+      bullets: ['FB & IG lead forms sync', 'Automatic contact assignment'],
       color: 'bg-rose-500/10 text-rose-600 border-rose-500/20',
       route: '/services/lead-forms'
     },

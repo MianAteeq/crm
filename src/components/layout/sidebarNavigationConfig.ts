@@ -52,7 +52,9 @@ export interface SidebarNavigationSection {
 
 type Translate = (key: string, params?: any, fallback?: string) => string;
 
-export const buildSidebarNavigation = (t: Translate): SidebarNavigationSection[] => [
+export const buildSidebarNavigation = (t: Translate, isRtl = false): SidebarNavigationSection[] => {
+  const label = (english: string, arabic: string) => isRtl ? arabic : english;
+  return [
   {
     id: 'main',
     label: t('app.dashboard.main_eb814b', undefined, 'Main'),
@@ -73,63 +75,65 @@ export const buildSidebarNavigation = (t: Translate): SidebarNavigationSection[]
   },
   {
     id: 'crm-sales',
-    label: 'CRM & Sales',
+    label: label('CRM & Sales', 'إدارة العملاء والمبيعات'),
     items: [
-      { id: 'sales-overview', label: 'Sales Overview', icon: CircleDollarSign, route: '/sales' },
+      { id: 'sales-overview', label: label('Sales Overview', 'نظرة عامة على المبيعات'), icon: CircleDollarSign, route: '/sales' },
       { id: 'contacts', label: t('app.dashboard.contacts_b45064', undefined, 'Contacts'), icon: Users, route: '/contacts' },
-      { id: 'companies', label: 'Companies', icon: Building2, route: '/sales/companies' },
-      { id: 'opportunities', label: 'Opportunities', icon: Columns3, route: '/sales/opportunities' },
-      { id: 'tasks', label: 'Tasks & Follow-up', icon: ListTodo, route: '/sales/tasks' },
-      { id: 'appointments', label: 'Appointments', icon: CalendarDays, route: '/sales/appointments' },
+      { id: 'companies', label: label('Companies', 'الشركات'), icon: Building2, route: '/sales/companies' },
+      { id: 'opportunities', label: label('Opportunities', 'الفرص'), icon: Columns3, route: '/sales/opportunities' },
+      { id: 'tasks', label: label('Tasks & Follow-up', 'المهام والمتابعة'), icon: ListTodo, route: '/sales/tasks' },
+      { id: 'appointments', label: label('Appointments', 'المواعيد'), icon: CalendarDays, route: '/sales/appointments' },
     ],
   },
   {
     id: 'marketing',
-    label: 'Marketing',
+    label: label('Marketing', 'التسويق'),
     items: [
       {
         id: 'campaigns',
-        label: 'Campaigns',
+        label: label('Campaigns', 'الحملات'),
         icon: Megaphone,
         route: '/email-campaigns',
         children: [
-          { id: 'email-campaigns', label: 'Email Campaigns', icon: Mail, route: '/email-campaigns' },
-          { id: 'whatsapp-campaigns', label: 'WhatsApp Campaigns', icon: Send, route: '/campaigns' },
+          { id: 'email-campaigns', label: label('Email Campaigns', 'حملات البريد الإلكتروني'), icon: Mail, route: '/email-campaigns' },
+          { id: 'whatsapp-campaigns', label: label('WhatsApp Campaigns', 'حملات واتساب'), icon: Send, route: '/campaigns' },
         ],
       },
       {
         id: 'email-marketing',
-        label: 'Email Marketing',
+        label: label('Email Marketing', 'التسويق عبر البريد الإلكتروني'),
         icon: Mail,
         route: '/email-templates',
         children: [
-          { id: 'email-templates', label: 'Email Templates', icon: FileText, route: '/email-templates' },
-          { id: 'sending-domains', label: 'Sending Domains', icon: Globe2, route: '/settings/email' },
+          { id: 'email-templates', label: label('Email Templates', 'قوالب البريد الإلكتروني'), icon: FileText, route: '/email-templates' },
+          { id: 'sending-domains', label: label('Sending Domains', 'نطاقات الإرسال'), icon: Globe2, route: '/settings/email' },
         ],
       },
       {
         id: 'whatsapp-marketing',
-        label: 'WhatsApp Marketing',
+        label: label('WhatsApp Marketing', 'التسويق عبر واتساب'),
         icon: Smartphone,
         route: '/templates',
         children: [
-          { id: 'whatsapp-templates', label: 'WhatsApp Templates', icon: FileText, route: '/templates' },
-          { id: 'whatsapp-numbers', label: 'WhatsApp Numbers', icon: Smartphone, route: '/whatsapp/connect' },
-          { id: 'whatsapp-billing', label: 'Billing & Payments', icon: CircleDollarSign, route: '/whatsapp/billing' },
-          { id: 'whatsapp-settings', label: 'WhatsApp Settings', icon: Settings2, route: '/settings/whatsapp' },
+          { id: 'whatsapp-templates', label: label('WhatsApp Templates', 'قوالب واتساب'), icon: FileText, route: '/templates' },
+          { id: 'whatsapp-numbers', label: label('WhatsApp Numbers', 'أرقام واتساب'), icon: Smartphone, route: '/whatsapp/connect' },
+          { id: 'whatsapp-billing', label: label('Billing & Payments', 'الفوترة والمدفوعات'), icon: CircleDollarSign, route: '/whatsapp/billing' },
+          { id: 'whatsapp-settings', label: label('WhatsApp Settings', 'إعدادات واتساب'), icon: Settings2, route: '/settings/whatsapp' },
         ],
       },
       {
         id: 'social-media',
-        label: 'Social Media',
+        label: label('Social Media', 'وسائل التواصل الاجتماعي'),
         icon: Share2,
         route: '/social-planner',
         children: [
-          { id: 'social-overview', label: 'Overview', icon: PanelsTopLeft, route: '/social-planner' },
-          { id: 'social-accounts', label: 'Social Accounts', icon: Instagram, route: '/social-planner/accounts' },
-          { id: 'create-post', label: 'Create Post', icon: Send, route: '/social-planner/create' },
-          { id: 'social-inbox', label: 'Social Inbox', icon: Inbox, route: '/social-planner/inbox' },
-          { id: 'lead-ads', label: 'Lead Ads (FB & IG)', icon: FormInput, route: '/social-planner/lead-ads' },
+          { id: 'social-overview', label: label('Overview', 'نظرة عامة'), icon: PanelsTopLeft, route: '/social-planner' },
+          { id: 'social-accounts', label: label('Social Accounts', 'حسابات التواصل'), icon: Instagram, route: '/social-planner/accounts' },
+          { id: 'create-post', label: label('Create Post', 'إنشاء منشور'), icon: Send, route: '/social-planner/create' },
+          { id: 'social-posts', label: label('Posts', 'المنشورات'), icon: FileText, route: '/social-planner/posts' },
+          { id: 'content-calendar', label: label('Content Calendar', 'تقويم المحتوى'), icon: CalendarDays, route: '/social-planner/calendar' },
+          { id: 'social-inbox', label: label('Social Inbox', 'صندوق التواصل'), icon: Inbox, route: '/social-planner/inbox' },
+          { id: 'lead-ads', label: label('Lead Ads (FB & IG)', 'إعلانات العملاء المحتملين'), icon: FormInput, route: '/social-planner/lead-ads' },
         ],
       },
       {
@@ -148,7 +152,7 @@ export const buildSidebarNavigation = (t: Translate): SidebarNavigationSection[]
   },
   {
     id: 'growth-content',
-    label: 'Growth & Content',
+    label: label('Growth & Content', 'النمو والمحتوى'),
     items: [
       {
         id: 'business-scraper',
@@ -162,46 +166,47 @@ export const buildSidebarNavigation = (t: Translate): SidebarNavigationSection[]
         icon: Layers3,
         route: '/page-builder',
         children: [
-          { id: 'builder-overview', label: 'Overview', icon: PanelsTopLeft, route: '/page-builder' },
-          { id: 'landing-pages', label: 'Landing Pages', icon: FolderKanban, route: '/page-builder/pages' },
-          { id: 'forms-surveys', label: 'Forms & Surveys', icon: FormInput, route: '/page-builder/forms' },
-          { id: 'submissions', label: 'Submissions', icon: Inbox, route: '/page-builder/submissions' },
+          { id: 'builder-overview', label: label('Overview', 'نظرة عامة'), icon: PanelsTopLeft, route: '/page-builder' },
+          { id: 'landing-pages', label: label('Landing Pages', 'صفحات الهبوط'), icon: FolderKanban, route: '/page-builder/pages' },
+          { id: 'forms-surveys', label: label('Forms & Surveys', 'النماذج والاستبيانات'), icon: FormInput, route: '/page-builder/forms' },
+          { id: 'submissions', label: label('Submissions', 'الردود المستلمة'), icon: Inbox, route: '/page-builder/submissions' },
         ],
       },
-      { id: 'content-calendar', label: 'Content Calendar', icon: CalendarDays, route: '/social-planner/calendar' },
-      { id: 'media-storage', label: 'Media Storage', icon: HardDrive, route: '/media-library' },
+      { id: 'content-calendar', label: label('Content Calendar', 'تقويم المحتوى'), icon: CalendarDays, route: '/social-planner/calendar' },
+      { id: 'media-storage', label: label('Media Storage', 'مكتبة الوسائط'), icon: HardDrive, route: '/media-library' },
     ],
   },
   {
     id: 'insights',
-    label: 'Insights',
+    label: label('Insights', 'الرؤى والتقارير'),
     items: [
-      { id: 'analytics', label: 'Analytics', icon: BarChart3, route: '/social-planner/analytics' },
-      { id: 'advanced-reporting', label: 'Advanced Reporting', icon: FileBarChart, route: '/reporting' },
+      { id: 'analytics', label: label('Analytics', 'التحليلات'), icon: BarChart3, route: '/social-planner/analytics' },
+      { id: 'advanced-reporting', label: label('Advanced Reporting', 'التقارير المتقدمة'), icon: FileBarChart, route: '/reporting' },
     ],
   },
   {
     id: 'administration',
-    label: 'Administration',
+    label: label('Administration', 'الإدارة'),
     items: [
-      { id: 'crm-configuration', label: 'CRM Configuration', icon: Settings2, route: '/sales/configuration' },
+      { id: 'crm-configuration', label: label('CRM Configuration', 'إعدادات إدارة العملاء'), icon: Settings2, route: '/sales/configuration' },
       {
         id: 'business-profile',
         label: t('app.dashboard.business_profile', undefined, 'Business Profile'),
         icon: BriefcaseBusiness,
         route: '/settings/business-profile',
       },
-      { id: 'team-roles-audit', label: 'Team, Roles & Audit', icon: ShieldCheck, route: '/settings/governance' },
+      { id: 'team-roles-audit', label: label('Team, Roles & Audit', 'الفريق والصلاحيات والتدقيق'), icon: ShieldCheck, route: '/settings/governance' },
       {
         id: 'admin-panel',
-        label: 'Admin Panel',
+        label: label('Admin Panel', 'لوحة الإدارة'),
         icon: LayoutDashboard,
         route: '/admin',
         requiredRoles: ['superadmin'],
       },
     ],
   },
-];
+  ];
+};
 
 const exactRoutes = new Set([
   '/sales',

@@ -97,6 +97,7 @@ import SocialAccountsPage from './pages/social/SocialAccountsPage';
 import SocialInboxPage from './pages/social/SocialInboxPage';
 import SocialAnalyticsPage from './pages/social/SocialAnalyticsPage';
 import SocialLeadAdsPage from './pages/social/SocialLeadAdsPage';
+import SocialPostsPage from './pages/social/SocialPostsPage';
 import MediaLibraryPage from './pages/media/MediaLibraryPage';
 import AdvancedReportingPage from './pages/reporting/AdvancedReportingPage';
 import SalesWorkspacePage from './pages/sales/SalesWorkspacePage';
@@ -259,6 +260,8 @@ export default function App() {
           <Route path="social-planner" element={<SocialOverviewPage />} />
           <Route path="social-planner/calendar" element={<SocialCalendarPage />} />
           <Route path="social-planner/create" element={<SocialCreatePostPage />} />
+          <Route path="social-planner/posts" element={<SocialPostsPage />} />
+          <Route path="social-planner/tiktok-posts" element={<Navigate to="/social-planner/posts" replace />} />
           <Route path="social-planner/accounts" element={<SocialAccountsPage />} />
           <Route path="social-planner/inbox" element={<SocialInboxPage />} />
           <Route path="social-planner/analytics" element={<SocialAnalyticsPage />} />

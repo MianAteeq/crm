@@ -37,10 +37,13 @@ import {
   InboxView,
   unifiedInboxApi,
 } from '../../services/unifiedInboxApi';
+import { useI18n } from '../../i18n';
 
 const control = 'h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
+const tr = (english: string, arabic: string) => useI18n.getState().isRtl ? arabic : english;
 
 export default function InboxPage() {
+  useI18n((state) => state.locale);
   const inbox = useUnifiedInbox();
   const [contextOpen, setContextOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -89,15 +92,15 @@ function InboxNavigation({
   openSettings,
 }: any) {
   const views: { id: InboxView; label: string; icon: any }[] = [
-    { id: 'team', label: 'Team inbox', icon: Users },
-    { id: 'mine', label: 'My inbox', icon: UserCheck },
-    { id: 'unread', label: 'Unread', icon: MailOpen },
-    { id: 'starred', label: 'Starred', icon: Star },
-    { id: 'following', label: 'Following', icon: UserPlus },
-    { id: 'recent', label: 'Recent', icon: Clock3 },
-    { id: 'others', label: 'Other assignees', icon: AtSign },
-    { id: 'unassigned', label: 'Unassigned', icon: Inbox },
-    { id: 'sla_overdue', label: 'SLA overdue', icon: BellRing },
+    { id: 'team', label: tr('Team inbox', 'صندوق الفريق'), icon: Users },
+    { id: 'mine', label: tr('My inbox', 'صندوقي'), icon: UserCheck },
+    { id: 'unread', label: tr('Unread', 'غير مقروءة'), icon: MailOpen },
+    { id: 'starred', label: tr('Starred', 'المميزة بنجمة'), icon: Star },
+    { id: 'following', label: tr('Following', 'قيد المتابعة'), icon: UserPlus },
+    { id: 'recent', label: tr('Recent', 'الأخيرة'), icon: Clock3 },
+    { id: 'others', label: tr('Other assignees', 'مسندة إلى آخرين'), icon: AtSign },
+    { id: 'unassigned', label: tr('Unassigned', 'غير مسندة'), icon: Inbox },
+    { id: 'sla_overdue', label: tr('SLA overdue', 'متأخرة عن مستوى الخدمة'), icon: BellRing },
   ];
   const whatsAppSlaActive = boot?.sla_policies?.some(
     (policy: any) => policy.channel === 'whatsapp' && policy.is_active,
@@ -109,16 +112,16 @@ function InboxNavigation({
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[10px] font-extrabold uppercase tracking-[.18em] text-emerald-600">
-              Conversations
+              {tr('Conversations', 'المحادثات')}
             </div>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-              WhatsApp inbox
+              {tr('WhatsApp inbox', 'صندوق واتساب')}
             </h1>
           </div>
           <button
             onClick={openSettings}
-            aria-label="WhatsApp inbox settings"
-            title="Inbox settings"
+            aria-label={tr('WhatsApp inbox settings', 'إعدادات صندوق واتساب')}
+            title={tr('Inbox settings', 'إعدادات الصندوق')}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
           >
             <Settings2 size={17} />
@@ -129,7 +132,7 @@ function InboxNavigation({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </span>
-          Live WhatsApp conversations
+          {tr('Live WhatsApp conversations', 'محادثات واتساب المباشرة')}
         </div>
       </div>
 
@@ -160,17 +163,17 @@ function InboxNavigation({
       <div className="space-y-3 border-t border-slate-200 p-3">
         <label className="block">
           <span className="mb-1.5 block text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
-            Conversation status
+            {tr('Conversation status', 'حالة المحادثة')}
           </span>
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             className={`${control} w-full`}
           >
-            <option value="">All statuses</option>
-            <option value="open">Open</option>
-            <option value="pending">Pending</option>
-            <option value="resolved">Resolved</option>
+            <option value="">{tr('All statuses', 'كل الحالات')}</option>
+            <option value="open">{tr('Open', 'مفتوحة')}</option>
+            <option value="pending">{tr('Pending', 'معلّقة')}</option>
+            <option value="resolved">{tr('Resolved', 'تم حلها')}</option>
           </select>
         </label>
         <div
@@ -181,7 +184,7 @@ function InboxNavigation({
           }`}
         >
           <Clock3 size={14} />
-          {whatsAppSlaActive ? 'WhatsApp SLA monitoring active' : 'SLA monitoring is disabled'}
+          {whatsAppSlaActive ? tr('WhatsApp SLA monitoring active', 'مراقبة مستوى خدمة واتساب مفعّلة') : tr('SLA monitoring is disabled', 'مراقبة مستوى الخدمة معطّلة')}
         </div>
       </div>
     </aside>
@@ -210,38 +213,38 @@ function ConversationList({
       <header className="space-y-3 border-b border-slate-200 px-4 py-4">
         <div className="flex items-center justify-between gap-3 lg:hidden">
           <div>
-            <h2 className="text-base font-extrabold text-slate-950">WhatsApp inbox</h2>
-            <p className="text-[10px] text-slate-400">Live customer conversations</p>
+            <h2 className="text-base font-extrabold text-slate-950">{tr('WhatsApp inbox', 'صندوق واتساب')}</h2>
+            <p className="text-[10px] text-slate-400">{tr('Live customer conversations', 'محادثات العملاء المباشرة')}</p>
           </div>
           <select
             value={view}
             onChange={(event) => setView(event.target.value)}
             className={control}
           >
-            <option value="team">Team</option>
-            <option value="mine">Mine ({counts.mine || 0})</option>
-            <option value="unread">Unread ({counts.unread || 0})</option>
-            <option value="starred">Starred</option>
-            <option value="unassigned">Unassigned</option>
-            <option value="sla_overdue">SLA overdue</option>
+            <option value="team">{tr('Team', 'الفريق')}</option>
+            <option value="mine">{tr('Mine', 'الخاص بي')} ({counts.mine || 0})</option>
+            <option value="unread">{tr('Unread', 'غير مقروءة')} ({counts.unread || 0})</option>
+            <option value="starred">{tr('Starred', 'المميزة')}</option>
+            <option value="unassigned">{tr('Unassigned', 'غير مسندة')}</option>
+            <option value="sla_overdue">{tr('SLA overdue', 'متأخرة عن مستوى الخدمة')}</option>
           </select>
         </div>
 
         <label className="relative block">
           <Search className="absolute left-3.5 top-3 text-slate-400" size={16} />
-          <span className="sr-only">Search WhatsApp conversations</span>
+          <span className="sr-only">{tr('Search WhatsApp conversations', 'البحث في محادثات واتساب')}</span>
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search name, number, or message"
+            placeholder={tr('Search name, number, or message', 'ابحث بالاسم أو الرقم أو الرسالة')}
             className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
           />
         </label>
 
         <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
-          <span>{meta.total || 0} WhatsApp conversations</span>
+          <span>{meta.total || 0} {tr('WhatsApp conversations', 'محادثة واتساب')}</span>
           {(meta.last_page || 1) > 1 && (
-            <span>Page {meta.current_page || 1} of {meta.last_page || 1}</span>
+            <span>{tr('Page', 'صفحة')} {meta.current_page || 1} {tr('of', 'من')} {meta.last_page || 1}</span>
           )}
         </div>
       </header>
@@ -269,9 +272,9 @@ function ConversationList({
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <MessageCircle />
               </div>
-              <h3 className="mt-4 text-sm font-extrabold text-slate-800">No WhatsApp conversations</h3>
+              <h3 className="mt-4 text-sm font-extrabold text-slate-800">{tr('No WhatsApp conversations', 'لا توجد محادثات واتساب')}</h3>
               <p className="mt-1 max-w-56 text-xs leading-relaxed text-slate-500">
-                Try another inbox view, status, or search term.
+                {tr('Try another inbox view, status, or search term.', 'جرّب عرضًا أو حالة أو عبارة بحث أخرى.')}
               </p>
             </div>
           </div>
@@ -287,7 +290,7 @@ function ConversationList({
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="text-[10px] font-bold text-slate-400">{items.length} shown</span>
+          <span className="text-[10px] font-bold text-slate-400">{tr('Shown', 'المعروض')}: {items.length}</span>
           <button
             disabled={page >= (meta.last_page || 1)}
             onClick={() => setPage((current: number) => current + 1)}
@@ -330,7 +333,7 @@ function ConversationRow({
                 </span>
                 {item.identity_status === 'unresolved' && (
                   <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-amber-700">
-                    Unlinked
+                    {tr('Unlinked', 'غير مرتبط')}
                   </span>
                 )}
               </div>
@@ -358,7 +361,7 @@ function ConversationRow({
 
           <div className="mt-2 flex items-end gap-2">
             <p className={`line-clamp-2 flex-1 text-xs leading-relaxed ${item.is_unread ? 'font-semibold text-slate-700' : 'text-slate-500'}`}>
-              {item.last_message || 'No message preview'}
+              {item.last_message || tr('No message preview', 'لا توجد معاينة للرسالة')}
             </p>
             {item.is_unread && (
               <span className="grid h-5 min-w-5 place-items-center rounded-full bg-emerald-600 px-1 text-[9px] font-extrabold text-white">
@@ -397,10 +400,10 @@ function ConversationWorkspace({
             <MessageCircle size={34} />
           </div>
           <h2 className="mt-5 text-xl font-extrabold tracking-tight text-slate-900">
-            Select a WhatsApp conversation
+            {tr('Select a WhatsApp conversation', 'اختر محادثة واتساب')}
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
-            Review the customer history, assign ownership, reply, and create follow-up work from one place.
+            {tr('Review the customer history, assign ownership, reply, and create follow-up work from one place.', 'راجع سجل العميل، وأسند المحادثة، وأرسل الردود، وأنشئ مهام المتابعة من مكان واحد.')}
           </p>
         </div>
       </main>
@@ -440,7 +443,7 @@ function ConversationWorkspace({
             <WhatsAppIcon />
             {conversation.identity_status === 'unresolved' && (
               <span className="hidden rounded-md bg-amber-100 px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-amber-700 sm:inline">
-                Contact not linked
+                {tr('Contact not linked', 'جهة الاتصال غير مرتبطة')}
               </span>
             )}
           </div>
@@ -452,27 +455,27 @@ function ConversationWorkspace({
 
         <div className="hidden items-center gap-2 lg:flex">
           <select
-            aria-label="Assignee"
+            aria-label={tr('Assignee', 'المسؤول')}
             value={conversation.assigned_to_user_id || ''}
             onChange={(event) => mutateState({
               assigned_to_user_id: event.target.value ? Number(event.target.value) : null,
             })}
             className={`${control} max-w-44`}
           >
-            <option value="">Unassigned</option>
+            <option value="">{tr('Unassigned', 'غير مسندة')}</option>
             {boot?.users?.map((user: any) => (
               <option key={user.id} value={user.id}>{user.name}</option>
             ))}
           </select>
           <select
-            aria-label="Conversation status"
+            aria-label={tr('Conversation status', 'حالة المحادثة')}
             value={conversation.status}
             onChange={(event) => mutateState({ status: event.target.value })}
             className={control}
           >
-            <option value="open">Open</option>
-            <option value="pending">Pending</option>
-            <option value="resolved">Resolved</option>
+            <option value="open">{tr('Open', 'مفتوحة')}</option>
+            <option value="pending">{tr('Pending', 'معلّقة')}</option>
+            <option value="resolved">{tr('Resolved', 'تم حلها')}</option>
           </select>
         </div>
 
@@ -481,8 +484,8 @@ function ConversationWorkspace({
           <button
             type="button"
             onClick={() => mutateState({ is_auto_reply_active: conversation.is_auto_reply_active === false ? true : false })}
-            aria-label="Toggle Auto-Reply"
-            title={conversation.is_auto_reply_active !== false ? 'Auto-Reply is ACTIVE for this conversation. Click to pause.' : 'Auto-Reply is PAUSED for this conversation. Click to enable.'}
+            aria-label={tr('Toggle Auto-Reply', 'تبديل الرد التلقائي')}
+            title={conversation.is_auto_reply_active !== false ? tr('Auto-Reply is ACTIVE for this conversation. Click to pause.', 'الرد التلقائي مفعّل لهذه المحادثة. اضغط للإيقاف.') : tr('Auto-Reply is PAUSED for this conversation. Click to enable.', 'الرد التلقائي متوقف لهذه المحادثة. اضغط للتفعيل.')}
             className={`hidden sm:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-xs font-bold transition-all border shadow-xs cursor-pointer active:scale-95 ${
               conversation.is_auto_reply_active !== false
                 ? 'bg-[#F0FDF4] border-[#22C55E]/40 text-[#166534] hover:bg-[#DCFCE7]'
@@ -490,9 +493,9 @@ function ConversationWorkspace({
             }`}
           >
             <Bot size={15} className={conversation.is_auto_reply_active !== false ? 'text-[#166534]' : 'text-slate-400'} />
-            <span>Auto-Reply:</span>
+            <span>{tr('Auto-Reply:', 'الرد التلقائي:')}</span>
             <span className={conversation.is_auto_reply_active !== false ? 'text-[#166534]' : 'text-slate-600'}>
-              {conversation.is_auto_reply_active !== false ? 'ON' : 'OFF'}
+              {conversation.is_auto_reply_active !== false ? tr('ON', 'مفعّل') : tr('OFF', 'متوقف')}
             </span>
           </button>
         )}

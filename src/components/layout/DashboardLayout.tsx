@@ -468,19 +468,19 @@ src="/throbtech-icon.png"
               setIsMobileMenuOpen(false);
               setIsWorkspaceMenuOpen(false);
             }}
-            title={isCollapsed ? 'Settings' : undefined}
+            title={isCollapsed ? (isRtl ? 'الإعدادات' : 'Settings') : undefined}
             className={cn(
               "group relative flex min-h-9 items-center rounded-xl text-xs font-bold text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-500",
               isCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
             )}
           >
             <Settings size={16} strokeWidth={2} className="shrink-0" />
-            {!isCollapsed && <span>Settings</span>}
+            {!isCollapsed && <span>{isRtl ? 'الإعدادات' : 'Settings'}</span>}
             {isCollapsed && (
               <span className={cn(
                 "pointer-events-none absolute top-1/2 z-[130] -translate-y-1/2 whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
                 isRtl ? "right-[50px]" : "left-[50px]"
-              )}>Settings</span>
+              )}>{isRtl ? 'الإعدادات' : 'Settings'}</span>
             )}
           </NavLink>
           <button
@@ -490,19 +490,19 @@ src="/throbtech-icon.png"
               setIsMobileMenuOpen(false);
               setIsWorkspaceMenuOpen(false);
             }}
-            title={isCollapsed ? 'Help & Docs' : undefined}
+            title={isCollapsed ? (isRtl ? 'المساعدة والتوثيق' : 'Help & Docs') : undefined}
             className={cn(
               "group relative flex min-h-9 w-full items-center rounded-xl text-xs font-bold text-slate-500 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-500",
               isCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
             )}
           >
             <FileText size={16} strokeWidth={2} className="shrink-0" />
-            {!isCollapsed && <span>Help & Docs</span>}
+            {!isCollapsed && <span>{isRtl ? 'المساعدة والتوثيق' : 'Help & Docs'}</span>}
             {isCollapsed && (
               <span className={cn(
                 "pointer-events-none absolute top-1/2 z-[130] -translate-y-1/2 whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
                 isRtl ? "right-[50px]" : "left-[50px]"
-              )}>Help & Docs</span>
+              )}>{isRtl ? 'المساعدة والتوثيق' : 'Help & Docs'}</span>
             )}
           </button>
           <button
@@ -1038,7 +1038,7 @@ export function Header() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setIsFocused(true)}
-            placeholder={isRtl ? "Ø§Ù„Ø¨Ø­Ø« ÙÙŠ Ø¬Ù‡Ø§Øª Ø§Ù„Ø§ØªØµØ§Ù„ ÙˆØ§Ù„Ø­Ù…Ù„Ø§Øª Ø£Ùˆ Ø·Ø±Ø­ Ø³Ø¤Ø§Ù„..." : "Search contacts, campaigns, or ask a question..."}
+            placeholder={isRtl ? "ابحث في جهات الاتصال والحملات أو اطرح سؤالاً..." : "Search contacts, campaigns, or ask a question..."}
             className={cn(
               "w-full bg-[#FAFAF9] border border-[#e7e5e4] rounded-lg py-2 text-sm font-normal text-[#12263A] focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-2 focus:ring-[#166534]/15 transition-colors duration-150 placeholder:text-[#78716c]",
               isRtl ? "pr-10 pl-12 text-right" : "pl-10 pr-12 text-left"

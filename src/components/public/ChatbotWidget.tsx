@@ -61,8 +61,8 @@ const knowledgeBase: QAPair[] = [
   },
   {
     keywords: ['crm', 'lead', 'leads', 'contact', 'contacts', 'customer', 'database', 'manage', 'عملاء', 'بيانات', 'إدارة', 'جهات اتصال'],
-    answerEn: 'Our built-in CRM automatically captures and organizes your customer data:\n\n• Auto-import leads from WhatsApp, Facebook, Instagram & TikTok\n• Visual deal pipeline with drag-and-drop stages\n• Contact profiles with full conversation history\n• Custom tags, segments, and filters\n• Export capabilities for reporting\n• Real-time sync across all channels',
-    answerAr: 'نظام إدارة علاقات العملاء (CRM) المدمج يجمع وينظم بيانات عملائك تلقائيًا:\n\n• استيراد العملاء المحتملين تلقائيًا من واتساب وفيسبوك وإنستغرام وتيك توك\n• لوحة مبيعات بصرية ومراحل صفقات تفاعلية\n• ملفات شاملة لجهات الاتصال مع سجل المحادثات الكامل\n• وسوم وشرائح مخصصة وفلاتر دقيقة\n• إمكانية التصدير والتقارير المتقدمة\n• مزامنة فورية عبر كافة القنوات',
+    answerEn: 'Our built-in CRM automatically captures and organizes your customer data:\n\n• Auto-import leads from WhatsApp, Facebook and Instagram\n• Visual deal pipeline with drag-and-drop stages\n• Contact profiles with full conversation history\n• Custom tags, segments, and filters\n• Export capabilities for reporting\n• Real-time sync across all channels',
+    answerAr: 'نظام إدارة علاقات العملاء (CRM) المدمج يجمع وينظم بيانات عملائك تلقائيًا:\n\n• استيراد العملاء المحتملين تلقائيًا من واتساب وفيسبوك وإنستغرام\n• لوحة مبيعات بصرية ومراحل صفقات تفاعلية\n• ملفات شاملة لجهات الاتصال مع سجل المحادثات الكامل\n• وسوم وشرائح مخصصة وفلاتر دقيقة\n• إمكانية التصدير والتقارير المتقدمة\n• مزامنة فورية عبر كافة القنوات',
   },
   {
     keywords: ['campaign', 'broadcast', 'bulk', 'mass', 'marketing', 'send', 'message', 'حملة', 'حملات', 'إرسال جماعي', 'برودكاست', 'رسائل جماعية'],

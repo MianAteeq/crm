@@ -292,10 +292,20 @@ export default function SocialCalendarPage() {
                       <span
                         key={t.id}
                         className={`w-3.5 h-3.5 rounded flex items-center justify-center text-white ${
-                          t.platform === 'facebook' ? 'bg-[#1877F2]' : 'bg-rose-500'
+                          t.platform === 'facebook'
+                            ? 'bg-[#1877F2]'
+                            : t.platform === 'instagram'
+                              ? 'bg-rose-500'
+                              : 'bg-slate-900'
                         }`}
                       >
-                        {t.platform === 'facebook' ? <Facebook size={9} /> : <Instagram size={9} />}
+                        {t.platform === 'facebook' ? (
+                          <Facebook size={9} />
+                        ) : t.platform === 'instagram' ? (
+                          <Instagram size={9} />
+                        ) : (
+                          <span className="text-[7px] font-black">TT</span>
+                        )}
                       </span>
                     ))}
                   </div>
@@ -555,6 +565,8 @@ export default function SocialCalendarPage() {
             <option value="all">All Platforms</option>
             <option value="facebook">Facebook Pages</option>
             <option value="instagram">Instagram Accounts</option>
+            <option value="tiktok_business">TikTok Accounts</option>
+            <option value="tiktok">TikTok Content Posting</option>
           </select>
 
           {/* Status Filter */}

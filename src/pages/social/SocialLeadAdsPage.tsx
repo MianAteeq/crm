@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import TikTokBusinessStatus from './TikTokBusinessStatus';
 import {
   Share2,
   Facebook,
@@ -246,6 +247,7 @@ export default function SocialLeadAdsPage() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
+      <TikTokBusinessStatus product="leads" />
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>

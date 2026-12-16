@@ -139,6 +139,8 @@ export const socialPlannerApi = {
   async createPost(data: {
     content?: string;
     account_ids: number[];
+    tiktok_connection_ids?: number[];
+    tiktok_business_connection_ids?: number[];
     media?: Array<{
       url: string;
       file_path?: string;
@@ -498,6 +500,50 @@ export const socialPlannerApi = {
         company: string | null;
       }>;
     }>('/contacts', { params: { search: query, per_page: 8 } });
+    return res.data;
+  },
+
+  // TikTok Accounts API (Profile, Insights, Videos, Comments)
+  async getTikTokBusinessStatus() {
+    const res = await apiClient.get<any>('/v1/social/tiktok-business');
+    return res.data;
+  },
+
+  async getTikTokAccountsInsights(connectionId: number, params?: { start_date?: string; end_date?: string }) {
+    const res = await apiClient.get<any>(`/v1/social/tiktok-business/accounts/${connectionId}/insights`, { params });
+    return res.data;
+  },
+
+  async getTikTokAccountsVideos(connectionId: number, params?: { cursor?: string; max_count?: number }) {
+    const res = await apiClient.get<any>(`/v1/social/tiktok-business/accounts/${connectionId}/videos`, { params });
+    return res.data;
+  },
+
+  async syncTikTokAccountsAnalytics(connectionId: number) {
+    const res = await apiClient.post<any>(`/v1/social/tiktok-business/accounts/${connectionId}/analytics/sync`);
+    return res.data;
+  },
+
+  async syncTikTokVideoComments(connectionId: number, videoId: string, cursor?: string) {
+    const res = await apiClient.post<any>(`/v1/social/tiktok-business/accounts/${connectionId}/comments/sync`, {
+      video_id: videoId,
+      cursor,
+    });
+    return res.data;
+  },
+
+  async getTikTokComments() {
+    const res = await apiClient.get<{ comments: SocialComment[] }>('/v1/social/tiktok-business/accounts/comments');
+    return res.data;
+  },
+
+  async replyTikTokComment(commentId: number, text: string) {
+    const res = await apiClient.post<any>(`/v1/social/tiktok-business/accounts/comments/${commentId}/reply`, { text });
+    return res.data;
+  },
+
+  async moderateTikTokComment(commentId: number, action: 'hide' | 'unhide' | 'delete') {
+    const res = await apiClient.post<any>(`/v1/social/tiktok-business/accounts/comments/${commentId}/moderate`, { action });
     return res.data;
   },
 };

@@ -34,7 +34,7 @@ export function SidebarNavigation({
   onNavigate,
   onExpand,
 }: SidebarNavigationProps) {
-  const sections = useMemo(() => buildSidebarNavigation(t), [t]);
+  const sections = useMemo(() => buildSidebarNavigation(t, isRtl), [t, isRtl]);
   const activeParent = useMemo(() => {
     for (const section of sections) {
       const match = section.items.find((item) => item.children?.length && itemContainsActiveRoute(item, pathname));

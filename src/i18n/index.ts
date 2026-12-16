@@ -89,6 +89,8 @@ const enPluralRules = typeof Intl !== 'undefined' && Intl.PluralRules ? new Intl
 
 interface I18nState {
   locale: SupportedLocale;
+  /** Short code used by portal screens with bilingual inline copy. */
+  language: 'en' | 'ar';
   isRtl: boolean;
   setLocale: (locale: SupportedLocale) => void;
   toggleLocale: () => void;
@@ -103,6 +105,7 @@ export const useI18n = create<I18nState>((set, get) => {
 
   return {
     locale: initialLocale,
+    language: initialLocale === 'ar-SA' ? 'ar' : 'en',
     isRtl: initialLocale === 'ar-SA',
 
     setLocale: (newLocale: SupportedLocale) => {
@@ -115,6 +118,7 @@ export const useI18n = create<I18nState>((set, get) => {
       applyDocumentLocale(newLocale);
       set({
         locale: newLocale,
+        language: newLocale === 'ar-SA' ? 'ar' : 'en',
         isRtl: newLocale === 'ar-SA',
       });
     },

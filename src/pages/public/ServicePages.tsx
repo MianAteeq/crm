@@ -381,12 +381,12 @@ export function SocialMediaPage() {
   return (
     <ServicePageLayout
       title={t('services.social_media.title', 'Social Media Planner')}
-      subtitle={t('services.social_media.description', 'Plan, schedule, and publish posts to Facebook, Instagram, TikTok, and Google Business Profiles from a single view.')}
+      subtitle={t('services.social_media.description', 'Plan, schedule, and publish posts to Facebook and Instagram from a single view.')}
       category={t('services.social_media.eyebrow', 'Social Channels')}
       color="bg-purple-500/10 text-purple-400 border-purple-500/20"
       description={t('services.social_media.benefits_description', 'Maintain a highly professional brand presence across all social media pages. Drag and drop posts, automate publishing schedules, review inbound page comments, and measure content engagement benchmarks without switching tabs.')}
       bullets={[
-        `${t('services.social_media.scheduler.title', 'Multi-Platform Scheduler')}: ${t('services.social_media.scheduler.description', 'Push content to FB, Instagram, TikTok, and Snapchat simultaneously.')}`,
+        `${t('services.social_media.scheduler.title', 'Multi-Platform Scheduler')}: ${t('services.social_media.scheduler.description', 'Push content to Facebook and Instagram.')}`,
         `${t('services.social_media.calendar.title', 'Interactive Planner Calendar')}: ${t('services.social_media.calendar.description', 'Reschedule draft posts instantly using a simple calendar builder view.')}`,
         `${t('services.social_media.comments.title', 'Inbound Comments Monitor')}: ${t('services.social_media.comments.description', 'Connect your profiles to respond to post comments and queries from a unified feed.')}`
       ]}
@@ -412,7 +412,7 @@ export function SocialMediaPage() {
               <span className="text-[8px] font-bold text-slate-500 block uppercase">TUE, JUN 30</span>
               <div className="w-full h-12 bg-slate-900 rounded-lg flex items-center justify-center text-lg">🎥</div>
               <span className="text-[8.5px] font-bold text-indigo-400 block uppercase">
-                {t('services.social_media.demo.scheduled', 'Scheduled (TikTok)')}
+                {t('services.social_media.demo.scheduled', 'Scheduled (Facebook)')}
               </span>
             </div>
             <div className="p-3 bg-slate-950 border border-indigo-500/30 rounded-xl space-y-2 relative overflow-hidden">
@@ -436,10 +436,10 @@ export function LeadFormsPage() {
   return (
     <ServicePageLayout
       title={t('services.lead_forms.title', 'Lead Form CRM Integration')}
-      subtitle={t('services.lead_forms.description', 'Connect Facebook, Instagram, TikTok, and Snapchat lead ads directly to your customer pipeline.')}
+      subtitle={t('services.lead_forms.description', 'Connect Facebook and Instagram lead ads directly to your customer pipeline.')}
       category={t('services.lead_forms.eyebrow', 'Lead Acquisition')}
       color="bg-rose-500/10 text-rose-400 border-rose-500/20"
-      description={t('services.lead_forms.benefits_description', 'Stop losing leads to slow response times. The moment a user submits a lead form on Facebook, Instagram, TikTok, or Snapchat, the data is pushed directly to your CRM. Trigger immediate automated WhatsApp welcomes to connect within seconds.')}
+      description={t('services.lead_forms.benefits_description', 'Stop losing leads to slow response times. The moment a user submits a lead form on Facebook or Instagram, the data is pushed directly to your CRM. Trigger immediate automated WhatsApp welcomes to connect within seconds.')}
       bullets={[
         `${t('services.lead_forms.webhook.title', 'Instant Lead Webhook Sync')}: ${t('services.lead_forms.webhook.description', 'Sync leads from ad campaigns to your database with zero delays.')}`,
         `${t('services.lead_forms.assignment.title', 'Automatic Representative Assignment')}: ${t('services.lead_forms.assignment.description', 'Distribute leads instantly to designated account managers.')}`,

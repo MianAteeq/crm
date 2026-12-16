@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Facebook,
   Instagram,
@@ -23,6 +23,7 @@ import {
   XCircle,
   Film,
 } from 'lucide-react';
+import { apiClient } from '../../services/apiClient';
 import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { SocialAccount, SocialPostMedia } from '../../types/socialPlanner';
 import { AccountSelector } from '../../components/social/AccountSelector';
@@ -30,6 +31,7 @@ import { MediaUploader } from '../../components/social/MediaUploader';
 import { ReelCoverSelector, ReelCoverData } from '../../components/social/ReelCoverSelector';
 import { FacebookPostPreview } from '../../components/social/FacebookPostPreview';
 import { InstagramPostPreview } from '../../components/social/InstagramPostPreview';
+import { TikTokPostPreview } from '../../components/social/TikTokPostPreview';
 import { AiSocialCopilotModal } from '../../components/social/AiSocialCopilotModal';
 import { toast } from '../../components/ui/Toast';
 
@@ -42,7 +44,38 @@ export default function SocialCreatePostPage() {
   // Accounts
   const [accounts, setAccounts] = useState<SocialAccount[]>([]);
   const [selectedAccountIds, setSelectedAccountIds] = useState<number[]>([]);
+  const [tiktokAccounts, setTiktokAccounts] = useState<Array<{ id: number; name: string; username?: string | null; avatar_url?: string | null; capabilities?: Record<string, string> }>>([]);
+  const [selectedTikTokIds, setSelectedTikTokIds] = useState<number[]>([]);
+  const [tiktokPostingAccounts, setTiktokPostingAccounts] = useState<Array<{
+    id: number;
+    name: string;
+    connection_state: string;
+    direct_post: string;
+    draft_upload: string;
+    capabilities?: Record<string, string>;
+  }>>([]);
+  const [selectedTikTokPostingIds, setSelectedTikTokPostingIds] = useState<number[]>([]);
+  const [tiktokSandbox, setTiktokSandbox] = useState(true);
   const [loadingAccounts, setLoadingAccounts] = useState(true);
+
+  // TikTok Direct Post Settings
+  const [ttWorkflow, setTtWorkflow] = useState<'direct' | 'draft'>('direct');
+  const [ttCreator, setTtCreator] = useState<{
+    nickname: string;
+    privacy: string[];
+    max_duration: number;
+    comment: boolean;
+    duet: boolean;
+    stitch: boolean;
+  } | null>(null);
+  const [ttCreatorError, setTtCreatorError] = useState('');
+  const [ttPrivacy, setTtPrivacy] = useState('');
+  const [ttInteractions, setTtInteractions] = useState({ comment: false, duet: false, stitch: false });
+  const [ttDisclosure, setTtDisclosure] = useState(false);
+  const [ttOwnBrand, setTtOwnBrand] = useState(false);
+  const [ttBranded, setTtBranded] = useState(false);
+  const [ttConfirmed, setTtConfirmed] = useState(false);
+  const [ttVideoDuration, setTtVideoDuration] = useState<number | undefined>(undefined);
 
   // Form State
   const [caption, setCaption] = useState('');
@@ -64,7 +97,8 @@ export default function SocialCreatePostPage() {
   const [quickRewritingAction, setQuickRewritingAction] = useState<string>('');
 
   // UI state
-  const [previewPlatform, setPreviewPlatform] = useState<'facebook' | 'instagram'>('facebook');
+  const [channelTab, setChannelTab] = useState<'all' | 'facebook' | 'instagram' | 'tiktok'>('all');
+  const [previewPlatform, setPreviewPlatform] = useState<'facebook' | 'instagram' | 'tiktok'>('facebook');
   const [submitting, setSubmitting] = useState(false);
   const [publishStatusMessage, setPublishStatusMessage] = useState<string | null>(null);
 
@@ -86,7 +120,11 @@ export default function SocialCreatePostPage() {
   useEffect(() => {
     const fetchAccounts = async () => {
       try {
-        const res = await socialPlannerApi.getAccounts({ is_active: true });
+        const [res, ttRes, ttPostingRes] = await Promise.all([
+          socialPlannerApi.getAccounts({ is_active: true }),
+          socialPlannerApi.getTikTokBusinessStatus().catch(() => null),
+          apiClient.get('/v1/social/tiktok', { headers: { 'X-Skip-Loader': 'true', 'X-Skip-Toast': 'true' } }).catch(() => null),
+        ]);
         if (res.success && res.data) {
           setAccounts(res.data);
           // Preselect first account if available
@@ -94,6 +132,13 @@ export default function SocialCreatePostPage() {
             setSelectedAccountIds([res.data[0].id]);
             setPreviewPlatform(res.data[0].platform);
           }
+        }
+        if (ttRes?.accounts_api?.accounts) {
+          setTiktokAccounts(ttRes.accounts_api.accounts);
+        }
+        if (ttPostingRes?.data?.accounts) {
+          setTiktokPostingAccounts(ttPostingRes.data.accounts);
+          setTiktokSandbox(Boolean(ttPostingRes.data.sandbox));
         }
       } catch (err) {
         console.error('Error fetching accounts:', err);
@@ -163,6 +208,46 @@ export default function SocialCreatePostPage() {
   const hasInstagram = selectedAccounts.some((a) => a.platform === 'instagram');
   const fbCount = selectedAccounts.filter((a) => a.platform === 'facebook').length;
   const igCount = selectedAccounts.filter((a) => a.platform === 'instagram').length;
+  const hasTikTokPosting = selectedTikTokPostingIds.length > 0;
+  const activeTikTokPostingAccount = tiktokPostingAccounts.find((a) => a.id === selectedTikTokPostingIds[0]);
+
+  useEffect(() => {
+    const targetId = selectedTikTokPostingIds[0];
+    if (!targetId || ttWorkflow !== 'direct') {
+      setTtCreator(null);
+      setTtCreatorError('');
+      return;
+    }
+    const acc = tiktokPostingAccounts.find((a) => a.id === targetId);
+    if (acc && acc.direct_post !== 'available') {
+      setTtCreator(null);
+      setTtCreatorError(`Direct Post is unavailable (${acc.direct_post.replace(/_/g, ' ')}).`);
+      return;
+    }
+    let active = true;
+    setTtCreatorError('');
+    apiClient
+      .get(`/v1/social/tiktok/${targetId}/creator`, { headers: { 'X-Skip-Loader': 'true', 'X-Skip-Toast': 'true' } })
+      .then((res) => {
+        if (!active) return;
+        setTtCreator(res.data);
+        if (res.data?.privacy?.length === 1 && !ttPrivacy) {
+          setTtPrivacy(res.data.privacy[0]);
+        }
+      })
+      .catch((err) => {
+        if (active) setTtCreatorError(err?.response?.data?.message || 'Could not load TikTok creator settings.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedTikTokPostingIds, ttWorkflow, tiktokPostingAccounts]);
+
+  useEffect(() => {
+    if (!videoMedia) {
+      setTtVideoDuration(undefined);
+    }
+  }, [videoMedia?.url]);
 
   // Reset reel cover if video is removed
   useEffect(() => {
@@ -173,24 +258,31 @@ export default function SocialCreatePostPage() {
 
   // Sync preview platform with active selections
   useEffect(() => {
-    if (hasInstagram && !hasFacebook) {
+    if (hasTikTokPosting && !hasFacebook && !hasInstagram) {
+      setPreviewPlatform('tiktok');
+    } else if (hasInstagram && !hasFacebook) {
       setPreviewPlatform('instagram');
     } else if (hasFacebook && !hasInstagram) {
       setPreviewPlatform('facebook');
     }
-  }, [hasFacebook, hasInstagram]);
+  }, [hasFacebook, hasInstagram, hasTikTokPosting]);
 
   // Preview target account
   const previewAccount = selectedAccounts.find((a) => a.platform === previewPlatform) || selectedAccounts[0];
 
+  const ttDurationLimit = ttWorkflow === 'direct' ? Math.min(ttCreator?.max_duration ?? 600, 600) : 600;
+  const ttValidMp4 = Boolean(videoMedia && (videoMedia.mime_type === 'video/mp4' || videoMedia.filename?.toLowerCase().endsWith('.mp4')));
+  const ttValidSize = Boolean(videoMedia && (videoMedia.file_size ?? 0) <= 32 * 1024 * 1024);
+  const ttValidDuration = ttVideoDuration === undefined || (ttVideoDuration >= 3 && ttVideoDuration <= ttDurationLimit);
+
   // Character limit calculations
-  const maxChars = hasInstagram ? 2200 : hasFacebook ? 63206 : 5000;
+  const maxChars = hasTikTokPosting ? 2200 : hasInstagram ? 2200 : hasFacebook ? 63206 : 5000;
   const isOverCharLimit = caption.length > maxChars;
 
   // Platform Validation Rules
   const validateForm = (isDraft: boolean = false): boolean => {
-    if (selectedAccountIds.length === 0) {
-      toast.error('Please select at least one Facebook Page or Instagram Account.');
+    if (selectedAccountIds.length === 0 && selectedTikTokIds.length === 0 && selectedTikTokPostingIds.length === 0) {
+      toast.error('Please select at least one social media account.');
       return false;
     }
 
@@ -199,6 +291,40 @@ export default function SocialCreatePostPage() {
     if (!caption.trim() && media.length === 0) {
       toast.error('Please provide a caption or upload media to publish.');
       return false;
+    }
+
+    if ((selectedTikTokIds.length > 0 || hasTikTokPosting) && !videoMedia) {
+      toast.error('TikTok publishing requires an attached video.');
+      return false;
+    }
+
+    if (hasTikTokPosting) {
+      if (!ttValidMp4 || !ttValidSize) {
+        toast.error('TikTok requires an H.264 MP4 video of 32 MiB or smaller.');
+        return false;
+      }
+      if (!ttValidDuration) {
+        toast.error(`TikTok video duration must be between 3 and ${ttDurationLimit} seconds.`);
+        return false;
+      }
+      if (ttWorkflow === 'direct') {
+        if (!ttCreator) {
+          toast.error(ttCreatorError || 'TikTok creator settings are required for Direct Post.');
+          return false;
+        }
+        if (!ttPrivacy) {
+          toast.error('Please select a TikTok privacy setting.');
+          return false;
+        }
+        if (ttBranded || (ttDisclosure && !ttOwnBrand)) {
+          toast.error('Sandbox posts are private. Branded content is unavailable; select Your brand when disclosing.');
+          return false;
+        }
+      }
+      if (!ttConfirmed) {
+        toast.error('Please confirm the TikTok Music Usage / posting confirmation.');
+        return false;
+      }
     }
 
     if (isOverCharLimit) {
@@ -246,30 +372,72 @@ export default function SocialCreatePostPage() {
     );
 
     try {
-      const payload = {
-        account_ids: selectedAccountIds,
-        content: caption,
-        media: media.map((m, idx) => ({
-          ...m,
-          order: idx,
-        })),
-        publish_now: action === 'publish_now',
-        scheduled_at: action === 'schedule' ? new Date(scheduledAt).toISOString() : null,
-        options: {
-          first_comment: firstComment.trim() || undefined,
-          reel_cover: hasVideo ? reelCover : undefined,
-        },
-      };
+      let anySuccess = false;
 
-      const res = await socialPlannerApi.createPost(payload);
+      if (selectedAccountIds.length > 0 || selectedTikTokIds.length > 0 || action !== 'publish_now') {
+        const payload = {
+          account_ids: selectedAccountIds,
+          tiktok_connection_ids: action !== 'publish_now' ? selectedTikTokPostingIds : [],
+          tiktok_business_connection_ids: selectedTikTokIds,
+          content: caption,
+          media: media.map((m, idx) => ({
+            ...m,
+            order: idx,
+          })),
+          publish_now: action === 'publish_now',
+          scheduled_at: action === 'schedule' ? new Date(scheduledAt).toISOString() : null,
+          options: {
+            first_comment: firstComment.trim() || undefined,
+            reel_cover: hasVideo ? reelCover : undefined,
+            tiktok: hasTikTokPosting
+              ? {
+                  workflow: ttWorkflow,
+                  privacy: ttPrivacy,
+                  comment: ttInteractions.comment,
+                  duet: ttInteractions.duet,
+                  stitch: ttInteractions.stitch,
+                  disclosure: ttDisclosure,
+                  own_brand: ttOwnBrand,
+                }
+              : undefined,
+          },
+        };
 
-      if (res.success) {
-        // Detailed platform feedback
+        const res = await socialPlannerApi.createPost(payload);
+        if (res.success) {
+          anySuccess = true;
+        }
+      }
+
+      if (action === 'publish_now' && selectedTikTokPostingIds.length > 0 && videoMedia?.file_path) {
+        for (const ttId of selectedTikTokPostingIds) {
+          const body = new FormData();
+          body.append('request_id', crypto.randomUUID());
+          body.append('workflow', ttWorkflow);
+          body.append('confirmed', '1');
+          body.append('media_path', videoMedia.file_path);
+          if (ttWorkflow === 'direct') {
+            body.append('caption', caption);
+            body.append('privacy', ttPrivacy);
+            body.append('comment', ttInteractions.comment ? '1' : '0');
+            body.append('duet', ttInteractions.duet ? '1' : '0');
+            body.append('stitch', ttInteractions.stitch ? '1' : '0');
+            body.append('disclosure', ttDisclosure ? '1' : '0');
+            body.append('own_brand', ttOwnBrand ? '1' : '0');
+            body.append('branded', ttBranded ? '1' : '0');
+          }
+          await apiClient.post(`/v1/social/tiktok/${ttId}/posts`, body);
+          anySuccess = true;
+        }
+      }
+
+      if (anySuccess) {
         if (action === 'publish_now') {
           const platforms = [];
           if (hasFacebook) platforms.push(`${fbCount} Facebook Page(s)`);
           if (hasInstagram) platforms.push(`${igCount} Instagram Account(s)`);
-          toast.success(`Post successfully published to ${platforms.join(' and ')}!`);
+          if (hasTikTokPosting) platforms.push(`${selectedTikTokPostingIds.length} TikTok Account(s)`);
+          toast.success(`Post successfully submitted to ${platforms.join(' and ')}!`);
         } else if (action === 'schedule') {
           toast.success(`Post scheduled successfully for ${new Date(scheduledAt).toLocaleString()}!`);
         } else {
@@ -278,7 +446,7 @@ export default function SocialCreatePostPage() {
 
         navigate('/social-planner/calendar');
       } else {
-        toast.error(res.message || 'Failed to submit post.');
+        toast.error('Failed to submit post.');
       }
     } catch (err: any) {
       console.error('Error submitting post:', err);
@@ -343,7 +511,13 @@ export default function SocialCreatePostPage() {
               <span>{igCount} Instagram</span>
             </span>
           )}
-          {selectedAccountIds.length === 0 && (
+          {hasTikTokPosting && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white border border-slate-800 text-xs font-semibold">
+              <span className="text-[10px] font-black">TT</span>
+              <span>{selectedTikTokPostingIds.length} TikTok</span>
+            </span>
+          )}
+          {selectedAccountIds.length === 0 && selectedTikTokIds.length === 0 && selectedTikTokPostingIds.length === 0 && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
               <AlertTriangle size={12} />
               <span>No accounts selected</span>
@@ -369,13 +543,157 @@ export default function SocialCreatePostPage() {
                 <Loader2 size={16} className="animate-spin text-[#166534]" /> Loading accounts...
               </div>
             ) : (
-              <AccountSelector
-                accounts={accounts}
-                selectedIds={selectedAccountIds}
-                onChange={setSelectedAccountIds}
-                multiple={true}
-                disabled={submitting}
-              />
+              <div className="space-y-3">
+                {/* Channel Selector Cards */}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'facebook' as const, label: 'Facebook', count: accounts.filter((a) => a.platform === 'facebook').length, selected: fbCount > 0 },
+                    { id: 'instagram' as const, label: 'Instagram', count: accounts.filter((a) => a.platform === 'instagram').length, selected: igCount > 0 },
+                    { id: 'tiktok' as const, label: 'TikTok', count: tiktokPostingAccounts.length + tiktokAccounts.length, selected: hasTikTokPosting || selectedTikTokIds.length > 0 },
+                  ].map((ch) => {
+                    const active = channelTab === ch.id;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => setChannelTab(active ? 'all' : ch.id)}
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                          active || ch.selected
+                            ? 'border-[#166534] bg-emerald-50/50 text-[#172B4D]'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          {ch.id === 'facebook' ? (
+                            <Facebook size={13} className="text-[#1877F2]" />
+                          ) : ch.id === 'instagram' ? (
+                            <Instagram size={13} className="text-[#E4405F]" />
+                          ) : (
+                            <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-slate-900 text-white text-[8px] font-black">
+                              TT
+                            </span>
+                          )}
+                          <span>{ch.label}</span>
+                        </span>
+                        <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 rounded-md px-1.5 py-0.5">
+                          {ch.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {channelTab !== 'tiktok' && (accounts.length > 0 || (tiktokPostingAccounts.length === 0 && tiktokAccounts.length === 0)) && (
+                  <AccountSelector
+                    accounts={accounts}
+                    selectedIds={selectedAccountIds}
+                    onChange={setSelectedAccountIds}
+                    filterPlatform={channelTab === 'facebook' || channelTab === 'instagram' ? channelTab : undefined}
+                    multiple={true}
+                    disabled={submitting}
+                  />
+                )}
+
+                {channelTab !== 'facebook' && channelTab !== 'instagram' && (
+                  tiktokPostingAccounts.length > 0 ? (
+                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <p className="text-[11px] font-semibold text-slate-600">Connected TikTok Accounts</p>
+                        {tiktokSandbox && (
+                          <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                            Sandbox · Private Only
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {tiktokPostingAccounts.map((tt) => {
+                          const selected = selectedTikTokPostingIds.includes(tt.id);
+                          const canPost = tt.direct_post === 'available' || tt.draft_upload === 'available';
+                          return (
+                            <button
+                              key={tt.id}
+                              type="button"
+                              disabled={submitting || !canPost}
+                              title={canPost ? 'Select TikTok account' : `Unavailable (${tt.connection_state})`}
+                              onClick={() =>
+                                setSelectedTikTokPostingIds((prev) =>
+                                  prev.includes(tt.id) ? prev.filter((id) => id !== tt.id) : [...prev, tt.id]
+                                )
+                              }
+                              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                                selected
+                                  ? 'border-slate-900 bg-slate-900 text-white'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                              } disabled:opacity-50`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
+                                  selected ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'
+                                }`}>
+                                  TT
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold truncate">{tt.name}</p>
+                                  <p className={`text-[10px] truncate ${selected ? 'text-slate-300' : 'text-slate-400'}`}>
+                                    @{tt.name} · {canPost ? 'Connected' : tt.connection_state}
+                                  </p>
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : channelTab === 'tiktok' ? (
+                    <div className="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-semibold text-slate-800">No TikTok account connected</p>
+                        <p className="text-[11px] text-slate-500">Connect your TikTok account to publish or send drafts.</p>
+                      </div>
+                      <Link
+                        to="/social-planner/accounts"
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0"
+                      >
+                        Connect Account
+                      </Link>
+                    </div>
+                  ) : null
+                )}
+                {channelTab !== 'facebook' && channelTab !== 'instagram' && tiktokAccounts.length > 0 && (
+                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                    <p className="text-[11px] font-semibold text-slate-500">TikTok Accounts (Video Required)</p>
+                    <div className="flex flex-wrap gap-2">
+                      {tiktokAccounts.map((tt) => {
+                        const selected = selectedTikTokIds.includes(tt.id);
+                        const pubCap = tt.capabilities?.publishing;
+                        const canPublish = pubCap === 'connected' || pubCap === 'available_for_testing';
+                        return (
+                          <button
+                            key={tt.id}
+                            type="button"
+                            disabled={submitting || !canPublish}
+                            title={canPublish ? 'Select TikTok account' : `Publishing unavailable (${pubCap || 'pending_app_approval'})`}
+                            onClick={() =>
+                              setSelectedTikTokIds((prev) =>
+                                prev.includes(tt.id) ? prev.filter((id) => id !== tt.id) : [...prev, tt.id]
+                              )
+                            }
+                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+                              selected
+                                ? 'border-slate-900 bg-slate-900 text-white'
+                                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                            } disabled:opacity-50`}
+                          >
+                            <span className="text-[10px] font-black">TT</span>
+                            <span>{tt.name}</span>
+                            {!canPublish && <span className="text-[10px] opacity-75">({pubCap || 'Pending'})</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
@@ -551,7 +869,238 @@ export default function SocialCreatePostPage() {
                 </div>
               </div>
             )}
+
+            {/* TikTok Video Validation */}
+            {hasTikTokPosting && (
+              <div className="space-y-2">
+                {videoMedia && (
+                  <video
+                    className="hidden"
+                    src={videoMedia.blob_url || videoMedia.stream_url || videoMedia.url}
+                    onLoadedMetadata={(e) => setTtVideoDuration(e.currentTarget.duration)}
+                  />
+                )}
+                {(!videoMedia || !ttValidMp4 || !ttValidSize || !ttValidDuration) && (
+                  <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                    <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">TikTok Video Requirements</p>
+                      <p className="text-[11px] text-amber-700 mt-0.5">
+                        {!videoMedia
+                          ? 'Upload an H.264 MP4 video (up to 32 MiB, 3s to 10 minutes).'
+                          : !ttValidMp4
+                            ? 'TikTok Content Posting requires an H.264 .mp4 video file.'
+                            : !ttValidSize
+                              ? 'TikTok video must be 32 MiB or smaller.'
+                              : `TikTok video duration must be between 3 and ${ttDurationLimit} seconds.`}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
+
+          {/* TikTok Publishing Settings (Shown dynamically when TikTok is selected) */}
+          {hasTikTokPosting && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-900 text-white text-[10px] font-black">
+                    TT
+                  </span>
+                  <div>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Publishing Settings
+                    </h2>
+                    <p className="text-[11px] text-slate-400">
+                      @{ttCreator?.nickname || activeTikTokPostingAccount?.name || 'tiktok'}
+                    </p>
+                  </div>
+                </div>
+                {tiktokSandbox && (
+                  <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                    Sandbox · Private Only
+                  </span>
+                )}
+              </div>
+
+              {/* Workflow Switcher */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={submitting || activeTikTokPostingAccount?.direct_post !== 'available'}
+                  onClick={() => {
+                    setTtWorkflow('direct');
+                    setTtConfirmed(false);
+                  }}
+                  className={`flex-1 px-3 py-2 rounded-xl border text-xs font-bold transition-all disabled:opacity-50 ${
+                    ttWorkflow === 'direct'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  Direct Post
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting || activeTikTokPostingAccount?.draft_upload !== 'available'}
+                  onClick={() => {
+                    setTtWorkflow('draft');
+                    setTtConfirmed(false);
+                  }}
+                  className={`flex-1 px-3 py-2 rounded-xl border text-xs font-bold transition-all disabled:opacity-50 ${
+                    ttWorkflow === 'draft'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  Send to TikTok Draft
+                </button>
+              </div>
+
+              {ttWorkflow === 'direct' ? (
+                ttCreatorError ? (
+                  <p className="text-xs text-rose-600 font-medium">{ttCreatorError}</p>
+                ) : !ttCreator ? (
+                  <p className="text-xs text-slate-500">Loading TikTok creator settings…</p>
+                ) : (
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Who can view this video?</label>
+                      <select
+                        value={ttPrivacy}
+                        disabled={submitting}
+                        onChange={(e) => {
+                          setTtPrivacy(e.target.value);
+                          setTtConfirmed(false);
+                        }}
+                        className="w-full sm:w-64 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534]"
+                      >
+                        <option value="">Choose privacy</option>
+                        {ttCreator.privacy.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt === 'SELF_ONLY' ? 'Only me (Private Test)' : opt}
+                          </option>
+                        ))}
+                      </select>
+                      {(!ttCreator.privacy.length || !ttCreator.max_duration) && (
+                        <p className="text-[11px] text-amber-700 mt-1">
+                          TikTok has not made private posting available for this creator.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-4 pt-1">
+                      {(['comment', 'duet', 'stitch'] as const).map((setting) => (
+                        <label key={setting} className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+                          <input
+                            type="checkbox"
+                            checked={ttInteractions[setting]}
+                            disabled={submitting || !ttCreator[setting]}
+                            onChange={(e) => {
+                              setTtInteractions({ ...ttInteractions, [setting]: e.target.checked });
+                              setTtConfirmed(false);
+                            }}
+                          />
+                          <span className="capitalize">Allow {setting}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                      <label
+                        className="inline-flex items-center gap-2 font-semibold text-slate-700"
+                        title="Required by TikTok when promoting your own brand or paid/branded content."
+                      >
+                        <input
+                          type="checkbox"
+                          checked={ttDisclosure}
+                          disabled={submitting}
+                          onChange={(e) => {
+                            setTtDisclosure(e.target.checked);
+                            setTtOwnBrand(false);
+                            setTtBranded(false);
+                            setTtConfirmed(false);
+                          }}
+                        />
+                        <span>Disclose Commercial Content</span>
+                        <Info size={12} className="text-slate-400" />
+                      </label>
+                      {ttDisclosure && (
+                        <div className="pl-5 space-y-1.5">
+                          <label className="flex items-center gap-2 text-slate-700">
+                            <input
+                              type="checkbox"
+                              checked={ttOwnBrand}
+                              disabled={submitting}
+                              onChange={(e) => {
+                                setTtOwnBrand(e.target.checked);
+                                setTtConfirmed(false);
+                              }}
+                            />
+                            Your brand
+                          </label>
+                          <label className="flex items-center gap-2 text-slate-700">
+                            <input
+                              type="checkbox"
+                              checked={ttBranded}
+                              disabled={submitting}
+                              onChange={(e) => {
+                                setTtBranded(e.target.checked);
+                                setTtConfirmed(false);
+                              }}
+                            />
+                            Branded content
+                          </label>
+                          {ttBranded && (
+                            <p className="text-[11px] text-rose-600">
+                              Branded content cannot use private visibility. Unavailable in Sandbox.
+                            </p>
+                          )}
+                          {ttOwnBrand && (
+                            <p className="text-[11px] text-slate-500">Your video will be labeled Promotional content.</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              ) : (
+                <p className="text-xs text-slate-600">
+                  Sends the video to your TikTok inbox notifications as a draft to finish editing and publish in TikTok.
+                </p>
+              )}
+
+              <label className="flex items-start gap-2 pt-2 border-t border-slate-100 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={ttConfirmed}
+                  disabled={submitting}
+                  onChange={(e) => setTtConfirmed(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  {ttWorkflow === 'direct' ? (
+                    <>
+                      I confirm these settings. By posting, I agree to TikTok’s{' '}
+                      <a
+                        className="underline text-[#166534]"
+                        href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Music Usage Confirmation
+                      </a>
+                      .
+                    </>
+                  ) : (
+                    'I confirm that I want to send this video to TikTok as a draft.'
+                  )}
+                </span>
+              </label>
+            </div>
+          )}
 
           {/* Reel Cover / Thumbnail (Displayed when video is uploaded) */}
           {hasVideo && videoMedia && (
@@ -625,6 +1174,14 @@ export default function SocialCreatePostPage() {
                 <p className="text-[11px] text-slate-400">
                   The automated queue worker will dispatch your post precisely at this scheduled time in your local timezone ({userTimezone}).
                 </p>
+                {hasTikTokPosting && tiktokSandbox && (
+                  <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+                    <AlertTriangle size={14} className="text-amber-600 shrink-0 mt-0.5" />
+                    <span>
+                      TikTok Sandbox supports immediate private test posts only. Scheduled public publishing is unavailable in Sandbox.
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -652,7 +1209,7 @@ export default function SocialCreatePostPage() {
                 {isScheduled ? (
                   <button
                     type="button"
-                    disabled={submitting || (hasInstagram && media.length === 0) || isOverCharLimit}
+                    disabled={submitting || (hasInstagram && media.length === 0) || (hasTikTokPosting && tiktokSandbox) || isOverCharLimit}
                     onClick={() => handleSubmit('schedule')}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
                   >
@@ -717,6 +1274,17 @@ export default function SocialCreatePostPage() {
                 >
                   <Instagram size={12} /> Instagram
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPlatform('tiktok')}
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+                    previewPlatform === 'tiktok'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  <span className="text-[10px] font-black">TT</span> TikTok
+                </button>
               </div>
             </div>
 
@@ -730,7 +1298,7 @@ export default function SocialCreatePostPage() {
                   media={media}
                   coverUrl={reelCover?.preview_url}
                 />
-              ) : (
+              ) : previewPlatform === 'instagram' ? (
                 <InstagramPostPreview
                   accountName={previewAccount?.name || 'Your Instagram Account'}
                   accountUsername={previewAccount?.username || undefined}
@@ -739,13 +1307,30 @@ export default function SocialCreatePostPage() {
                   media={media}
                   coverUrl={reelCover?.preview_url}
                 />
+              ) : (
+                <TikTokPostPreview
+                  accountName={ttCreator?.nickname || activeTikTokPostingAccount?.name || 'your_tiktok'}
+                  content={caption}
+                  media={media}
+                  coverUrl={reelCover?.preview_url}
+                  privacy={ttPrivacy}
+                  workflow={ttWorkflow}
+                  allowComment={ttInteractions.comment}
+                  allowDuet={ttInteractions.duet}
+                  allowStitch={ttInteractions.stitch}
+                  isPromotional={ttDisclosure && ttOwnBrand}
+                />
               )}
             </div>
 
             {/* Preview Notes */}
             <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex items-center gap-1.5">
               <Info size={13} className="shrink-0 text-slate-400" />
-              <span>Previews accurately simulate official Meta feed rendering and typography.</span>
+              <span>
+                {previewPlatform === 'tiktok'
+                  ? "Simulated TikTok preview for layout review only — not an exact replica of TikTok's live interface."
+                  : 'Previews accurately simulate official Meta feed rendering and typography.'}
+              </span>
             </div>
           </div>
         </div>
