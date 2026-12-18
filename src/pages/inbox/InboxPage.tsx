@@ -23,6 +23,7 @@ import {
   MailOpen,
   MessageCircle,
   PanelRight,
+  RefreshCw,
   Search,
   Send,
   Settings2,
@@ -231,7 +232,19 @@ function ConversationList({
   view,
   setView,
   counts,
+  refresh,
 }: any) {
+  const [syncing, setSyncing] = useState(false);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      await unifiedInboxApi.syncSocial();
+      await refresh();
+    } finally {
+      setSyncing(false);
+    }
+  };
   return (
     <section
       className={`${selected ? 'hidden md:flex' : 'flex'} w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[350px] xl:w-[380px]`}
@@ -282,9 +295,21 @@ function ConversationList({
 
         <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
           <span>{meta.total || 0} {tr('conversations', 'محادثة')}</span>
-          {(meta.last_page || 1) > 1 && (
-            <span>{tr('Page', 'صفحة')} {meta.current_page || 1} {tr('of', 'من')} {meta.last_page || 1}</span>
-          )}
+          <div className="flex items-center gap-2">
+            {(meta.last_page || 1) > 1 && (
+              <span>{tr('Page', 'صفحة')} {meta.current_page || 1} {tr('of', 'من')} {meta.last_page || 1}</span>
+            )}
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={() => void handleSync()}
+              title={tr('Sync social messages', 'مزامنة رسائل التواصل')}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw size={11} className={syncing ? 'animate-spin text-emerald-600' : ''} />
+              <span>{syncing ? tr('Syncing…', 'جاري المزامنة…') : tr('Sync', 'مزامنة')}</span>
+            </button>
+          </div>
         </div>
       </header>
 
