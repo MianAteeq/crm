@@ -3,6 +3,7 @@ import { AuthService } from '../../services/authService';
 import {
   InboxChannel,
   InboxConversation,
+  InboxMessage,
   InboxView,
   unifiedInboxApi,
 } from '../../services/unifiedInboxApi';
@@ -164,8 +165,32 @@ export function useUnifiedInbox() {
 
   const send = async (message: string) => {
     if (!selected) return;
-    await unifiedInboxApi.sendText(selected.channel, selected.id, message);
-    await refresh();
+    const target = selected;
+    const tempId = -Date.now();
+    const optimistic: InboxMessage = {
+      id: tempId,
+      direction: 'outbound',
+      body: message,
+      type: 'text',
+      status: 'pending',
+      timestamp: new Date().toISOString(),
+    };
+
+    setDetail((prev: any) =>
+      prev ? { ...prev, messages: [...(prev.messages || []), optimistic] } : prev,
+    );
+
+    try {
+      await unifiedInboxApi.sendText(target.channel, target.id, message);
+      void refresh();
+    } catch (err) {
+      setDetail((prev: any) =>
+        prev
+          ? { ...prev, messages: (prev.messages || []).filter((m: InboxMessage) => m.id !== tempId) }
+          : prev,
+      );
+      throw err;
+    }
   };
 
   const addNote = async (content: string) => {
