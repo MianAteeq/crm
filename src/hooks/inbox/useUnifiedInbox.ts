@@ -193,6 +193,17 @@ export function useUnifiedInbox() {
     }
   };
 
+  const sendMedia = async (
+    file: File,
+    caption?: string,
+    onProgress?: (percent: number) => void,
+  ) => {
+    if (!selected) return;
+    const target = selected;
+    await unifiedInboxApi.sendMedia(target.channel, target.id, file, caption, onProgress);
+    await refresh();
+  };
+
   const addNote = async (content: string) => {
     if (!selected) return;
     await unifiedInboxApi.addNote(selected.channel, selected.id, content);
@@ -224,6 +235,7 @@ export function useUnifiedInbox() {
     refresh,
     mutateState,
     send,
+    sendMedia,
     addNote,
   };
 }
