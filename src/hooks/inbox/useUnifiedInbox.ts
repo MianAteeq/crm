@@ -110,7 +110,11 @@ export function useUnifiedInbox() {
   }, [loadList, loadDetail, selected]);
 
   useEffect(() => {
-    const timer = setInterval(() => refresh(), 30000);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void refresh();
+      }
+    }, 8000);
     return () => clearInterval(timer);
   }, [refresh]);
 
@@ -118,6 +122,20 @@ export function useUnifiedInbox() {
   useRealtime({
     channel: `tenant.${tenantId}`,
     event: '.message.received',
+    enabled: true,
+    isPrivate: false,
+    onEvent: () => refresh(),
+  });
+  useRealtime({
+    channel: `tenant.${tenantId}`,
+    event: '.social.message.received',
+    enabled: true,
+    isPrivate: false,
+    onEvent: () => refresh(),
+  });
+  useRealtime({
+    channel: `tenant.${tenantId}`,
+    event: '.social.conversation.updated',
     enabled: true,
     isPrivate: false,
     onEvent: () => refresh(),
