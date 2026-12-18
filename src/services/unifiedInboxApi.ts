@@ -1,6 +1,6 @@
 import { apiClient } from './apiClient';
 
-export type InboxChannel='whatsapp'|'facebook'|'instagram';
+export type InboxChannel='whatsapp'|'facebook'|'instagram'|'tiktok'|'tiktok_business';
 export type InboxView='team'|'mine'|'unread'|'starred'|'following'|'recent'|'others'|'unassigned'|'sla_overdue';
 
 export interface InboxConversation {
@@ -30,5 +30,6 @@ export const unifiedInboxApi={
   sendText:(channel:InboxChannel,id:number,message:string)=>channel==='whatsapp'
     ? apiClient.post('/messages/send',{conversation_id:id,message},{headers:{'X-Skip-Loader':'true','X-Skip-Toast':'true'}}).then(r=>r.data)
     : apiClient.post(`/v1/social/inbox/conversations/${id}/messages`,{message},{headers:{'X-Skip-Loader':'true','X-Skip-Toast':'true'}}).then(r=>r.data),
+  syncSocial:()=>apiClient.post('/v1/social/inbox/conversations/sync',{},{headers:{'X-Skip-Loader':'true','X-Skip-Toast':'true'}}).then(r=>r.data),
 };
 

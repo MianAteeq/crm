@@ -132,7 +132,6 @@ export const buildSidebarNavigation = (t: Translate, isRtl = false): SidebarNavi
           { id: 'create-post', label: label('Create Post', 'إنشاء منشور'), icon: Send, route: '/social-planner/create' },
           { id: 'social-posts', label: label('Posts', 'المنشورات'), icon: FileText, route: '/social-planner/posts' },
           { id: 'content-calendar', label: label('Content Calendar', 'تقويم المحتوى'), icon: CalendarDays, route: '/social-planner/calendar' },
-          { id: 'social-inbox', label: label('Social Inbox', 'صندوق التواصل'), icon: Inbox, route: '/social-planner/inbox' },
           { id: 'lead-ads', label: label('Lead Ads (FB & IG)', 'إعلانات العملاء المحتملين'), icon: FormInput, route: '/social-planner/lead-ads' },
         ],
       },

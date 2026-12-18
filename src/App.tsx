@@ -263,7 +263,7 @@ export default function App() {
           <Route path="social-planner/posts" element={<SocialPostsPage />} />
           <Route path="social-planner/tiktok-posts" element={<Navigate to="/social-planner/posts" replace />} />
           <Route path="social-planner/accounts" element={<SocialAccountsPage />} />
-          <Route path="social-planner/inbox" element={<SocialInboxPage />} />
+          <Route path="social-planner/inbox" element={<Navigate to="/inbox" replace />} />
           <Route path="social-planner/analytics" element={<SocialAnalyticsPage />} />
           <Route path="social-planner/lead-ads" element={<SocialLeadAdsPage />} />
 

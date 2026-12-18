@@ -13,9 +13,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Facebook,
   FileText,
   Flag,
   Inbox,
+  Instagram,
   ListTodo,
   Loader2,
   MailOpen,
@@ -85,6 +87,8 @@ export default function InboxPage() {
 function InboxNavigation({
   boot,
   counts,
+  channel,
+  setChannel,
   view,
   setView,
   status,
@@ -115,12 +119,12 @@ function InboxNavigation({
               {tr('Conversations', 'المحادثات')}
             </div>
             <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-              {tr('WhatsApp inbox', 'صندوق واتساب')}
+              {tr('Unified inbox', 'صندوق الوارد الموحّد')}
             </h1>
           </div>
           <button
             onClick={openSettings}
-            aria-label={tr('WhatsApp inbox settings', 'إعدادات صندوق واتساب')}
+            aria-label={tr('Inbox settings', 'إعدادات الصندوق')}
             title={tr('Inbox settings', 'إعدادات الصندوق')}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
           >
@@ -132,8 +136,28 @@ function InboxNavigation({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </span>
-          {tr('Live WhatsApp conversations', 'محادثات واتساب المباشرة')}
+          {tr('WhatsApp, Facebook, Instagram & TikTok', 'واتساب وفيسبوك وإنستغرام وتيك توك')}
         </div>
+      </div>
+
+      <div className="border-b border-slate-200 px-3 py-2.5">
+        <label className="block">
+          <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+            {tr('Channel', 'القناة')}
+          </span>
+          <select
+            aria-label={tr('Filter by channel', 'تصفية حسب القناة')}
+            value={channel}
+            onChange={(event) => setChannel(event.target.value)}
+            className={`${control} h-9 w-full`}
+          >
+            <option value="all">{tr('All Channels', 'كل القنوات')}</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </label>
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -195,6 +219,8 @@ function ConversationList({
   items,
   selected,
   setSelected,
+  channel,
+  setChannel,
   search,
   setSearch,
   loading,
@@ -213,21 +239,34 @@ function ConversationList({
       <header className="space-y-3 border-b border-slate-200 px-4 py-4">
         <div className="flex items-center justify-between gap-3 lg:hidden">
           <div>
-            <h2 className="text-base font-extrabold text-slate-950">{tr('WhatsApp inbox', 'صندوق واتساب')}</h2>
-            <p className="text-[10px] text-slate-400">{tr('Live customer conversations', 'محادثات العملاء المباشرة')}</p>
+            <h2 className="text-base font-extrabold text-slate-950">{tr('Unified inbox', 'صندوق الوارد')}</h2>
+            <p className="text-[10px] text-slate-400">{tr('WhatsApp & Social conversations', 'محادثات واتساب والتواصل')}</p>
           </div>
-          <select
-            value={view}
-            onChange={(event) => setView(event.target.value)}
-            className={control}
-          >
-            <option value="team">{tr('Team', 'الفريق')}</option>
-            <option value="mine">{tr('Mine', 'الخاص بي')} ({counts.mine || 0})</option>
-            <option value="unread">{tr('Unread', 'غير مقروءة')} ({counts.unread || 0})</option>
-            <option value="starred">{tr('Starred', 'المميزة')}</option>
-            <option value="unassigned">{tr('Unassigned', 'غير مسندة')}</option>
-            <option value="sla_overdue">{tr('SLA overdue', 'متأخرة عن مستوى الخدمة')}</option>
-          </select>
+          <div className="flex items-center gap-1.5">
+            <select
+              value={channel}
+              onChange={(event) => setChannel(event.target.value)}
+              className={control}
+            >
+              <option value="all">{tr('All', 'الكل')}</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+            </select>
+            <select
+              value={view}
+              onChange={(event) => setView(event.target.value)}
+              className={control}
+            >
+              <option value="team">{tr('Team', 'الفريق')}</option>
+              <option value="mine">{tr('Mine', 'الخاص بي')} ({counts.mine || 0})</option>
+              <option value="unread">{tr('Unread', 'غير مقروءة')} ({counts.unread || 0})</option>
+              <option value="starred">{tr('Starred', 'المميزة')}</option>
+              <option value="unassigned">{tr('Unassigned', 'غير مسندة')}</option>
+              <option value="sla_overdue">{tr('SLA overdue', 'متأخرة عن مستوى الخدمة')}</option>
+            </select>
+          </div>
         </div>
 
         <label className="relative block">
@@ -242,7 +281,7 @@ function ConversationList({
         </label>
 
         <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
-          <span>{meta.total || 0} {tr('WhatsApp conversations', 'محادثة واتساب')}</span>
+          <span>{meta.total || 0} {tr('conversations', 'محادثة')}</span>
           {(meta.last_page || 1) > 1 && (
             <span>{tr('Page', 'صفحة')} {meta.current_page || 1} {tr('of', 'من')} {meta.last_page || 1}</span>
           )}
@@ -260,10 +299,10 @@ function ConversationList({
         ) : items.length ? (
           items.map((item: InboxConversation) => (
             <ConversationRow
-              key={item.source_id}
+              key={`${item.channel}:${item.source_id}`}
               item={item}
-              active={selected?.id === item.source_id}
-              select={() => setSelected({ channel: 'whatsapp', id: item.source_id })}
+              active={selected?.channel === item.channel && selected?.id === item.source_id}
+              select={() => setSelected({ channel: item.channel, id: item.source_id })}
             />
           ))
         ) : (
@@ -272,7 +311,7 @@ function ConversationList({
               <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <MessageCircle />
               </div>
-              <h3 className="mt-4 text-sm font-extrabold text-slate-800">{tr('No WhatsApp conversations', 'لا توجد محادثات واتساب')}</h3>
+              <h3 className="mt-4 text-sm font-extrabold text-slate-800">{tr('No conversations', 'لا توجد محادثات')}</h3>
               <p className="mt-1 max-w-56 text-xs leading-relaxed text-slate-500">
                 {tr('Try another inbox view, status, or search term.', 'جرّب عرضًا أو حالة أو عبارة بحث أخرى.')}
               </p>
@@ -338,8 +377,8 @@ function ConversationRow({
                 )}
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
-                <WhatsAppIcon />
-                <span>{item.external_id || 'WhatsApp'}</span>
+                <ChannelIcon channel={item.channel} />
+                <span>{item.external_id || channelLabel(item.channel)}</span>
                 {item.assigned_to_name && (
                   <>
                     <span>·</span>
@@ -400,7 +439,7 @@ function ConversationWorkspace({
             <MessageCircle size={34} />
           </div>
           <h2 className="mt-5 text-xl font-extrabold tracking-tight text-slate-900">
-            {tr('Select a WhatsApp conversation', 'اختر محادثة واتساب')}
+            {tr('Select a conversation', 'اختر محادثة')}
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
             {tr('Review the customer history, assign ownership, reply, and create follow-up work from one place.', 'راجع سجل العميل، وأسند المحادثة، وأرسل الردود، وأنشئ مهام المتابعة من مكان واحد.')}
@@ -440,7 +479,7 @@ function ConversationWorkspace({
             <h2 className="truncate text-base font-extrabold text-slate-950">
               {conversation.display_name}
             </h2>
-            <WhatsAppIcon />
+            <ChannelIcon channel={conversation.channel} />
             {conversation.identity_status === 'unresolved' && (
               <span className="hidden rounded-md bg-amber-100 px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-amber-700 sm:inline">
                 {tr('Contact not linked', 'جهة الاتصال غير مرتبطة')}
@@ -717,7 +756,7 @@ function Composer({
   const chooseSnippet = async (id: string) => {
     if (!id) return;
     try {
-      const rendered = await unifiedInboxApi.renderSnippet('whatsapp', conversation.source_id, Number(id));
+      const rendered = await unifiedInboxApi.renderSnippet(conversation.channel, conversation.source_id, Number(id));
       setDraft(rendered.body);
       setWarnings(rendered.warnings || []);
     } catch (exception: any) {
@@ -801,7 +840,7 @@ function Composer({
             }}
             disabled={replyDisabled}
             rows={2}
-            placeholder={mode === 'reply' ? 'Write a WhatsApp reply…' : 'Write a private note for your team…'}
+            placeholder={mode === 'reply' ? `Write a ${channelLabel(conversation.channel)} reply…` : 'Write a private note for your team…'}
             className="max-h-32 min-h-12 flex-1 resize-none bg-transparent px-2 py-1 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50"
           />
           <button
@@ -839,7 +878,7 @@ function CustomerContext({ detail, boot, selected, open, close, refresh, mutateS
     setSaving(true);
     setError('');
     try {
-      await unifiedInboxApi.createTask('whatsapp', selected.id, {
+      await unifiedInboxApi.createTask(selected.channel, selected.id, {
         ...task,
         owner_id: task.owner_id || null,
         due_at: task.due_at || null,
@@ -1352,6 +1391,26 @@ function Avatar({ item }: { item: InboxConversation }) {
       {(item.display_name || '?').charAt(0).toUpperCase()}
     </div>
   );
+}
+
+function ChannelIcon({ channel, size = 13 }: { channel: string; size?: number }) {
+  if (channel === 'facebook') return <Facebook size={size} className="shrink-0 text-[#1877F2]" />;
+  if (channel === 'instagram') return <Instagram size={size} className="shrink-0 text-[#E4405F]" />;
+  if (channel === 'tiktok' || channel === 'tiktok_business') {
+    return (
+      <span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded bg-slate-900 text-[8px] font-black text-white">
+        TT
+      </span>
+    );
+  }
+  return <WhatsAppIcon size={size} />;
+}
+
+function channelLabel(channel: string): string {
+  if (channel === 'facebook') return 'Facebook';
+  if (channel === 'instagram') return 'Instagram';
+  if (channel === 'tiktok' || channel === 'tiktok_business') return 'TikTok';
+  return 'WhatsApp';
 }
 
 function WhatsAppIcon({ size = 13 }: { size?: number }) {
