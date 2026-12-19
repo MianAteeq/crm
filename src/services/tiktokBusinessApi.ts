@@ -86,6 +86,8 @@ export const tiktokBusinessApi = {
   // Lead Generation
   syncForms: (connectionId: number) =>
     apiClient.post(`${BASE}/leads/${connectionId}/forms/sync`).then((r) => r.data),
+  addLeadForm: (connectionId: number, pageId: string, name?: string) =>
+    apiClient.post(`${BASE}/leads/${connectionId}/forms/add`, { page_id: pageId, name }).then((r) => r.data),
   syncLeads: (formId: number) =>
     apiClient.post(`${BASE}/leads/forms/${formId}/sync`).then((r) => r.data),
   createTestLead: (formId: number) =>
