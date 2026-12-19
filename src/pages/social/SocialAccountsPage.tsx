@@ -28,7 +28,6 @@ import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { SocialAccount } from '../../types/socialPlanner';
 import SnapchatConnections, { IntegrationSummary } from './SnapchatConnections';
 import TikTokBusinessStatus from './TikTokBusinessStatus';
-import TikTokConnections from './TikTokConnections';
 
 const EMPTY_SUMMARY: IntegrationSummary = {
   connected: 0,
@@ -48,7 +47,6 @@ export default function SocialAccountsPage() {
   const [helpOpen, setHelpOpen] = useState(false);
 
   const [snapSummary, setSnapSummary] = useState<IntegrationSummary>(EMPTY_SUMMARY);
-  const [tiktokSummary, setTiktokSummary] = useState<IntegrationSummary>(EMPTY_SUMMARY);
 
   // Page Selection Modal State
   const [pendingToken, setPendingToken] = useState<string | null>(null);
@@ -118,7 +116,6 @@ export default function SocialAccountsPage() {
   }, []);
 
   const handleSnapSummary = useCallback((s: IntegrationSummary) => setSnapSummary(s), []);
-  const handleTikTokSummary = useCallback((s: IntegrationSummary) => setTiktokSummary(s), []);
 
   const togglePageSelection = (pageId: string) => {
     setSelectedPageIds((prev) =>
@@ -262,16 +259,12 @@ export default function SocialAccountsPage() {
     const metaCapabilities = facebookAccounts.length * 3 + instagramAccounts.length * 2;
 
     return {
-      connected:
-        facebookAccounts.length +
-        instagramAccounts.length +
-        snapSummary.connected +
-        tiktokSummary.connected,
-      authorized: metaAuthorized + snapSummary.authorized + tiktokSummary.authorized,
-      attention: metaAttention + snapSummary.attention + tiktokSummary.attention,
-      capabilities: metaCapabilities + snapSummary.capabilities + tiktokSummary.capabilities,
+      connected: facebookAccounts.length + instagramAccounts.length + snapSummary.connected,
+      authorized: metaAuthorized + snapSummary.authorized,
+      attention: metaAttention + snapSummary.attention,
+      capabilities: metaCapabilities + snapSummary.capabilities,
     };
-  }, [facebookAccounts, instagramAccounts, snapSummary, tiktokSummary]);
+  }, [facebookAccounts, instagramAccounts, snapSummary]);
 
   const getWebhookBadge = (status?: string) => {
     switch (status) {
@@ -373,9 +366,8 @@ export default function SocialAccountsPage() {
         />
       </section>
 
-      {/* Snapchat & TikTok Cards */}
+      {/* Snapchat & TikTok Business Cards */}
       <SnapchatConnections onSummaryChange={handleSnapSummary} />
-      <TikTokConnections onSummaryChange={handleTikTokSummary} />
       <TikTokBusinessStatus />
 
       {/* Meta Graph API & Data Permissions Banner */}
