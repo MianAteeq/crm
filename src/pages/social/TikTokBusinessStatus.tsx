@@ -107,11 +107,17 @@ export default function TikTokBusinessStatus() {
       setFailed(false);
       const acc = res?.accounts_api?.accounts?.[0];
       if (acc?.id) {
-        const end = new Date().toISOString().slice(0, 10);
-        const start = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+        const end = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        const start = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+        const canInsights = ['connected', 'available', 'available_for_testing'].includes(
+          acc.capabilities?.account_management || '',
+        );
+        const canVideos = ['connected', 'available', 'available_for_testing'].includes(
+          acc.capabilities?.account_media || '',
+        );
         const [ins, vids] = await Promise.all([
-          tiktokBusinessApi.getInsights(acc.id, start, end).catch(() => null),
-          tiktokBusinessApi.listVideos(acc.id).catch(() => null),
+          canInsights ? tiktokBusinessApi.getInsights(acc.id, start, end).catch(() => null) : Promise.resolve(null),
+          canVideos ? tiktokBusinessApi.listVideos(acc.id).catch(() => null) : Promise.resolve(null),
         ]);
         setInsights(ins?.profile ? ins : null);
         setVideos(Array.isArray(vids?.videos) ? vids.videos : []);
