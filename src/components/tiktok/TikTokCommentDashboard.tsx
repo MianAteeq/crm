@@ -1,0 +1,365 @@
+import { useEffect, useState } from 'react';
+import {
+  EyeOff,
+  Heart,
+  Loader2,
+  MessageSquare,
+  Pin,
+  RefreshCw,
+  Search,
+  Send,
+  Trash2,
+} from 'lucide-react';
+import { tiktokBusinessApi } from '../../services/tiktokBusinessApi';
+import { toast } from '../ui/Toast';
+
+interface TikTokCommentDashboardProps {
+  connectionId?: number;
+  videos?: Array<{ item_id: string; caption?: string; thumbnail_url?: string }>;
+}
+
+export function TikTokCommentDashboard({ connectionId, videos = [] }: TikTokCommentDashboardProps) {
+  const [comments, setComments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'unanswered' | 'replied' | 'hidden'>('all');
+  const [videoFilter, setVideoFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [replyOpenId, setReplyOpenId] = useState<number | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [repliesByComment, setRepliesByComment] = useState<Record<number, any[]>>({});
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  const loadComments = async () => {
+    setLoading(true);
+    try {
+      const apiStatus =
+        statusFilter === 'unanswered'
+          ? 'unanswered'
+          : statusFilter === 'replied'
+            ? 'answered'
+            : undefined;
+      const res = await tiktokBusinessApi.listComments({
+        status: apiStatus,
+        search: search.trim() || undefined,
+        video_id: videoFilter || undefined,
+      });
+      const rows = res?.data?.data || res?.data || [];
+      const list = Array.isArray(rows) ? rows : [];
+      setComments(
+        statusFilter === 'hidden'
+          ? list.filter((c: any) => c.metadata?.status === 'HIDDEN')
+          : list,
+      );
+    } catch {
+      setComments([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadComments();
+  }, [statusFilter, videoFilter]);
+
+  const handleSyncVideo = async () => {
+    if (!connectionId) return;
+    const targetVideo = videoFilter || videos[0]?.item_id;
+    if (!targetVideo) {
+      toast.info('Load or select a TikTok video first to sync its comments.');
+      return;
+    }
+    setSyncing(true);
+    try {
+      const res = await tiktokBusinessApi.syncComments(connectionId, targetVideo);
+      toast.success(`Synced ${res?.synced ?? 0} TikTok comment(s).`);
+      await loadComments();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Failed to sync TikTok comments.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleReply = async (commentId: number) => {
+    if (!replyText.trim()) return;
+    setBusyId(commentId);
+    try {
+      await tiktokBusinessApi.replyComment(commentId, replyText.trim());
+      toast.success('Reply posted to TikTok');
+      setReplyOpenId(null);
+      setReplyText('');
+      await loadComments();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'TikTok rejected comment reply.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleLoadReplies = async (commentId: number) => {
+    setBusyId(commentId);
+    try {
+      const res = await tiktokBusinessApi.listCommentReplies(commentId);
+      setRepliesByComment((prev) => ({ ...prev, [commentId]: res?.data?.replies || [] }));
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Could not load replies.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleLike = async (commentId: number) => {
+    setBusyId(commentId);
+    try {
+      await tiktokBusinessApi.likeComment(commentId, 'LIKE');
+      toast.success('Comment liked');
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Like action failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePin = async (commentId: number) => {
+    setBusyId(commentId);
+    try {
+      await tiktokBusinessApi.pinComment(commentId, 'PIN');
+      toast.success('Comment pinned');
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Pin action failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleModerate = async (commentId: number, action: 'hide' | 'unhide' | 'delete') => {
+    setBusyId(commentId);
+    try {
+      await tiktokBusinessApi.moderateComment(commentId, action);
+      toast.success(
+        action === 'delete'
+          ? 'Comment deleted'
+          : action === 'hide'
+            ? 'Comment hidden'
+            : 'Comment unhidden',
+      );
+      await loadComments();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Moderation failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5EAF0] bg-[#F8FAFC] p-0.5">
+          {(['all', 'unanswered', 'replied', 'hidden'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
+                statusFilter === tab
+                  ? 'bg-white text-[#172033] shadow-2xs'
+                  : 'text-[#64748B] hover:text-[#172033]'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search size={13} className="pointer-events-none absolute left-2.5 top-2.5 text-[#64748B]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void loadComments()}
+              placeholder="Search comments…"
+              className="h-8 rounded-lg border border-[#E5EAF0] bg-white pl-8 pr-2.5 text-xs text-[#172033] outline-none focus:border-[#059669]"
+            />
+          </div>
+
+          {videos.length > 0 && (
+            <select
+              value={videoFilter}
+              onChange={(e) => setVideoFilter(e.target.value)}
+              className="h-8 max-w-44 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs text-[#172033] outline-none"
+            >
+              <option value="">All Videos</option>
+              {videos.map((v) => (
+                <option key={v.item_id} value={v.item_id}>
+                  {v.caption ? v.caption.slice(0, 32) : v.item_id}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {connectionId && (
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={() => void handleSyncVideo()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#059669] px-3 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={syncing ? 'animate-spin' : ''} />
+              <span>Sync Comments</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-8 text-xs text-[#64748B]">
+          <Loader2 size={15} className="mr-2 animate-spin text-[#059669]" />
+          Loading TikTok comments…
+        </div>
+      ) : comments.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[#E5EAF0] bg-[#F8FAFC] py-8 text-center">
+          <MessageSquare size={20} className="mx-auto text-[#64748B]" />
+          <p className="mt-2 text-xs font-medium text-[#64748B]">
+            No TikTok comments found for this filter.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-[#E5EAF0] rounded-xl border border-[#E5EAF0] bg-white">
+          {comments.map((comment) => {
+            const isHidden = comment.metadata?.status === 'HIDDEN';
+            const replies = repliesByComment[comment.id];
+            return (
+              <div key={comment.id} className="space-y-2 p-3.5 text-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[#172033]">
+                        {comment.commenter_name || 'TikTok User'}
+                      </span>
+                      <span className="text-[11px] text-[#64748B]">
+                        {comment.created_time
+                          ? new Date(comment.created_time).toLocaleString()
+                          : ''}
+                      </span>
+                      {isHidden && (
+                        <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#D97706]">
+                          Hidden
+                        </span>
+                      )}
+                      {comment.is_answered && (
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#059669]">
+                          Replied
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[13px] text-[#172033]">{comment.message}</p>
+                    {comment.reply_message && (
+                      <div className="mt-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/60 px-2.5 py-1.5 text-xs text-[#172033]">
+                        <span className="font-semibold text-[#059669]">Your reply: </span>
+                        {comment.reply_message}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => setReplyOpenId(replyOpenId === comment.id ? null : comment.id)}
+                      title="Reply"
+                      className="rounded-lg border border-[#E5EAF0] px-2 py-1 text-[11px] font-medium text-[#172033] hover:bg-[#F8FAFC]"
+                    >
+                      Reply
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => void handleLoadReplies(comment.id)}
+                      title="Load replies"
+                      className="rounded-lg border border-[#E5EAF0] px-2 py-1 text-[11px] font-medium text-[#64748B] hover:bg-[#F8FAFC]"
+                    >
+                      Replies ({comment.metadata?.replies ?? 0})
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => void handleLike(comment.id)}
+                      title="Like"
+                      className="grid h-7 w-7 place-items-center rounded-lg border border-[#E5EAF0] text-[#64748B] hover:text-[#E4405F]"
+                    >
+                      <Heart size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => void handlePin(comment.id)}
+                      title="Pin"
+                      className="grid h-7 w-7 place-items-center rounded-lg border border-[#E5EAF0] text-[#64748B] hover:text-[#059669]"
+                    >
+                      <Pin size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => void handleModerate(comment.id, isHidden ? 'unhide' : 'hide')}
+                      title={isHidden ? 'Unhide' : 'Hide'}
+                      className="grid h-7 w-7 place-items-center rounded-lg border border-[#E5EAF0] text-[#64748B] hover:text-[#D97706]"
+                    >
+                      <EyeOff size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => void handleModerate(comment.id, 'delete')}
+                      title="Delete"
+                      className="grid h-7 w-7 place-items-center rounded-lg border border-[#E5EAF0] text-[#64748B] hover:text-[#DC2626]"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+
+                {replyOpenId === comment.id && (
+                  <div className="flex gap-2 pt-1">
+                    <input
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      placeholder="Write a reply…"
+                      className="h-8 flex-1 rounded-lg border border-[#E5EAF0] px-2.5 text-xs outline-none focus:border-[#059669]"
+                    />
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id || !replyText.trim()}
+                      onClick={() => void handleReply(comment.id)}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#059669] px-3 text-xs font-semibold text-white disabled:opacity-50"
+                    >
+                      <Send size={12} />
+                      <span>Send</span>
+                    </button>
+                  </div>
+                )}
+
+                {replies && (
+                  <div className="space-y-1 border-l-2 border-[#E5EAF0] pl-3">
+                    {replies.length === 0 ? (
+                      <p className="text-[11px] text-[#64748B]">No replies on TikTok yet.</p>
+                    ) : (
+                      replies.map((r: any, idx: number) => (
+                        <div key={r.comment_id || idx} className="text-[11px] text-[#172033]">
+                          <strong className="mr-1.5">{r.display_name || r.username || 'User'}:</strong>
+                          <span>{r.text}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,21 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Building2,
   Check,
   Clock,
   Copy,
   Hash,
-  Info,
-  Layers,
   Link2,
-  Megaphone,
-  MessageSquare,
   MoreHorizontal,
   RefreshCw,
   Trash2,
   UserCheck,
   Users,
-  Video,
+  Webhook,
   X,
 } from 'lucide-react';
 import { apiClient } from '../../services/apiClient';
@@ -30,6 +25,16 @@ interface SnapchatAccount {
   expires_at: string | null;
   connected_at?: string | null;
   created_at?: string | null;
+  updated_at?: string | null;
+}
+
+interface LeadAdsMetrics {
+  total_forms: number;
+  active_forms: number;
+  forms_with_webhook: number;
+  total_leads: number;
+  synced_leads: number;
+  failed_leads: number;
 }
 
 export interface IntegrationSummary {
@@ -57,6 +62,8 @@ function SnapchatIcon() {
 
 export default function SnapchatConnections({ onSummaryChange }: SnapchatConnectionsProps) {
   const [data, setData] = useState<{ enabled: boolean; accounts: SnapchatAccount[] }>();
+  const [metrics, setMetrics] = useState<LeadAdsMetrics | null>(null);
+  const [leadCapability, setLeadCapability] = useState<any>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,8 +72,22 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
 
   async function load() {
     try {
-      const payload = (await apiClient.get(path)).data;
-      setData(payload);
+      const [indexRes, metricsRes, capRes] = await Promise.all([
+        apiClient.get(path),
+        apiClient
+          .get(path + '/lead-ads/metrics', {
+            headers: { 'X-Skip-Loader': 'true', 'X-Skip-Toast': 'true' },
+          })
+          .catch(() => null),
+        apiClient
+          .get(path + '/lead-ads/capability', {
+            headers: { 'X-Skip-Loader': 'true', 'X-Skip-Toast': 'true' },
+          })
+          .catch(() => null),
+      ]);
+      setData(indexRes.data);
+      setMetrics(metricsRes?.data?.data ?? null);
+      setLeadCapability(capRes?.data ?? null);
       setFailed(false);
     } catch {
       setFailed(true);
@@ -80,10 +101,13 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
     if (!result) return;
     url.searchParams.delete('snapchat');
     window.history.replaceState(window.history.state, '', url);
-    if (result === 'connected') toast.success('Snapchat connected');
+    if (result === 'connected') toast.success('Snapchat connected for Lead Generation');
     else if (result === 'denied') toast.error('Snapchat authorization was declined');
-    else if (result === 'rate_limited') toast.error('Snapchat is rate limiting requests. Wait before reconnecting.');
-    else toast.error('Snapchat connection failed. Start a new connection to retry.');
+    else if (result === 'rate_limited') {
+      toast.error('Snapchat is rate limiting requests. Wait before reconnecting.');
+    } else {
+      toast.error('Snapchat connection failed. Start a new connection to retry.');
+    }
   }, []);
 
   useEffect(() => {
@@ -104,12 +128,11 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
       if (acc.status === 'connected' && !expired) authorized++;
       else attention++;
     }
-    const capCount = accs.length > 0 ? (data.enabled ? 2 : 1) : 0;
     onSummaryChange({
       connected: accs.length,
       authorized,
       attention,
-      capabilities: capCount,
+      capabilities: accs.length > 0 && data.enabled ? 1 : 0,
     });
   }, [data, onSummaryChange]);
 
@@ -117,8 +140,8 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
     setBusy(true);
     try {
       await action();
-    } catch {
-      toast.error('Snapchat request failed. Please try again.');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Snapchat request failed. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -132,13 +155,20 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
       window.location.assign(response.data.url);
     });
 
+  const syncForms = (connectionId: number) =>
+    run(async () => {
+      await apiClient.post(path + '/lead-ads/forms/sync', { connection_id: connectionId });
+      toast.success('Snapchat Lead Forms synced');
+      await load();
+    });
+
   const primaryAccount = data?.accounts?.[0];
   const isPrimaryExpired = primaryAccount?.expires_at
     ? Date.parse(primaryAccount.expires_at) <= Date.now()
     : false;
 
   const headerBadge = failed
-    ? { label: 'Unavailable', className: 'bg-red-50 text-[#DC2626] border-red-200', dot: 'bg-[#DC2626]' }
+    ? { label: 'Not Available', className: 'bg-red-50 text-[#DC2626] border-red-200', dot: 'bg-[#DC2626]' }
     : !data
       ? { label: 'Loading', className: 'bg-[#F8FAFC] text-[#64748B] border-[#E5EAF0]', dot: 'bg-[#64748B]' }
       : primaryAccount
@@ -151,12 +181,25 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
           ? { label: 'Not Connected', className: 'bg-[#F8FAFC] text-[#64748B] border-[#E5EAF0]', dot: 'bg-[#64748B]' }
           : { label: 'Approval Required', className: 'bg-amber-50 text-[#D97706] border-amber-200', dot: 'bg-[#D97706]' };
 
+  const leadStatus = failed
+    ? { label: 'Not Available', className: 'bg-red-50 text-[#DC2626]', icon: X }
+    : !data
+      ? { label: 'Checking…', className: 'bg-[#F8FAFC] text-[#64748B]', icon: Clock }
+      : !data.enabled
+        ? { label: 'Approval Required', className: 'bg-amber-50 text-[#D97706]', icon: Clock }
+        : primaryAccount && (metrics?.forms_with_webhook ?? 0) > 0
+          ? { label: 'Available (Webhook Only)', className: 'bg-emerald-50 text-[#059669]', icon: Check }
+          : { label: 'Limited Availability', className: 'bg-emerald-50 text-[#059669]', icon: Check };
+
   const connectedDate = primaryAccount?.connected_at || primaryAccount?.created_at;
+  const lastSync = leadCapability?.data?.last_synced_at || primaryAccount?.updated_at;
 
   const copyId = (val: string) => {
     void navigator.clipboard?.writeText(val);
     toast.success('Account ID copied');
   };
+
+  const LeadIcon = leadStatus.icon;
 
   return (
     <section className="rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-2xs">
@@ -166,9 +209,7 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
           <SnapchatIcon />
           <div>
             <h2 className="text-[15px] font-semibold text-[#172033]">Snapchat</h2>
-            <p className="text-xs text-[#64748B]">
-              Ads API · Messaging · Lead Retrieval · Publishing
-            </p>
+            <p className="text-xs text-[#64748B]">Lead Generation · Lead Retrieval</p>
           </div>
         </div>
 
@@ -182,7 +223,12 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
 
           {connectedDate && (
             <span className="text-xs text-[#64748B]">
-              Connected on {new Date(connectedDate).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
+              Connected on{' '}
+              {new Date(connectedDate).toLocaleDateString([], {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              })}
             </span>
           )}
 
@@ -215,16 +261,28 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
                       disabled={busy || !data?.enabled}
                       onClick={() => {
                         setMenuOpen(false);
+                        void syncForms(primaryAccount.id);
+                      }}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-45"
+                    >
+                      <RefreshCw size={13} className="text-[#64748B]" />
+                      <span>Sync Lead Forms</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || !data?.enabled}
+                      onClick={() => {
+                        setMenuOpen(false);
                         void run(async () => {
                           await apiClient.post(path + '/' + primaryAccount.id + '/refresh');
-                          toast.success('Snapchat refresh queued');
+                          toast.success('Snapchat token refresh queued');
                           await load();
                         });
                       }}
                       className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-45"
                     >
                       <RefreshCw size={13} className="text-[#64748B]" />
-                      <span>Refresh permissions</span>
+                      <span>Refresh token</span>
                     </button>
                     <button
                       type="button"
@@ -258,78 +316,43 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
         </div>
       </div>
 
-      {/* 2-Column Body */}
+      {/* 2-Column Body: Lead Generation Capability (Left) + Account Details (Right) */}
       <div className="mt-4 grid grid-cols-1 gap-6 border-t border-[#E5EAF0] pt-4 lg:grid-cols-12">
-        {/* Left: Capabilities */}
-        <div className="space-y-2.5 lg:col-span-6">
+        {/* LEFT: Lead Generation Capability */}
+        <div className="space-y-3 lg:col-span-6">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#172033]">
-            <Layers size={14} className="text-[#059669]" />
-            <span>Capabilities</span>
+            <Users size={14} className="text-[#059669]" />
+            <span>Lead Generation Capability</span>
           </div>
-          <div className="divide-y divide-[#E5EAF0]/70">
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="inline-flex items-center gap-2 text-[13px] text-[#172033]">
-                <Megaphone size={14} className="shrink-0 text-[#059669]" />
-                <span>Ads API</span>
-                <Info size={12} className="text-[#64748B]" />
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                  data?.enabled
-                    ? 'bg-emerald-50 text-[#059669]'
-                    : 'bg-amber-50 text-[#D97706]'
-                }`}
-              >
-                {data?.enabled ? <Check size={11} /> : <Clock size={11} />}
-                {failed
-                  ? 'Unavailable'
-                  : !data
-                    ? 'Loading'
-                    : data.enabled
-                      ? 'Available'
-                      : 'Approval Required'}
-              </span>
-            </div>
 
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="inline-flex items-center gap-2 text-[13px] text-[#172033]">
-                <MessageSquare size={14} className="shrink-0 text-[#64748B]" />
-                <span>Retrieve Direct Messages</span>
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#64748B]">
-                <X size={11} />
-                Unavailable
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-2 text-[13px] text-[#172033]">
-                  <Users size={14} className="shrink-0 text-[#059669]" />
-                  <span>Lead Ad Retrieval</span>
-                </span>
-                <p className="pl-5.5 text-[11px] text-[#64748B]">Webhook Only (no pull API)</p>
+          <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/60 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Users size={14} className="shrink-0 text-[#059669]" />
+                <span className="text-[13px] font-semibold text-[#172033]">Lead Ad Retrieval</span>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-[#059669]">
-                <Check size={11} />
-                Available (Limited)
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${leadStatus.className}`}
+              >
+                <LeadIcon size={11} />
+                {leadStatus.label}
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 py-2">
-              <span className="inline-flex items-center gap-2 text-[13px] text-[#172033]">
-                <Video size={14} className="shrink-0 text-[#D97706]" />
-                <span>Public Profile Video and Story Publishing</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#172033]">
+                <Webhook size={11} className="text-[#059669]" />
+                Webhook Only
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-[#D97706]">
-                <Clock size={11} />
-                Approval Required
+              <span>
+                Snapchat delivers Lead Ad submissions in real time via webhook directly into your
+                CRM.
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right: Account Details */}
+        {/* RIGHT: Account Details */}
         <div className="flex flex-col justify-between space-y-3 lg:col-span-6 lg:border-l lg:border-[#E5EAF0] lg:pl-6">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#172033]">
             <UserCheck size={14} className="text-[#64748B]" />
@@ -337,22 +360,16 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
           </div>
 
           {!data || data.accounts.length === 0 ? (
-            <div className="flex flex-1 flex-col justify-between gap-3 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-3.5">
-              <div className="text-xs text-[#64748B]">
-                {failed
-                  ? 'Connection status unavailable.'
-                  : !data
-                    ? 'Loading Snapchat status…'
-                    : data.enabled
-                      ? 'Ads API account connection is available. Connect your Snapchat Business account to get started.'
-                      : 'Ads API setup or approval is required before connecting.'}
-              </div>
+            <div className="flex flex-1 flex-col justify-between gap-3 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-4">
+              <p className="text-xs leading-relaxed text-[#64748B]">
+                Connect your Snapchat Business account to enable Snapchat Lead Generation.
+              </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={!data?.enabled || busy}
                   onClick={() => connect()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#059669] px-3 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-[#E5EAF0] disabled:text-[#64748B]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-[#E5EAF0] disabled:text-[#64748B]"
                 >
                   <Link2 size={13} />
                   <span>Connect Snapchat</span>
@@ -361,7 +378,7 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
                   <button
                     type="button"
                     onClick={() => void load()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC]"
                   >
                     <RefreshCw size={12} />
                     <span>Retry</span>
@@ -374,12 +391,15 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
               {data.accounts.map((account) => {
                 const isExpired =
                   account.expires_at && Date.parse(account.expires_at) <= Date.now();
-                const statusText =
+                const businessStatus =
                   account.status !== 'connected'
                     ? 'Reconnect Required'
                     : isExpired
                       ? 'Token Expired'
                       : 'Connected';
+
+                const webhookCount = metrics?.forms_with_webhook ?? 0;
+                const totalForms = metrics?.total_forms ?? 0;
 
                 return (
                   <div
@@ -387,21 +407,22 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
                     className="space-y-3 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/60 p-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-xs">
-                        <Check
-                          size={14}
-                          className={
-                            statusText === 'Connected' ? 'text-[#059669]' : 'text-[#DC2626]'
-                          }
-                        />
-                        <span className="text-[#64748B]">Ads API account:</span>
-                        <span
-                          className={`font-semibold ${
-                            statusText === 'Connected' ? 'text-[#059669]' : 'text-[#DC2626]'
-                          }`}
-                        >
-                          {statusText}
-                        </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-[13px] font-semibold text-[#172033]">
+                          {account.organization_name || account.name}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                          <Hash size={11} />
+                          <span className="font-mono">{account.account_id || account.id}</span>
+                          <button
+                            type="button"
+                            onClick={() => copyId(account.account_id || String(account.id))}
+                            className="hover:text-[#172033]"
+                            title="Copy Account ID"
+                          >
+                            <Copy size={10} />
+                          </button>
+                        </div>
                       </div>
 
                       <button
@@ -415,66 +436,73 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-2 border-t border-[#E5EAF0] pt-2.5 text-xs sm:grid-cols-2">
-                      <div className="flex items-center gap-2">
-                        <Hash size={13} className="shrink-0 text-[#64748B]" />
-                        <span className="text-[#64748B]">Account ID:</span>
-                        <span className="truncate font-mono text-[11px] font-medium text-[#172033]">
-                          {account.account_id || String(account.id)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => copyId(account.account_id || String(account.id))}
-                          className="text-[#64748B] hover:text-[#172033]"
-                          title="Copy Account ID"
+                    <dl className="grid grid-cols-2 gap-2.5 border-t border-[#E5EAF0] pt-2.5 text-xs">
+                      <div>
+                        <dt className="text-[11px] text-[#64748B]">Business Account</dt>
+                        <dd
+                          className={`mt-0.5 font-semibold ${
+                            businessStatus === 'Connected' ? 'text-[#059669]' : 'text-[#DC2626]'
+                          }`}
                         >
-                          <Copy size={11} />
-                        </button>
+                          {businessStatus}
+                        </dd>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <Building2 size={13} className="shrink-0 text-[#64748B]" />
-                        <span className="text-[#64748B]">Account:</span>
-                        <span className="truncate font-medium text-[#172033]">
-                          {account.organization_name || account.name}
-                        </span>
+                      <div>
+                        <dt className="text-[11px] text-[#64748B]">Lead Retrieval</dt>
+                        <dd className="mt-0.5 font-semibold text-[#172033]">
+                          {data.enabled ? 'Webhook Only' : 'Unavailable'}
+                        </dd>
                       </div>
-                    </div>
+
+                      <div>
+                        <dt className="text-[11px] text-[#64748B]">Webhook Status</dt>
+                        <dd className="mt-0.5 font-medium text-[#172033]">
+                          {totalForms > 0
+                            ? `${webhookCount}/${totalForms} form(s) active`
+                            : 'No forms synced'}
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt className="text-[11px] text-[#64748B]">Total Leads Retrieved</dt>
+                        <dd className="mt-0.5 font-semibold text-[#172033] tabular-nums">
+                          {metrics ? metrics.total_leads.toLocaleString() : '—'}
+                        </dd>
+                      </div>
+
+                      <div className="col-span-2">
+                        <dt className="text-[11px] text-[#64748B]">Last Synchronization</dt>
+                        <dd className="mt-0.5 font-medium text-[#172033]">
+                          {lastSync
+                            ? new Date(lastSync).toLocaleString([], {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })
+                            : 'Waiting for first lead webhook'}
+                        </dd>
+                      </div>
+                    </dl>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5EAF0] pt-2.5 text-xs">
-                      <div className="flex items-center gap-2">
-                        {account.status === 'connected' && (
-                          <button
-                            type="button"
-                            disabled={busy || !data.enabled}
-                            onClick={() =>
-                              run(async () => {
-                                await apiClient.post(path + '/' + account.id + '/refresh');
-                                toast.success('Snapchat refresh queued');
-                                await load();
-                              })
-                            }
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#172033] hover:text-[#059669] disabled:opacity-50"
-                          >
-                            <RefreshCw size={12} />
-                            <span>Refresh permissions</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void load()}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] hover:text-[#172033]"
-                        >
-                          <span>Check connection</span>
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        disabled={busy || !data.enabled}
+                        onClick={() => void syncForms(account.id)}
+                        className="inline-flex items-center gap-1 font-medium text-[#059669] hover:underline disabled:opacity-50"
+                      >
+                        <RefreshCw size={12} className={busy ? 'animate-spin' : ''} />
+                        <span>Sync Lead Forms</span>
+                      </button>
 
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => setDisconnectTarget(account)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#DC2626] hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-[#DC2626] hover:underline"
                       >
                         <Trash2 size={12} />
                         <span>Disconnect</span>
@@ -495,7 +523,7 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
             <h3 className="text-sm font-semibold text-[#172033]">Disconnect Snapchat Account?</h3>
             <p className="text-xs leading-relaxed text-[#64748B]">
               Disconnect <strong className="text-[#172033]">{disconnectTarget.name}</strong> from
-              ThrobTech? You can reconnect anytime.
+              ThrobTech? Snapchat Lead Generation webhooks will stop syncing for this workspace.
             </p>
             <div className="flex justify-end gap-2 pt-1">
               <button

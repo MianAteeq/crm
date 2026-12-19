@@ -75,11 +75,13 @@ export function MessageComposer({
     return () => document.removeEventListener('mousedown', onOutside);
   }, [emojiOpen]);
 
+  const safeDraft = typeof draft === 'string' ? draft : String(draft ?? '');
+  const trimmedDraft = safeDraft.trim();
   const replyDisabled = mode === 'reply' && conversation.can_send_freeform === false;
   const canSubmit =
     !sending &&
     !replyDisabled &&
-    (mode === 'note' ? Boolean(draft.trim()) : Boolean(draft.trim() || pendingFile));
+    (mode === 'note' ? Boolean(trimmedDraft) : Boolean(trimmedDraft || pendingFile));
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -90,10 +92,10 @@ export function MessageComposer({
         replyTo && mode === 'reply' && replyTo.body
           ? `> ${replyTo.body.slice(0, 80)}${replyTo.body.length > 80 ? '…' : ''}\n\n`
           : '';
-      const text = `${prefix}${draft.trim()}`.trim();
+      const text = `${prefix}${trimmedDraft}`.trim();
 
       if (mode === 'note') {
-        await onNote(draft.trim());
+        await onNote(trimmedDraft);
       } else if (pendingFile) {
         setUploadProgress(0);
         await onSendMedia(pendingFile, text || undefined, (pct) => setUploadProgress(pct));
@@ -125,8 +127,9 @@ export function MessageComposer({
         conversation.source_id,
         Number(id),
       );
-      setDraft(rendered.body);
-      setWarnings(rendered.warnings || []);
+      const nextBody = rendered?.body ?? rendered?.data?.body ?? '';
+      setDraft(typeof nextBody === 'string' ? nextBody : String(nextBody));
+      setWarnings(Array.isArray(rendered?.warnings) ? rendered.warnings : []);
     } catch (exception: any) {
       setError(
         exception?.response?.data?.message ||
@@ -151,8 +154,10 @@ export function MessageComposer({
         res?.data?.suggestion ||
         res?.data?.suggestions?.[0] ||
         (typeof res?.data === 'string' ? res.data : '');
-      if (suggestion) {
+      if (typeof suggestion === 'string' && suggestion.trim()) {
         setDraft(suggestion);
+      } else if (suggestion && typeof suggestion === 'object' && typeof suggestion.text === 'string') {
+        setDraft(suggestion.text);
       } else {
         setError(tr('AI did not return a suggestion.', 'لم يُرجع الذكاء الاصطناعي اقتراحًا.'));
       }

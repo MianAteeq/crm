@@ -50,6 +50,8 @@ export function CaptionEditorCard({
   onOpenCopilot,
 }: CaptionEditorCardProps) {
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const safeCaption = typeof caption === 'string' ? caption : String(caption ?? '');
+  const trimmedCaption = safeCaption.trim();
   const emojiRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -188,7 +190,7 @@ export function CaptionEditorCard({
             <button
               key={act.id}
               type="button"
-              disabled={isQuickRewriting || !caption.trim() || submitting}
+              disabled={isQuickRewriting || !trimmedCaption || submitting}
               onClick={() => onQuickRewrite(act.id)}
               className="rounded-lg border border-[#E5EAF0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#64748B] transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-[#059669] disabled:opacity-40"
             >

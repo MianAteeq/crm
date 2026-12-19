@@ -766,8 +766,8 @@ export default function SocialAccountsPage() {
                 to private test posts until TikTok approves your app for Production.
               </li>
               <li>
-                <strong className="text-[#172033]">Snapchat:</strong> Ads API and Lead Ad webhooks
-                are supported; public profile publishing requires Snapchat approval.
+                <strong className="text-[#172033]">Snapchat:</strong> Supports Lead Generation and
+                Lead Ad Retrieval via real-time webhooks.
               </li>
             </ul>
             <div className="flex justify-end pt-1">
