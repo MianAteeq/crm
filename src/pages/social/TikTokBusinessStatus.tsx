@@ -113,8 +113,11 @@ export default function TikTokBusinessStatus() {
           tiktokBusinessApi.getInsights(acc.id, start, end).catch(() => null),
           tiktokBusinessApi.listVideos(acc.id).catch(() => null),
         ]);
-        if (ins?.profile) setInsights(ins);
-        if (vids?.videos) setVideos(vids.videos);
+        setInsights(ins?.profile ? ins : null);
+        setVideos(Array.isArray(vids?.videos) ? vids.videos : []);
+      } else {
+        setInsights(null);
+        setVideos([]);
       }
     } catch {
       setFailed(true);
@@ -418,11 +421,17 @@ export default function TikTokBusinessStatus() {
                   type="button"
                   disabled={busy}
                   onClick={() => {
-                    if (!window.confirm('Disconnect this TikTok Business account?')) return;
+                    if (!window.confirm('Disconnect this TikTok Business account and revoke its access?')) return;
                     void run(async () => {
-                      await tiktokBusinessApi.disconnect(businessAccount.id);
+                      const res = await tiktokBusinessApi.disconnect(businessAccount.id);
+                      setInsights(null);
+                      setVideos([]);
                       await load();
-                      toast.success('Disconnected TikTok Business account.');
+                      toast.success(
+                        res?.revoked
+                          ? 'TikTok Business account disconnected and token revoked.'
+                          : 'TikTok Business account disconnected.',
+                      );
                     });
                   }}
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-medium text-[#DC2626] hover:bg-red-50"
