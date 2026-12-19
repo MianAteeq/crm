@@ -180,7 +180,7 @@ export function TikTokCommentDashboard({ connectionId, videos = [] }: TikTokComm
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && void loadComments()}
               placeholder="Search comments…"
-              className="h-8 rounded-lg border border-[#E5EAF0] bg-white pl-8 pr-2.5 text-xs text-[#172033] outline-none focus:border-[#059669]"
+              className="h-8 min-w-[200px] rounded-lg border border-[#E5EAF0] bg-white pl-8 pr-2.5 text-xs text-[#172033] outline-none focus:border-[#059669]"
             />
           </div>
 

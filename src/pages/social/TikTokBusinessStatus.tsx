@@ -96,7 +96,7 @@ export default function TikTokBusinessStatus() {
   const [data, setData] = useState<BusinessPayload>();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads' | null>(null);
   const [insights, setInsights] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
 
@@ -231,10 +231,23 @@ export default function TikTokBusinessStatus() {
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-            statusBadgeStyles[headerStatus] || 'bg-[#F8FAFC] text-[#64748B]'
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+            headerStatus === 'connected' || headerStatus === 'available_for_testing'
+              ? 'border-emerald-200 bg-emerald-50 text-[#059669]'
+              : headerStatus === 'token_expired' || headerStatus === 'permission_missing' || headerStatus === 'api_error'
+                ? 'border-red-200 bg-red-50 text-[#DC2626]'
+                : 'border-amber-200 bg-amber-50 text-[#D97706]'
           }`}
         >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              headerStatus === 'connected' || headerStatus === 'available_for_testing'
+                ? 'bg-[#059669]'
+                : headerStatus === 'token_expired' || headerStatus === 'permission_missing' || headerStatus === 'api_error'
+                  ? 'bg-[#DC2626]'
+                  : 'bg-[#D97706]'
+            }`}
+          />
           {statusLabels[headerStatus] || headerStatus}
         </span>
       </div>
@@ -282,7 +295,7 @@ export default function TikTokBusinessStatus() {
         </div>
 
         {/* Right: Account Details & Actions */}
-        <div className="flex flex-col justify-between space-y-3 lg:col-span-6 lg:border-l lg:border-[#E5EAF0] lg:pl-6">
+        <div className="space-y-3 lg:col-span-6 lg:border-l lg:border-[#E5EAF0] lg:pl-6">
           <div className="space-y-2.5">
             <div className="text-xs font-semibold text-[#172033]">Account Details</div>
             {businessAccount ? (
@@ -353,9 +366,25 @@ export default function TikTokBusinessStatus() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-3.5 text-xs text-[#64748B]">
+              <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs text-[#64748B]">
                 Connect your TikTok Business account to manage profile insights, publish content,
-                moderate comments, and retrieve leads.
+                and moderate comments.
+              </div>
+            )}
+
+            {advertiserAccount && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/60 px-3.5 py-2.5 text-xs">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[#172033]">
+                    {advertiserAccount.name}
+                  </div>
+                  <div className="truncate text-[11px] text-[#64748B]">
+                    Lead Ads Advertiser · ID: {advertiserAccount.advertiser_ids?.[0] || advertiserAccount.account_id}
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
+                  Connected
+                </span>
               </div>
             )}
           </div>
@@ -451,30 +480,41 @@ export default function TikTokBusinessStatus() {
         </div>
       </div>
 
-      {/* Workspace Tabs: Overview & Media | Comment Management | Lead Generation */}
-      <div className="border-t border-[#E5EAF0] pt-4 space-y-3">
-        <div className="flex flex-wrap gap-1 border-b border-[#E5EAF0] pb-2">
-          {[
-            { id: 'overview' as const, label: 'Videos & Media' },
-            { id: 'comments' as const, label: 'Comment Management' },
-            {
-              id: 'leads' as const,
-              label: `Lead Generation (${data?.leads?.submissions_count ?? 0})`,
-            },
-          ].map((t) => (
+      {/* Workspace Tabs: Videos & Media | Comment Management | Lead Generation */}
+      <div className="border-t border-[#E5EAF0] pt-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1">
+            {[
+              { id: 'overview' as const, label: 'Videos & Media' },
+              { id: 'comments' as const, label: 'Comment Management' },
+              {
+                id: 'leads' as const,
+                label: `Lead Generation (${data?.leads?.submissions_count ?? 0})`,
+              },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(activeTab === t.id ? null : t.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === t.id
+                    ? 'bg-[#059669] text-white'
+                    : 'border border-[#E5EAF0] bg-[#F8FAFC] text-[#172033] hover:bg-white'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {activeTab && (
             <button
-              key={t.id}
               type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? 'bg-[#059669] text-white'
-                  : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033]'
-              }`}
+              onClick={() => setActiveTab(null)}
+              className="text-xs font-medium text-[#64748B] hover:text-[#172033]"
             >
-              {t.label}
+              Collapse
             </button>
-          ))}
+          )}
         </div>
 
         {activeTab === 'overview' && (
