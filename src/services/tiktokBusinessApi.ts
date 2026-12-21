@@ -52,6 +52,12 @@ export const tiktokBusinessApi = {
   ) => apiClient.post(`${BASE}/accounts/${id}/publish/photo`, payload).then((r) => r.data),
   getPublishStatus: (id: number, publishId: string) =>
     apiClient.get(`${BASE}/accounts/${id}/publish/status`, { params: { publish_id: publishId } }).then((r) => r.data),
+  listUrlProperties: (id: number, sync = false) =>
+    apiClient.get(`${BASE}/accounts/${id}/url-properties`, { params: { sync: sync ? 1 : 0 } }).then((r) => r.data),
+  addUrlProperty: (id: number, host?: string) =>
+    apiClient.post(`${BASE}/accounts/${id}/url-properties/add`, { host }).then((r) => r.data),
+  verifyUrlProperty: (id: number, host?: string) =>
+    apiClient.post(`${BASE}/accounts/${id}/url-properties/verify`, { host }).then((r) => r.data),
   getVideoSettings: (id: number) =>
     apiClient.get(`${BASE}/accounts/${id}/video/settings`).then((r) => r.data),
   searchLocations: (id: number, keyword: string) =>

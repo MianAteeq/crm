@@ -18,6 +18,19 @@ import { TikTokCommentDashboard } from '../../components/tiktok/TikTokCommentDas
 import { TikTokLeadDashboard } from '../../components/tiktok/TikTokLeadDashboard';
 import { tiktokBusinessApi } from '../../services/tiktokBusinessApi';
 
+interface UrlPropertyItem {
+  id: number;
+  host: string;
+  property_type: number;
+  property_id?: string | null;
+  signature?: string | null;
+  status: 'pending' | 'verified' | 'failed';
+  last_error?: string | null;
+  last_request_id?: string | null;
+  verified_at?: string | null;
+  dns_record?: { type: string; host: string; value: string } | null;
+}
+
 interface BusinessAccount {
   id: number;
   connection_type: 'advertiser' | 'messaging_account' | 'accounts_api';
@@ -29,6 +42,8 @@ interface BusinessAccount {
   advertiser_ids?: string[] | null;
   granted_scopes?: string[] | null;
   capabilities?: Record<string, string>;
+  default_media_host?: string;
+  url_properties?: UrlPropertyItem[];
   expires_at?: string | null;
   updated_at?: string | null;
 }
@@ -378,6 +393,129 @@ export default function TikTokBusinessStatus() {
                       : '—'}
                   </strong>
                 </div>
+
+                {/* Per-Account Media URL Property Verification */}
+                {(() => {
+                  const defaultHost = businessAccount.default_media_host || 'crm.throbtech.com';
+                  const prop =
+                    businessAccount.url_properties?.find((p) => p.host === defaultHost) ||
+                    businessAccount.url_properties?.[0];
+                  const propStatus = prop?.status || 'unregistered';
+                  return (
+                    <div className="mt-2 space-y-2 rounded-lg border border-[#E5EAF0] bg-white p-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-semibold text-[#172033]">
+                            Media Domain ({defaultHost})
+                          </div>
+                          <div className="text-[10px] text-[#64748B]">
+                            Required by TikTok before publishing videos or photos from URL.
+                          </div>
+                        </div>
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                            propStatus === 'verified'
+                              ? 'bg-emerald-50 text-[#059669]'
+                              : propStatus === 'failed'
+                                ? 'bg-red-50 text-[#DC2626]'
+                                : 'bg-amber-50 text-[#D97706]'
+                          }`}
+                        >
+                          {propStatus === 'verified'
+                            ? 'Verified'
+                            : propStatus === 'failed'
+                              ? 'Verification Failed'
+                              : propStatus === 'pending'
+                                ? 'Pending DNS'
+                                : 'Not Verified'}
+                        </span>
+                      </div>
+
+                      {prop?.dns_record?.value && propStatus !== 'verified' && (
+                        <div className="space-y-1 rounded-md border border-amber-200 bg-amber-50/70 p-2 text-[11px]">
+                          <div className="font-semibold text-[#172033]">
+                            Add DNS TXT Record on <span className="font-mono">{prop.dns_record.host}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <code className="truncate font-mono text-[10px] text-[#172033]">
+                              {prop.dns_record.value}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard.writeText(prop.dns_record!.value);
+                                toast.success('DNS TXT value copied');
+                              }}
+                              className="shrink-0 rounded border border-[#E5EAF0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#172033]"
+                            >
+                              Copy
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {prop?.last_error && propStatus !== 'verified' && (
+                        <div className="text-[10px] text-[#DC2626]">{prop.last_error}</div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {!prop && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              run(async () => {
+                                await tiktokBusinessApi.addUrlProperty(businessAccount.id, defaultHost);
+                                await load();
+                                toast.success('URL property registered. Add the DNS TXT record and verify.');
+                              })
+                            }
+                            className="rounded-md bg-[#172033] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-45"
+                          >
+                            Register Domain
+                          </button>
+                        )}
+                        {prop && propStatus !== 'verified' && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              run(async () => {
+                                const res = await tiktokBusinessApi.verifyUrlProperty(
+                                  businessAccount.id,
+                                  prop.host,
+                                );
+                                await load();
+                                if (res?.property?.status === 'verified') {
+                                  toast.success(`Domain ${prop.host} verified for publishing.`);
+                                } else {
+                                  toast.info(res?.property?.last_error || 'DNS verification still pending.');
+                                }
+                              })
+                            }
+                            className="rounded-md bg-[#059669] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-45"
+                          >
+                            Verify DNS
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              await tiktokBusinessApi.listUrlProperties(businessAccount.id, true);
+                              await load();
+                              toast.success('Synced domain verification status.');
+                            })
+                          }
+                          className="rounded-md border border-[#E5EAF0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-45"
+                        >
+                          Sync Status
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             ) : (
               <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs text-[#64748B]">
