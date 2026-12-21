@@ -36,6 +36,7 @@ export function TikTokLeadDashboard({
   const [search, setSearch] = useState('');
   const [formFilter, setFormFilter] = useState('');
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
+  const [showRawPayload, setShowRawPayload] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string>('');
   const [taskStatus, setTaskStatus] = useState<string>('');
 
@@ -122,8 +123,74 @@ export function TikTokLeadDashboard({
     }
   };
 
+  const handleCheckTaskStatus = async (form: LeadFormItem) => {
+    if (!advertiserConnectionId || !activeTaskId) return;
+    setBusy(true);
+    try {
+      const res = await tiktokBusinessApi.getLeadTaskStatus(
+        advertiserConnectionId,
+        form.advertiser_id,
+        activeTaskId,
+      );
+      const st = String(res?.data?.status || res?.status || 'UNKNOWN');
+      setTaskStatus(st);
+      toast.info(`Export task status: ${st}`);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Could not check task status.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const parseLeadFields = (payload: any): Array<{ label: string; value: string }> => {
+    if (!payload || typeof payload !== 'object') return [];
+    const entries: Array<{ label: string; value: string }> = [];
+    const fieldList = payload.field_data || payload.fields || payload.answers;
+    if (Array.isArray(fieldList)) {
+      fieldList.forEach((item: any) => {
+        const label = String(item?.field_name || item?.name || item?.key || 'Field');
+        const val = Array.isArray(item?.values)
+          ? item.values.join(', ')
+          : String(item?.value ?? item?.field_value ?? '');
+        if (val) entries.push({ label, value: val });
+      });
+    }
+    Object.entries(payload).forEach(([k, v]) => {
+      if (['field_data', 'fields', 'answers'].includes(k) || v === null || v === undefined || v === '') {
+        return;
+      }
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+        entries.push({ label: k.replaceAll('_', ' '), value: String(v) });
+      }
+    });
+    return entries;
+  };
+
+  const syncedContactsCount = submissions.filter((s) => Boolean(s.contact_id || s.contact?.id)).length;
+
   return (
     <div className="space-y-4">
+      {/* Compact Summary Strip */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/70 px-3.5 py-2.5">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
+            Instant Forms
+          </div>
+          <div className="mt-0.5 text-lg font-bold text-[#172033]">{forms.length}</div>
+        </div>
+        <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/70 px-3.5 py-2.5">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
+            Total Leads
+          </div>
+          <div className="mt-0.5 text-lg font-bold text-[#172033]">{submissions.length}</div>
+        </div>
+        <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/70 px-3.5 py-2.5">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
+            Synced to CRM
+          </div>
+          <div className="mt-0.5 text-lg font-bold text-[#059669]">{syncedContactsCount}</div>
+        </div>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
@@ -194,14 +261,26 @@ export function TikTokLeadDashboard({
             Task <strong className="font-mono">{activeTaskId}</strong> · Status:{' '}
             <strong>{taskStatus}</strong>
           </span>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleDownloadTask(Number(formFilter) || forms[0].id)}
-            className="rounded-lg bg-[#059669] px-2.5 py-1 text-xs font-semibold text-white"
-          >
-            Download Task Leads
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void handleCheckTaskStatus(forms.find((f) => f.id === Number(formFilter)) || forms[0])
+              }
+              className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#059669]"
+            >
+              Check Status
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleDownloadTask(Number(formFilter) || forms[0].id)}
+              className="rounded-lg bg-[#059669] px-2.5 py-1 text-xs font-semibold text-white"
+            >
+              Download Task Leads
+            </button>
+          </div>
         </div>
       )}
 
@@ -253,7 +332,10 @@ export function TikTokLeadDashboard({
                   <td className="px-3.5 py-2.5 text-right">
                     <button
                       type="button"
-                      onClick={() => setSelectedLead(sub)}
+                      onClick={() => {
+                        setShowRawPayload(false);
+                        setSelectedLead(sub);
+                      }}
                       className="font-semibold text-[#059669] hover:underline"
                     >
                       View
@@ -268,9 +350,17 @@ export function TikTokLeadDashboard({
 
       {selectedLead && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-md space-y-3 rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#172033]">TikTok Lead Details</h3>
+          <div className="w-full max-w-lg space-y-3 rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#E5EAF0] pb-2.5">
+              <div>
+                <h3 className="text-sm font-semibold text-[#172033]">
+                  {selectedLead.contact?.name || 'TikTok Lead Details'}
+                </h3>
+                <p className="text-[11px] text-[#64748B]">
+                  {selectedLead.form?.name || `Form ${selectedLead.page_id}`} ·{' '}
+                  {new Date(selectedLead.created_at).toLocaleString()}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setSelectedLead(null)}
@@ -279,28 +369,63 @@ export function TikTokLeadDashboard({
                 <X size={16} />
               </button>
             </div>
-            <dl className="space-y-1.5 text-xs">
-              <div className="flex justify-between">
-                <dt className="text-[#64748B]">Lead ID</dt>
+
+            <dl className="grid grid-cols-2 gap-2 rounded-lg border border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs">
+              <div>
+                <dt className="text-[10px] uppercase text-[#64748B]">Lead ID</dt>
                 <dd className="font-mono text-[#172033]">{selectedLead.lead_id}</dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#64748B]">Advertiser ID</dt>
-                <dd className="font-mono text-[#172033]">{selectedLead.advertiser_id}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[#64748B]">Form / Page ID</dt>
-                <dd className="font-mono text-[#172033]">{selectedLead.page_id}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[#64748B]">Source</dt>
+              <div>
+                <dt className="text-[10px] uppercase text-[#64748B]">Source</dt>
                 <dd className="font-semibold text-[#059669]">TikTok Lead Ads</dd>
               </div>
+              {selectedLead.contact?.email && (
+                <div>
+                  <dt className="text-[10px] uppercase text-[#64748B]">Email</dt>
+                  <dd className="text-[#172033]">{selectedLead.contact.email}</dd>
+                </div>
+              )}
+              {selectedLead.contact?.phone && (
+                <div>
+                  <dt className="text-[10px] uppercase text-[#64748B]">Phone</dt>
+                  <dd className="text-[#172033]">{selectedLead.contact.phone}</dd>
+                </div>
+              )}
             </dl>
-            <div className="max-h-48 overflow-y-auto rounded-lg border border-[#E5EAF0] bg-[#F8FAFC] p-2.5 text-[11px]">
-              <pre className="whitespace-pre-wrap text-[#172033]">
-                {JSON.stringify(selectedLead.payload, null, 2)}
-              </pre>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                  Submitted Answers
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowRawPayload((v) => !v)}
+                  className="text-[11px] font-medium text-[#059669] hover:underline"
+                >
+                  {showRawPayload ? 'Formatted View' : 'Raw JSON'}
+                </button>
+              </div>
+              {showRawPayload ? (
+                <div className="max-h-48 overflow-y-auto rounded-lg border border-[#E5EAF0] bg-[#F8FAFC] p-2.5 text-[11px]">
+                  <pre className="whitespace-pre-wrap text-[#172033]">
+                    {JSON.stringify(selectedLead.payload, null, 2)}
+                  </pre>
+                </div>
+              ) : (
+                <div className="max-h-48 divide-y divide-[#E5EAF0] overflow-y-auto rounded-lg border border-[#E5EAF0] bg-white text-xs">
+                  {parseLeadFields(selectedLead.payload).length === 0 ? (
+                    <div className="p-3 text-center text-[#64748B]">No form fields recorded.</div>
+                  ) : (
+                    parseLeadFields(selectedLead.payload).map((f, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-3 px-3 py-2">
+                        <span className="capitalize text-[#64748B]">{f.label}</span>
+                        <span className="font-medium text-[#172033] text-right">{f.value}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

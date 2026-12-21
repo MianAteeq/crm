@@ -16,6 +16,7 @@ import {
 import { toast } from '../../components/ui/Toast';
 import { TikTokCommentDashboard } from '../../components/tiktok/TikTokCommentDashboard';
 import { TikTokLeadDashboard } from '../../components/tiktok/TikTokLeadDashboard';
+import { TikTokPublishPanel } from '../../components/tiktok/TikTokPublishPanel';
 import { tiktokBusinessApi } from '../../services/tiktokBusinessApi';
 
 interface BusinessAccount {
@@ -96,7 +97,7 @@ export default function TikTokBusinessStatus() {
   const [data, setData] = useState<BusinessPayload>();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads' | null>(null);
+  const [activeTab, setActiveTab] = useState<'overview' | 'publish' | 'comments' | 'leads' | null>(null);
   const [insights, setInsights] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -499,7 +500,8 @@ export default function TikTokBusinessStatus() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1">
             {[
-              { id: 'overview' as const, label: 'Videos & Media' },
+              { id: 'overview' as const, label: `Videos & Media (${videos.length})` },
+              { id: 'publish' as const, label: 'Publish Post' },
               { id: 'comments' as const, label: 'Comment Management' },
               {
                 id: 'leads' as const,
@@ -561,13 +563,50 @@ export default function TikTokBusinessStatus() {
                         No thumbnail
                       </div>
                     )}
-                    <div className="p-2.5 text-xs">
+                    <div className="space-y-2 p-3 text-xs">
                       <p className="line-clamp-2 font-medium text-[#172033]">
                         {vid.caption || 'Untitled video'}
                       </p>
-                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#64748B]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
                         <span>{vid.video_views ?? 0} views</span>
                         <span>{vid.likes ?? 0} likes</span>
+                        <span>{vid.comments ?? 0} comments</span>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-[#E5EAF0] pt-2">
+                        {vid.share_url ? (
+                          <a
+                            href={vid.share_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[11px] font-semibold text-[#059669] hover:underline"
+                          >
+                            View on TikTok
+                          </a>
+                        ) : (
+                          <span />
+                        )}
+                        {businessAccount && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              run(async () => {
+                                const res = await tiktokBusinessApi.authorizePost(
+                                  businessAccount.id,
+                                  vid.item_id,
+                                );
+                                toast.success(
+                                  res?.auth_code
+                                    ? `Ad auth code generated: ${res.auth_code}`
+                                    : 'Post authorized for Spark Ads.',
+                                );
+                              })
+                            }
+                            className="rounded-md border border-[#E5EAF0] px-2 py-0.5 text-[11px] font-medium text-[#172033] hover:bg-[#F8FAFC]"
+                          >
+                            Ad Auth
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -575,6 +614,14 @@ export default function TikTokBusinessStatus() {
               </div>
             )}
           </div>
+        )}
+
+        {activeTab === 'publish' && (
+          <TikTokPublishPanel
+            connectionId={businessAccount?.id}
+            accountName={businessAccount?.name}
+            onPublished={load}
+          />
         )}
 
         {activeTab === 'comments' && (
