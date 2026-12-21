@@ -107,7 +107,7 @@ export function SnapchatLeadAdsSection() {
             <h2 className="text-sm font-semibold text-[#172033]">Snapchat Lead Ads</h2>
             <p className="text-xs text-[#64748B]">
               {primaryAccount
-                ? `Connected as ${primaryAccount.name} · Webhook-based real-time lead retrieval`
+                ? `Connected as ${primaryAccount.name} · Automatically syncs Lead Ad submissions into CRM`
                 : 'Connect your Snapchat Business account in Social Accounts to sync Lead Forms.'}
             </p>
           </div>
@@ -133,8 +133,8 @@ export function SnapchatLeadAdsSection() {
           <div className="mt-1 text-xl font-semibold text-[#172033]">{metrics?.total_forms ?? forms.length}</div>
         </div>
         <div className="rounded-xl border border-[#E5EAF0] bg-white p-3.5">
-          <div className="text-[11px] font-semibold uppercase text-[#64748B]">Webhooks Active</div>
-          <div className="mt-1 text-xl font-semibold text-[#059669]">{metrics?.forms_with_webhook ?? 0}</div>
+          <div className="text-[11px] font-semibold uppercase text-[#64748B]">Active Forms</div>
+          <div className="mt-1 text-xl font-semibold text-[#059669]">{metrics?.active_forms ?? 0}</div>
         </div>
         <div className="rounded-xl border border-[#E5EAF0] bg-white p-3.5">
           <div className="text-[11px] font-semibold uppercase text-[#64748B]">Total Leads</div>
@@ -169,7 +169,7 @@ export function SnapchatLeadAdsSection() {
                   {form.webhook_integration_id ? (
                     <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-[#059669]">
                       <CheckCircle2 size={11} />
-                      Webhook Active
+                      Lead Sync Active
                     </span>
                   ) : (
                     <button
@@ -179,7 +179,7 @@ export function SnapchatLeadAdsSection() {
                       className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#172033] hover:bg-[#F8FAFC]"
                     >
                       <Webhook size={11} />
-                      <span>Enable Webhook</span>
+                      <span>Enable Lead Sync</span>
                     </button>
                   )}
                 </div>
@@ -196,7 +196,7 @@ export function SnapchatLeadAdsSection() {
         </div>
         {submissions.length === 0 ? (
           <div className="py-8 text-center text-xs text-[#64748B]">
-            No Snapchat leads received yet. Incoming leads arrive automatically via webhook.
+            No Snapchat leads received yet. New submissions will appear here automatically.
           </div>
         ) : (
           <table className="w-full text-left text-xs">
