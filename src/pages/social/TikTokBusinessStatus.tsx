@@ -16,7 +16,6 @@ import {
 import { toast } from '../../components/ui/Toast';
 import { TikTokCommentDashboard } from '../../components/tiktok/TikTokCommentDashboard';
 import { TikTokLeadDashboard } from '../../components/tiktok/TikTokLeadDashboard';
-import { TikTokPublishPanel } from '../../components/tiktok/TikTokPublishPanel';
 import { tiktokBusinessApi } from '../../services/tiktokBusinessApi';
 
 interface BusinessAccount {
@@ -97,7 +96,7 @@ export default function TikTokBusinessStatus() {
   const [data, setData] = useState<BusinessPayload>();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'publish' | 'comments' | 'leads' | null>(null);
+  const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads' | null>(null);
   const [insights, setInsights] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -501,7 +500,6 @@ export default function TikTokBusinessStatus() {
           <div className="flex flex-wrap gap-1">
             {[
               { id: 'overview' as const, label: `Videos & Media (${videos.length})` },
-              { id: 'publish' as const, label: 'Publish Post' },
               { id: 'comments' as const, label: 'Comment Management' },
               {
                 id: 'leads' as const,
@@ -614,14 +612,6 @@ export default function TikTokBusinessStatus() {
               </div>
             )}
           </div>
-        )}
-
-        {activeTab === 'publish' && (
-          <TikTokPublishPanel
-            connectionId={businessAccount?.id}
-            accountName={businessAccount?.name}
-            onPublished={load}
-          />
         )}
 
         {activeTab === 'comments' && (

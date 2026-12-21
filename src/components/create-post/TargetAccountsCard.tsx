@@ -86,6 +86,8 @@ export function TargetAccountsCard({
         .filter((t) => t.direct_post === 'available' || t.draft_upload === 'available')
         .map((t) => t.id);
       onChangeTikTokPostingIds(Array.from(new Set([...selectedTikTokPostingIds, ...validTtIds])));
+      const validTtBizIds = tiktokBusinessAccounts.map((b) => b.id);
+      onChangeTikTokBusinessIds(Array.from(new Set([...selectedTikTokBusinessIds, ...validTtBizIds])));
     }
   };
 
@@ -318,6 +320,77 @@ export function TargetAccountsCard({
                           <p className="truncate text-xs font-semibold text-[#172033]">{tt.name}</p>
                           <p className="truncate text-[11px] text-[#64748B]">
                             @{tt.name} · {canPost ? 'Connected' : tt.connection_state}
+                          </p>
+                        </div>
+                      </div>
+                      <div
+                        className={`grid h-4.5 w-4.5 shrink-0 place-items-center rounded border transition ${
+                          selected
+                            ? 'border-[#059669] bg-[#059669] text-white'
+                            : 'border-[#E5EAF0] bg-white'
+                        }`}
+                      >
+                        {selected && <Check size={11} />}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {channelTab !== 'facebook' && channelTab !== 'instagram' && tiktokBusinessAccounts.length > 0 && (
+            <div className="space-y-2 border-t border-[#E5EAF0] pt-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-[#64748B]">
+                  TikTok Business Accounts
+                </span>
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
+                  Connected
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {tiktokBusinessAccounts.map((ttb) => {
+                  const selected = selectedTikTokBusinessIds.includes(ttb.id);
+                  return (
+                    <button
+                      key={`ttb-${ttb.id}`}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() =>
+                        onChangeTikTokBusinessIds(
+                          selected
+                            ? selectedTikTokBusinessIds.filter((id) => id !== ttb.id)
+                            : [...selectedTikTokBusinessIds, ttb.id],
+                        )
+                      }
+                      className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 text-left transition ${
+                        selected
+                          ? 'border-[#059669] bg-emerald-50/40'
+                          : 'border-[#E5EAF0] bg-white hover:border-slate-300'
+                      } disabled:cursor-not-allowed disabled:opacity-55`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="relative shrink-0">
+                          {ttb.avatar_url ? (
+                            <img
+                              src={ttb.avatar_url}
+                              alt=""
+                              className="h-9 w-9 rounded-full border border-[#E5EAF0] object-cover"
+                            />
+                          ) : (
+                            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#172033] text-xs font-bold text-white">
+                              {(ttb.name || 'T').charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full border border-[#E5EAF0] bg-[#172033] text-[7px] font-black text-white">
+                            TT
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#172033]">{ttb.name}</p>
+                          <p className="truncate text-[11px] text-[#64748B]">
+                            {ttb.username ? `@${ttb.username}` : 'TikTok Business'} · Business Account
                           </p>
                         </div>
                       </div>
