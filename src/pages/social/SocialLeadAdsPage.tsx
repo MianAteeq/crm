@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import TikTokBusinessStatus from './TikTokBusinessStatus';
+import { SnapchatLeadAdsSection } from '../../components/social/SnapchatLeadAdsSection';
 import {
   Share2,
   Facebook,
@@ -53,6 +54,7 @@ export default function SocialLeadAdsPage() {
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
 
   // Filters
+  const [platformTab, setPlatformTab] = useState<'meta' | 'snapchat' | 'tiktok'>('meta');
   const [activeTab, setActiveTab] = useState<'forms' | 'submissions'>('forms');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
@@ -247,7 +249,34 @@ export default function SocialLeadAdsPage() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <TikTokBusinessStatus product="leads" />
+      {/* Platform Switcher */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E5EAF0] bg-white p-1.5 w-fit">
+        {[
+          { id: 'meta' as const, label: 'Meta (Facebook & Instagram)' },
+          { id: 'snapchat' as const, label: 'Snapchat Lead Ads' },
+          { id: 'tiktok' as const, label: 'TikTok Lead Ads' },
+        ].map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPlatformTab(p.id)}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              platformTab === p.id
+                ? 'bg-[#059669] text-white'
+                : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033]'
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      {platformTab === 'snapchat' ? (
+        <SnapchatLeadAdsSection />
+      ) : platformTab === 'tiktok' ? (
+        <TikTokBusinessStatus />
+      ) : (
+        <>
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -713,6 +742,8 @@ export default function SocialLeadAdsPage() {
             </div>
           )}
         </div>
+      )}
+      </>
       )}
 
       {/* Field Mapping Modal */}
