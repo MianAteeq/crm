@@ -38,8 +38,6 @@ export function TikTokLeadDashboard({
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<string>('');
   const [taskStatus, setTaskStatus] = useState<string>('');
-  const [manualPageId, setManualPageId] = useState('');
-  const [manualFormOpen, setManualFormOpen] = useState(false);
 
   const loadSubmissions = async () => {
     setLoading(true);
@@ -69,22 +67,6 @@ export function TikTokLeadDashboard({
       await onRefreshParent();
     } catch (e: any) {
       toast.error(e?.response?.data?.message || 'Failed to sync TikTok Instant Forms.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleAddForm = async () => {
-    if (!advertiserConnectionId || !manualPageId.trim()) return;
-    setBusy(true);
-    try {
-      await tiktokBusinessApi.addLeadForm(advertiserConnectionId, manualPageId.trim());
-      toast.success('Instant Form added.');
-      setManualPageId('');
-      setManualFormOpen(false);
-      await onRefreshParent();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message || 'Could not add Instant Form ID.');
     } finally {
       setBusy(false);
     }
@@ -180,14 +162,6 @@ export function TikTokLeadDashboard({
               <RefreshCw size={12} className={busy ? 'animate-spin' : ''} />
               <span>Sync Forms</span>
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setManualFormOpen((v) => !v)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-50"
-            >
-              <span>+ Add Form ID</span>
-            </button>
             {forms[0] && (
               <>
                 <button
@@ -213,25 +187,6 @@ export function TikTokLeadDashboard({
           </div>
         )}
       </div>
-
-      {manualFormOpen && advertiserConnectionId && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs">
-          <input
-            value={manualPageId}
-            onChange={(e) => setManualPageId(e.target.value)}
-            placeholder="Paste TikTok Instant Form Page ID…"
-            className="h-8 flex-1 min-w-48 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs outline-none focus:border-[#059669]"
-          />
-          <button
-            type="button"
-            disabled={busy || !manualPageId.trim()}
-            onClick={() => void handleAddForm()}
-            className="h-8 rounded-lg bg-[#059669] px-3 text-xs font-semibold text-white disabled:opacity-50"
-          >
-            Save Form ID
-          </button>
-        </div>
-      )}
 
       {activeTaskId && forms[0] && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs">
