@@ -74,6 +74,13 @@ export default function SocialCreatePostPage() {
   const [ttBranded, setTtBranded] = useState(false);
   const [ttConfirmed, setTtConfirmed] = useState(false);
   const [ttVideoDuration, setTtVideoDuration] = useState<number | undefined>(undefined);
+  const [ttBizSettings, setTtBizSettings] = useState({
+    comment: true,
+    duet: true,
+    stitch: true,
+    auto_add_music: true,
+    privacy_level: 'PUBLIC_TO_EVERYONE',
+  });
 
   // Form State
   const [caption, setCaption] = useState('');
@@ -184,8 +191,13 @@ export default function SocialCreatePostPage() {
   const fbCount = selectedAccounts.filter((a) => a.platform === 'facebook').length;
   const igCount = selectedAccounts.filter((a) => a.platform === 'instagram').length;
   const hasTikTokPosting = selectedTikTokPostingIds.length > 0;
+  const hasTikTokBusiness = selectedTikTokIds.length > 0;
+  const hasAnyTikTok = hasTikTokPosting || hasTikTokBusiness;
   const activeTikTokPostingAccount = tiktokPostingAccounts.find(
     (a) => a.id === selectedTikTokPostingIds[0],
+  );
+  const activeTikTokBusinessAccount = tiktokAccounts.find(
+    (a) => a.id === selectedTikTokIds[0],
   );
 
   useEffect(() => {
@@ -233,10 +245,10 @@ export default function SocialCreatePostPage() {
   }, [hasVideo, reelCover.type]);
 
   useEffect(() => {
-    if (hasTikTokPosting && !hasFacebook && !hasInstagram) setPreviewPlatform('tiktok');
+    if (hasAnyTikTok && !hasFacebook && !hasInstagram) setPreviewPlatform('tiktok');
     else if (hasInstagram && !hasFacebook) setPreviewPlatform('instagram');
     else if (hasFacebook && !hasInstagram) setPreviewPlatform('facebook');
-  }, [hasFacebook, hasInstagram, hasTikTokPosting]);
+  }, [hasFacebook, hasInstagram, hasAnyTikTok]);
 
   const previewAccount =
     selectedAccounts.find((a) => a.platform === previewPlatform) || selectedAccounts[0];
@@ -250,7 +262,7 @@ export default function SocialCreatePostPage() {
   const ttValidDuration =
     ttVideoDuration === undefined || (ttVideoDuration >= 3 && ttVideoDuration <= ttDurationLimit);
 
-  const maxChars = hasTikTokPosting ? 2200 : hasInstagram ? 2200 : hasFacebook ? 63206 : 5000;
+  const maxChars = hasAnyTikTok ? 2200 : hasInstagram ? 2200 : hasFacebook ? 63206 : 5000;
   const isOverCharLimit = caption.length > maxChars;
 
   const summaryWarnings = useMemo(() => {
@@ -270,6 +282,9 @@ export default function SocialCreatePostPage() {
     }
     if (hasInstagram && media.length === 0) {
       w.push('Instagram requires at least one image or video.');
+    }
+    if (hasTikTokBusiness && media.length === 0) {
+      w.push('TikTok Business requires at least one video or image.');
     }
     if (hasTikTokPosting) {
       if (!videoMedia || !ttValidMp4 || !ttValidSize || !ttValidDuration) {
@@ -295,6 +310,7 @@ export default function SocialCreatePostPage() {
     isOverCharLimit,
     maxChars,
     hasInstagram,
+    hasTikTokBusiness,
     hasTikTokPosting,
     videoMedia,
     ttValidMp4,
@@ -321,7 +337,11 @@ export default function SocialCreatePostPage() {
       toast.error('Please provide a caption or upload media to publish.');
       return false;
     }
-    if ((selectedTikTokIds.length > 0 || hasTikTokPosting) && !videoMedia) {
+    if (hasTikTokBusiness && media.length === 0) {
+      toast.error('TikTok Business publishing requires at least one video or image.');
+      return false;
+    }
+    if (hasTikTokPosting && !videoMedia) {
       toast.error('TikTok publishing requires an attached video.');
       return false;
     }
@@ -416,6 +436,15 @@ export default function SocialCreatePostPage() {
                     branded: ttBranded,
                   }
                 : undefined,
+              tiktok_business: hasTikTokBusiness
+                ? {
+                    comment: ttBizSettings.comment,
+                    duet: ttBizSettings.duet,
+                    stitch: ttBizSettings.stitch,
+                    auto_add_music: ttBizSettings.auto_add_music,
+                    privacy_level: ttBizSettings.privacy_level,
+                  }
+                : undefined,
             },
           };
 
@@ -430,6 +459,18 @@ export default function SocialCreatePostPage() {
                     ? 'Submitted for publication.'
                     : action === 'schedule'
                       ? 'Scheduled successfully.'
+                      : 'Draft saved.',
+              });
+            }
+            if (selectedTikTokIds.length > 0) {
+              results.push({
+                label: `TikTok Business (${selectedTikTokIds.length})`,
+                success: true,
+                message:
+                  action === 'publish_now'
+                    ? 'Submitted to TikTok Business API.'
+                    : action === 'schedule'
+                      ? 'Scheduled for TikTok Business.'
                       : 'Draft saved.',
               });
             }
@@ -610,7 +651,7 @@ export default function SocialCreatePostPage() {
             isOverCharLimit={isOverCharLimit}
             hasFacebook={hasFacebook}
             hasInstagram={hasInstagram}
-            hasTikTok={hasTikTokPosting}
+            hasTikTok={hasAnyTikTok}
             submitting={submitting}
             isQuickRewriting={isQuickRewriting}
             quickRewritingAction={quickRewritingAction}
@@ -864,6 +905,104 @@ export default function SocialCreatePostPage() {
             </section>
           )}
 
+          {hasTikTokBusiness && !hasTikTokPosting && (
+            <section className="rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-2xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-6 w-6 place-items-center rounded bg-[#172033] text-[10px] font-black text-white">
+                    TT
+                  </span>
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    TikTok Business Settings
+                  </h2>
+                </div>
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
+                  {activeTikTokBusinessAccount?.username
+                    ? `@${activeTikTokBusinessAccount.username}`
+                    : activeTikTokBusinessAccount?.name || 'Business Account'}
+                </span>
+              </div>
+
+              <p className="text-xs text-[#64748B]">
+                Supports MP4/MOV/WebM videos or JPG/WEBP photo carousels (up to 2,200 caption characters).
+              </p>
+
+              {!hasVideo && imageCount > 0 && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#172033]">
+                    Photo Post Privacy
+                  </label>
+                  <select
+                    value={ttBizSettings.privacy_level}
+                    disabled={submitting}
+                    onChange={(e) =>
+                      setTtBizSettings((prev) => ({ ...prev, privacy_level: e.target.value }))
+                    }
+                    className="w-full rounded-lg border border-[#E5EAF0] bg-white px-3 py-2 text-xs font-medium text-[#172033] outline-none focus:border-[#059669] sm:w-64"
+                  >
+                    <option value="PUBLIC_TO_EVERYONE">Public to Everyone</option>
+                    <option value="MUTUAL_FOLLOW_FRIENDS">Friends (Mutual Followers)</option>
+                    <option value="FOLLOWER_OF_CREATOR">Followers</option>
+                    <option value="SELF_ONLY">Only Me (Private)</option>
+                  </select>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-4 pt-1 text-xs">
+                <label className="inline-flex items-center gap-1.5 font-medium text-[#172033]">
+                  <input
+                    type="checkbox"
+                    checked={ttBizSettings.comment}
+                    disabled={submitting}
+                    onChange={(e) =>
+                      setTtBizSettings((prev) => ({ ...prev, comment: e.target.checked }))
+                    }
+                  />
+                  <span>Allow Comments</span>
+                </label>
+
+                {hasVideo || imageCount === 0 ? (
+                  <>
+                    <label className="inline-flex items-center gap-1.5 font-medium text-[#172033]">
+                      <input
+                        type="checkbox"
+                        checked={ttBizSettings.duet}
+                        disabled={submitting}
+                        onChange={(e) =>
+                          setTtBizSettings((prev) => ({ ...prev, duet: e.target.checked }))
+                        }
+                      />
+                      <span>Allow Duet</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 font-medium text-[#172033]">
+                      <input
+                        type="checkbox"
+                        checked={ttBizSettings.stitch}
+                        disabled={submitting}
+                        onChange={(e) =>
+                          setTtBizSettings((prev) => ({ ...prev, stitch: e.target.checked }))
+                        }
+                      />
+                      <span>Allow Stitch</span>
+                    </label>
+                  </>
+                ) : (
+                  <label className="inline-flex items-center gap-1.5 font-medium text-[#172033]">
+                    <input
+                      type="checkbox"
+                      checked={ttBizSettings.auto_add_music}
+                      disabled={submitting}
+                      onChange={(e) =>
+                        setTtBizSettings((prev) => ({ ...prev, auto_add_music: e.target.checked }))
+                      }
+                    />
+                    <span>Auto-add Music</span>
+                  </label>
+                )}
+              </div>
+            </section>
+          )}
+
           {hasVideo && videoMedia && (
             <ReelCoverSelector
               videoUrl={videoMedia.blob_url || videoMedia.stream_url || videoMedia.url}
@@ -1055,16 +1194,20 @@ export default function SocialCreatePostPage() {
               ) : (
                 <TikTokPostPreview
                   accountName={
-                    ttCreator?.nickname || activeTikTokPostingAccount?.name || 'your_tiktok'
+                    ttCreator?.nickname ||
+                    activeTikTokPostingAccount?.name ||
+                    activeTikTokBusinessAccount?.username ||
+                    activeTikTokBusinessAccount?.name ||
+                    'your_tiktok'
                   }
                   content={caption}
                   media={media}
                   coverUrl={reelCover?.preview_url}
-                  privacy={ttPrivacy}
+                  privacy={hasTikTokBusiness && !hasTikTokPosting ? ttBizSettings.privacy_level : ttPrivacy}
                   workflow={ttWorkflow}
-                  allowComment={ttInteractions.comment}
-                  allowDuet={ttInteractions.duet}
-                  allowStitch={ttInteractions.stitch}
+                  allowComment={hasTikTokBusiness && !hasTikTokPosting ? ttBizSettings.comment : ttInteractions.comment}
+                  allowDuet={hasTikTokBusiness && !hasTikTokPosting ? ttBizSettings.duet : ttInteractions.duet}
+                  allowStitch={hasTikTokBusiness && !hasTikTokPosting ? ttBizSettings.stitch : ttInteractions.stitch}
                   isPromotional={ttDisclosure && ttOwnBrand}
                 />
               )}
