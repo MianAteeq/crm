@@ -187,9 +187,7 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
       ? { label: 'Checking…', className: 'bg-[#F8FAFC] text-[#64748B]', icon: Clock }
       : !data.enabled
         ? { label: 'Approval Required', className: 'bg-amber-50 text-[#D97706]', icon: Clock }
-        : primaryAccount && (metrics?.forms_with_webhook ?? 0) > 0
-          ? { label: 'Available (Webhook Only)', className: 'bg-emerald-50 text-[#059669]', icon: Check }
-          : { label: 'Limited Availability', className: 'bg-emerald-50 text-[#059669]', icon: Check };
+        : { label: 'Available', className: 'bg-emerald-50 text-[#059669]', icon: Check };
 
   const connectedDate = primaryAccount?.connected_at || primaryAccount?.created_at;
   const lastSync = leadCapability?.data?.last_synced_at || primaryAccount?.updated_at;
@@ -339,16 +337,9 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-              <span className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#172033]">
-                <Webhook size={11} className="text-[#059669]" />
-                Webhook Only
-              </span>
-              <span>
-                Snapchat delivers Lead Ad submissions in real time via webhook directly into your
-                CRM.
-              </span>
-            </div>
+            <p className="text-xs leading-relaxed text-[#64748B]">
+              Leads from your Snapchat Lead Ad forms are automatically synced into your CRM.
+            </p>
           </div>
         </div>
 
@@ -438,7 +429,7 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
 
                     <dl className="grid grid-cols-2 gap-2.5 border-t border-[#E5EAF0] pt-2.5 text-xs">
                       <div>
-                        <dt className="text-[11px] text-[#64748B]">Business Account</dt>
+                        <dt className="text-[11px] text-[#64748B]">Account Status</dt>
                         <dd
                           className={`mt-0.5 font-semibold ${
                             businessStatus === 'Connected' ? 'text-[#059669]' : 'text-[#DC2626]'
@@ -449,29 +440,20 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
                       </div>
 
                       <div>
-                        <dt className="text-[11px] text-[#64748B]">Lead Retrieval</dt>
-                        <dd className="mt-0.5 font-semibold text-[#172033]">
-                          {data.enabled ? 'Webhook Only' : 'Unavailable'}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt className="text-[11px] text-[#64748B]">Webhook Status</dt>
-                        <dd className="mt-0.5 font-medium text-[#172033]">
-                          {totalForms > 0
-                            ? `${webhookCount}/${totalForms} form(s) active`
-                            : 'No forms synced'}
-                        </dd>
-                      </div>
-
-                      <div>
                         <dt className="text-[11px] text-[#64748B]">Total Leads Retrieved</dt>
                         <dd className="mt-0.5 font-semibold text-[#172033] tabular-nums">
                           {metrics ? metrics.total_leads.toLocaleString() : '—'}
                         </dd>
                       </div>
 
-                      <div className="col-span-2">
+                      <div>
+                        <dt className="text-[11px] text-[#64748B]">Synced Forms</dt>
+                        <dd className="mt-0.5 font-medium text-[#172033] tabular-nums">
+                          {totalForms}
+                        </dd>
+                      </div>
+
+                      <div>
                         <dt className="text-[11px] text-[#64748B]">Last Synchronization</dt>
                         <dd className="mt-0.5 font-medium text-[#172033]">
                           {lastSync
@@ -482,7 +464,7 @@ export default function SnapchatConnections({ onSummaryChange }: SnapchatConnect
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })
-                            : 'Waiting for first lead webhook'}
+                            : 'Not synced yet'}
                         </dd>
                       </div>
                     </dl>
