@@ -99,6 +99,7 @@ export default function TikTokBusinessStatus() {
   const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads' | null>(null);
   const [insights, setInsights] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -115,13 +116,26 @@ export default function TikTokBusinessStatus() {
         const canVideos = ['connected', 'available', 'available_for_testing'].includes(
           acc.capabilities?.account_media || '',
         );
+        let errMsg: string | null = null;
         const [ins, vids] = await Promise.all([
-          canInsights ? tiktokBusinessApi.getInsights(acc.id, start, end).catch(() => null) : Promise.resolve(null),
-          canVideos ? tiktokBusinessApi.listVideos(acc.id).catch(() => null) : Promise.resolve(null),
+          canInsights
+            ? tiktokBusinessApi.getInsights(acc.id, start, end).catch((e: any) => {
+                errMsg = errMsg || e?.response?.data?.message || null;
+                return null;
+              })
+            : Promise.resolve(null),
+          canVideos
+            ? tiktokBusinessApi.listVideos(acc.id).catch((e: any) => {
+                errMsg = errMsg || e?.response?.data?.message || null;
+                return null;
+              })
+            : Promise.resolve(null),
         ]);
+        setFetchError(errMsg);
         setInsights(ins?.profile ? ins : null);
         setVideos(Array.isArray(vids?.videos) ? vids.videos : []);
       } else {
+        setFetchError(null);
         setInsights(null);
         setVideos([]);
       }
@@ -518,7 +532,12 @@ export default function TikTokBusinessStatus() {
         </div>
 
         {activeTab === 'overview' && (
-          <div>
+          <div className="space-y-3">
+            {fetchError && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                {fetchError}
+              </div>
+            )}
             {videos.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#E5EAF0] bg-[#F8FAFC] py-6 text-center text-xs text-[#64748B]">
                 No TikTok Business videos retrieved yet. Connect your TikTok Business Account to load
