@@ -42,6 +42,7 @@ interface BusinessAccount {
   advertiser_ids?: string[] | null;
   granted_scopes?: string[] | null;
   capabilities?: Record<string, string>;
+  metadata?: { advertisers?: Array<{ advertiser_id: string; advertiser_name?: string }> };
   default_media_host?: string;
   url_properties?: UrlPropertyItem[];
   expires_at?: string | null;
@@ -525,37 +526,73 @@ export default function TikTokBusinessStatus() {
             )}
 
             {advertiserAccount && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/60 px-3.5 py-2.5 text-xs">
-                <div className="min-w-0">
-                  <div className="truncate font-semibold text-[#172033]">
-                    {advertiserAccount.name}
+              <div className="space-y-2 rounded-xl border border-[#E5EAF0] bg-[#F8FAFC]/60 px-3.5 py-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold text-[#172033]">
+                      {advertiserAccount.name}
+                    </div>
+                    <div className="truncate text-[11px] text-[#64748B]">
+                      Lead Ads Advertiser · ID: {advertiserAccount.advertiser_ids?.[0] || advertiserAccount.account_id}
+                    </div>
                   </div>
-                  <div className="truncate text-[11px] text-[#64748B]">
-                    Lead Ads Advertiser · ID: {advertiserAccount.advertiser_ids?.[0] || advertiserAccount.account_id}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
+                      Connected
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        if (!window.confirm('Disconnect this TikTok Advertiser account?')) return;
+                        void run(async () => {
+                          await tiktokBusinessApi.disconnect(advertiserAccount.id);
+                          await load();
+                          toast.success('TikTok Advertiser account disconnected.');
+                        });
+                      }}
+                      title="Disconnect Advertiser"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E5EAF0] bg-white px-2 text-[11px] font-medium text-[#DC2626] hover:bg-red-50 disabled:opacity-45"
+                    >
+                      <Trash2 size={11} />
+                      <span>Disconnect</span>
+                    </button>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
-                    Connected
-                  </span>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      if (!window.confirm('Disconnect this TikTok Advertiser account?')) return;
-                      void run(async () => {
-                        await tiktokBusinessApi.disconnect(advertiserAccount.id);
-                        await load();
-                        toast.success('TikTok Advertiser account disconnected.');
-                      });
-                    }}
-                    title="Disconnect Advertiser"
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E5EAF0] bg-white px-2 text-[11px] font-medium text-[#DC2626] hover:bg-red-50 disabled:opacity-45"
-                  >
-                    <Trash2 size={11} />
-                    <span>Disconnect</span>
-                  </button>
-                </div>
+
+                {Array.isArray(advertiserAccount.advertiser_ids) &&
+                  advertiserAccount.advertiser_ids.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[#E5EAF0] pt-2">
+                      <label className="text-[11px] font-medium text-[#64748B]">
+                        Active Ad Account ({advertiserAccount.advertiser_ids.length}):
+                      </label>
+                      <select
+                        disabled={busy}
+                        value={advertiserAccount.advertiser_ids[0] || ''}
+                        onChange={(e) => {
+                          const nextId = e.target.value;
+                          if (!nextId) return;
+                          void run(async () => {
+                            await tiktokBusinessApi.selectAdvertiserAccount(advertiserAccount.id, nextId);
+                            await load();
+                            toast.success('Active TikTok Ad Account updated.');
+                          });
+                        }}
+                        className="h-7 flex-1 min-w-44 rounded-lg border border-[#E5EAF0] bg-white px-2 text-[11px] font-medium text-[#172033] outline-none focus:border-[#059669]"
+                      >
+                        {advertiserAccount.advertiser_ids.map((advId) => {
+                          const meta = advertiserAccount.metadata?.advertisers?.find(
+                            (a) => String(a.advertiser_id) === String(advId),
+                          );
+                          return (
+                            <option key={advId} value={advId}>
+                              {meta?.advertiser_name ? `${meta.advertiser_name} (${advId})` : advId}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                  )}
               </div>
             )}
           </div>
@@ -778,6 +815,7 @@ export default function TikTokBusinessStatus() {
         {activeTab === 'leads' && (
           <TikTokLeadDashboard
             advertiserConnectionId={advertiserAccount?.id}
+            activeAdvertiserId={advertiserAccount?.advertiser_ids?.[0] || undefined}
             forms={data?.leads?.forms || []}
             onRefreshParent={load}
           />

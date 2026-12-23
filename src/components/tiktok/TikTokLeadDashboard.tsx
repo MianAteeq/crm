@@ -27,6 +27,7 @@ interface LeadFormItem {
 
 interface TikTokLeadDashboardProps {
   advertiserConnectionId?: number;
+  activeAdvertiserId?: string;
   forms: LeadFormItem[];
   onRefreshParent: () => Promise<void>;
 }
@@ -43,6 +44,7 @@ const LEAD_STATUS_OPTIONS = [
 
 export function TikTokLeadDashboard({
   advertiserConnectionId,
+  activeAdvertiserId,
   forms,
   onRefreshParent,
 }: TikTokLeadDashboardProps) {
@@ -124,7 +126,7 @@ export function TikTokLeadDashboard({
     if (!advertiserConnectionId) return;
     setBusy(true);
     try {
-      const res = await tiktokBusinessApi.syncForms(advertiserConnectionId);
+      const res = await tiktokBusinessApi.syncForms(advertiserConnectionId, activeAdvertiserId);
       if (res?.status === 'zero_available_data') {
         toast.info(res.message || 'Advertiser authorized, but TikTok returned 0 Instant Forms.');
       } else {

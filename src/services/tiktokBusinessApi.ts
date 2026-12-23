@@ -13,6 +13,8 @@ export const tiktokBusinessApi = {
     apiClient.post(`${BASE}/advertiser/connect`, { connection_id: connectionId }).then((r) => r.data),
   confirmAdvertiserOAuth: (receipt: string) =>
     apiClient.post(`${BASE}/advertiser/confirm`, { receipt }).then((r) => r.data),
+  selectAdvertiserAccount: (id: number, advertiserId: string) =>
+    apiClient.post(`${BASE}/advertiser/${id}/select`, { advertiser_id: advertiserId }).then((r) => r.data),
   refreshConnection: (id: number) => apiClient.post(`${BASE}/${id}/refresh`).then((r) => r.data),
   disconnect: (id: number) => apiClient.delete(`${BASE}/${id}`).then((r) => r.data),
 
@@ -92,8 +94,10 @@ export const tiktokBusinessApi = {
     apiClient.post(`${BASE}/accounts/comments/${commentId}/promote-lead`).then((r) => r.data),
 
   // Lead Generation
-  syncForms: (connectionId: number) =>
-    apiClient.post(`${BASE}/leads/${connectionId}/forms/sync`).then((r) => r.data),
+  syncForms: (connectionId: number, advertiserId?: string) =>
+    apiClient
+      .post(`${BASE}/leads/${connectionId}/forms/sync`, advertiserId ? { advertiser_id: advertiserId } : {})
+      .then((r) => r.data),
   addLeadForm: (connectionId: number, pageId: string, name?: string) =>
     apiClient.post(`${BASE}/leads/${connectionId}/forms/add`, { page_id: pageId, name }).then((r) => r.data),
   syncLeads: (formId: number) =>
