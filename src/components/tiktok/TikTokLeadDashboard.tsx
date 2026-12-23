@@ -53,6 +53,7 @@ export function TikTokLeadDashboard({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [showCapabilities, setShowCapabilities] = useState(false);
+  const [pipelineDiag, setPipelineDiag] = useState<any | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -75,7 +76,7 @@ export function TikTokLeadDashboard({
   const loadAll = async (liveCheck = false) => {
     setLoading(true);
     try {
-      const [dashRes, subRes] = await Promise.all([
+      const [dashRes, subRes, diagRes] = await Promise.all([
         tiktokBusinessApi.getLeadsDashboard(liveCheck).catch(() => null),
         tiktokBusinessApi.listLeadSubmissions({
           search: search.trim() || undefined,
@@ -89,8 +90,12 @@ export function TikTokLeadDashboard({
           date_from: dateFrom || undefined,
           date_to: dateTo || undefined,
         }),
+        liveCheck
+          ? tiktokBusinessApi.diagnoseLeads(advertiserConnectionId).catch(() => null)
+          : Promise.resolve(null),
       ]);
       if (dashRes?.success) setDashboard(dashRes);
+      if (diagRes?.diagnostics) setPipelineDiag(diagRes.diagnostics);
       setSubmissions(subRes?.data?.data || []);
     } catch {
       setSubmissions([]);
@@ -468,6 +473,40 @@ export function TikTokLeadDashboard({
               ))}
             </tbody>
           </table>
+
+          {pipelineDiag && (
+            <div className="border-t border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div className="font-semibold text-[#172033]">
+                  Lead Pipeline Probe — Advertiser {pipelineDiag.advertiser_id || 'N/A'} (Role: {pipelineDiag.role || 'Unknown'})
+                </div>
+                <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${pipelineDiag.ok ? 'bg-emerald-50 text-[#059669]' : 'bg-amber-50 text-[#D97706]'}`}>
+                  {pipelineDiag.ok ? 'OK' : 'Blockers Found'}
+                </span>
+              </div>
+              {Array.isArray(pipelineDiag.blockers) && pipelineDiag.blockers.length > 0 && (
+                <ul className="mb-2 list-disc pl-4 text-red-600 space-y-0.5">
+                  {pipelineDiag.blockers.map((b: string, i: number) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              )}
+              {Array.isArray(pipelineDiag.requests) && pipelineDiag.requests.length > 0 && (
+                <div className="space-y-1 font-mono text-[11px] text-[#475569]">
+                  {pipelineDiag.requests.map((r: any, idx: number) => (
+                    <div key={idx} className="flex flex-wrap items-center gap-2 rounded border border-[#E5EAF0] bg-white px-2.5 py-1">
+                      <span className="font-semibold text-[#172033]">{r.endpoint}</span>
+                      {r.query_mode && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">{r.query_mode}</span>}
+                      <span>HTTP {r.http_status}</span>
+                      <span>code {r.tiktok_code ?? 'null'}</span>
+                      <span>records: {r.record_count ?? 0}</span>
+                      {r.tiktok_message && <span className="text-[#64748B] truncate max-w-md">{r.tiktok_message}</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -745,6 +784,40 @@ export function TikTokLeadDashboard({
               ))}
             </tbody>
           </table>
+
+          {pipelineDiag && (
+            <div className="border-t border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div className="font-semibold text-[#172033]">
+                  Lead Pipeline Probe — Advertiser {pipelineDiag.advertiser_id || 'N/A'} (Role: {pipelineDiag.role || 'Unknown'})
+                </div>
+                <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${pipelineDiag.ok ? 'bg-emerald-50 text-[#059669]' : 'bg-amber-50 text-[#D97706]'}`}>
+                  {pipelineDiag.ok ? 'OK' : 'Blockers Found'}
+                </span>
+              </div>
+              {Array.isArray(pipelineDiag.blockers) && pipelineDiag.blockers.length > 0 && (
+                <ul className="mb-2 list-disc pl-4 text-red-600 space-y-0.5">
+                  {pipelineDiag.blockers.map((b: string, i: number) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              )}
+              {Array.isArray(pipelineDiag.requests) && pipelineDiag.requests.length > 0 && (
+                <div className="space-y-1 font-mono text-[11px] text-[#475569]">
+                  {pipelineDiag.requests.map((r: any, idx: number) => (
+                    <div key={idx} className="flex flex-wrap items-center gap-2 rounded border border-[#E5EAF0] bg-white px-2.5 py-1">
+                      <span className="font-semibold text-[#172033]">{r.endpoint}</span>
+                      {r.query_mode && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">{r.query_mode}</span>}
+                      <span>HTTP {r.http_status}</span>
+                      <span>code {r.tiktok_code ?? 'null'}</span>
+                      <span>records: {r.record_count ?? 0}</span>
+                      {r.tiktok_message && <span className="text-[#64748B] truncate max-w-md">{r.tiktok_message}</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

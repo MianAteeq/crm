@@ -124,6 +124,10 @@ export const tiktokBusinessApi = {
     apiClient.post(`${BASE}/leads/forms/${formId}/tasks/download`, { task_id: taskId }).then((r) => r.data),
   getLeadsDashboard: (live = false) =>
     apiClient.get(`${BASE}/leads/dashboard`, { params: { live: live ? 1 : 0 } }).then((r) => r.data),
+  diagnoseLeads: (connectionId?: number) =>
+    apiClient
+      .get(`${BASE}/leads/diagnose`, { params: connectionId ? { connection_id: connectionId } : undefined })
+      .then((r) => r.data),
   syncAllLeads: () =>
     apiClient.post(`${BASE}/leads/sync-all`).then((r) => r.data),
   listLeadSubmissions: (params?: {
