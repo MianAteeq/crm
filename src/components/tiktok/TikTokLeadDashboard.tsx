@@ -58,6 +58,7 @@ export function TikTokLeadDashboard({
   const [formSearch, setFormSearch] = useState('');
   const [formDropdownOpen, setFormDropdownOpen] = useState(false);
   const formDropdownRef = useRef<HTMLDivElement | null>(null);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -431,6 +432,40 @@ export function TikTokLeadDashboard({
                 >
                   <FileText size={12} />
                   <span>Export Task</span>
+                </button>
+                <input
+                  ref={csvInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    const targetFormId = Number(formFilter) || visibleForms[0].id;
+                    setBusy(true);
+                    try {
+                      const res = await tiktokBusinessApi.importLeadCsv(targetFormId, file);
+                      toast.success(
+                        `Imported ${res?.created ?? 0} lead(s) (${res?.duplicates ?? 0} duplicate(s) skipped).`,
+                      );
+                      await loadAll();
+                      await onRefreshParent();
+                    } catch (err: any) {
+                      toast.error(err?.response?.data?.message || 'Failed to import CSV leads.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => csvInputRef.current?.click()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-50"
+                >
+                  <Download size={12} />
+                  <span>Import CSV</span>
                 </button>
               </>
             )}

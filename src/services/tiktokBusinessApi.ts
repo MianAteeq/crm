@@ -122,6 +122,15 @@ export const tiktokBusinessApi = {
       .then((r) => r.data),
   downloadLeadTask: (formId: number, taskId: string) =>
     apiClient.post(`${BASE}/leads/forms/${formId}/tasks/download`, { task_id: taskId }).then((r) => r.data),
+  importLeadCsv: (formId: number, file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return apiClient
+      .post(`${BASE}/leads/forms/${formId}/import-csv`, fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data);
+  },
   getLeadsDashboard: (live = false) =>
     apiClient.get(`${BASE}/leads/dashboard`, { params: { live: live ? 1 : 0 } }).then((r) => r.data),
   diagnoseLeads: (connectionId?: number) =>
