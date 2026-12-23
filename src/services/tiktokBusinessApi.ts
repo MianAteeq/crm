@@ -131,26 +131,37 @@ export const tiktokBusinessApi = {
       })
       .then((r) => r.data);
   },
-  getLeadsDashboard: (live = false) =>
-    apiClient.get(`${BASE}/leads/dashboard`, { params: { live: live ? 1 : 0 } }).then((r) => r.data),
+  getLeadsDashboard: (live = false, accountIds?: string[]) =>
+    apiClient
+      .get(`${BASE}/leads/dashboard`, {
+        params: {
+          live: live ? 1 : 0,
+          account_ids: accountIds && accountIds.length > 0 ? accountIds.join(',') : undefined,
+        },
+      })
+      .then((r) => r.data),
   diagnoseLeads: (connectionId?: number) =>
     apiClient
       .get(`${BASE}/leads/diagnose`, { params: connectionId ? { connection_id: connectionId } : undefined })
       .then((r) => r.data),
-  syncAllLeads: () =>
-    apiClient.post(`${BASE}/leads/sync-all`).then((r) => r.data),
+  syncAllLeads: (advertiserIds?: string[]) =>
+    apiClient
+      .post(`${BASE}/leads/sync-all`, advertiserIds && advertiserIds.length > 0 ? { advertiser_ids: advertiserIds } : {})
+      .then((r) => r.data),
   listLeadSubmissions: (params?: {
     search?: string;
     form_id?: number;
     source_type?: string;
     lead_status?: string;
     account_id?: string;
+    account_ids?: string;
     campaign?: string;
     assigned_user_id?: number;
     qualified?: 'yes' | 'no';
     date_from?: string;
     date_to?: string;
     page?: number;
+    per_page?: number;
   }) => apiClient.get(`${BASE}/leads/submissions`, { params }).then((r) => r.data),
   updateLeadSubmission: (id: number, payload: { lead_status?: string; assigned_user_id?: number | null }) =>
     apiClient.patch(`${BASE}/leads/submissions/${id}`, payload).then((r) => r.data),

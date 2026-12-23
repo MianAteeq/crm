@@ -816,6 +816,8 @@ export default function TikTokBusinessStatus() {
           <TikTokLeadDashboard
             advertiserConnectionId={advertiserAccount?.id}
             activeAdvertiserId={advertiserAccount?.advertiser_ids?.[0] || undefined}
+            businessAccount={businessAccount}
+            advertiserAccount={advertiserAccount}
             forms={data?.leads?.forms || []}
             onRefreshParent={load}
           />
