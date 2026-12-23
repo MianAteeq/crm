@@ -100,8 +100,17 @@ export function TikTokLeadDashboard({
   };
 
   useEffect(() => {
+    setFormFilter('');
+  }, [activeAdvertiserId, accountFilter]);
+
+  useEffect(() => {
     void loadAll();
   }, [formFilter, sourceFilter, statusFilter, accountFilter, campaignFilter, agentFilter, qualifiedFilter, dateFrom, dateTo]);
+
+  const scopedAdvertiserId = accountFilter || activeAdvertiserId;
+  const visibleForms = scopedAdvertiserId
+    ? forms.filter((f) => String(f.advertiser_id) === String(scopedAdvertiserId))
+    : forms;
 
   const handleSyncAll = async () => {
     setBusy(true);
@@ -374,12 +383,12 @@ export function TikTokLeadDashboard({
               <RefreshCw size={12} className={busy ? 'animate-spin' : ''} />
               <span>Sync Forms</span>
             </button>
-            {forms[0] && (
+            {visibleForms[0] && (
               <>
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void handleSyncLeads(Number(formFilter) || forms[0].id)}
+                  onClick={() => void handleSyncLeads(Number(formFilter) || visibleForms[0].id)}
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#059669] px-3 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                   <Download size={12} />
@@ -388,7 +397,11 @@ export function TikTokLeadDashboard({
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void handleCreateTask(forms.find((f) => f.id === Number(formFilter)) || forms[0])}
+                  onClick={() =>
+                    void handleCreateTask(
+                      visibleForms.find((f) => f.id === Number(formFilter)) || visibleForms[0],
+                    )
+                  }
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-50"
                 >
                   <FileText size={12} />
@@ -499,8 +512,8 @@ export function TikTokLeadDashboard({
           onChange={(e) => setFormFilter(e.target.value)}
           className="h-8 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs text-[#172033]"
         >
-          <option value="">All Forms ({forms.length})</option>
-          {forms.map((f) => (
+          <option value="">All Forms ({visibleForms.length})</option>
+          {visibleForms.map((f) => (
             <option key={f.id} value={f.id}>{f.name}</option>
           ))}
         </select>
@@ -570,7 +583,7 @@ export function TikTokLeadDashboard({
         />
       </div>
 
-      {activeTaskId && forms[0] && (
+      {activeTaskId && visibleForms[0] && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs">
           <span>
             Task <strong className="font-mono">{activeTaskId}</strong> · Status:{' '}
@@ -581,7 +594,9 @@ export function TikTokLeadDashboard({
               type="button"
               disabled={busy}
               onClick={() =>
-                void handleCheckTaskStatus(forms.find((f) => f.id === Number(formFilter)) || forms[0])
+                void handleCheckTaskStatus(
+                  visibleForms.find((f) => f.id === Number(formFilter)) || visibleForms[0],
+                )
               }
               className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#059669]"
             >
@@ -590,7 +605,7 @@ export function TikTokLeadDashboard({
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleDownloadTask(Number(formFilter) || forms[0].id)}
+              onClick={() => void handleDownloadTask(Number(formFilter) || visibleForms[0].id)}
               className="rounded-lg bg-[#059669] px-2.5 py-1 text-xs font-semibold text-white"
             >
               Download Task Leads
