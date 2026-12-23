@@ -88,6 +88,8 @@ export const tiktokBusinessApi = {
     apiClient.post(`${BASE}/accounts/comments/${commentId}/like`, { action }).then((r) => r.data),
   pinComment: (commentId: number, action: 'PIN' | 'UNPIN' = 'PIN') =>
     apiClient.post(`${BASE}/accounts/comments/${commentId}/pin`, { action }).then((r) => r.data),
+  promoteCommentToLead: (commentId: number) =>
+    apiClient.post(`${BASE}/accounts/comments/${commentId}/promote-lead`).then((r) => r.data),
 
   // Lead Generation
   syncForms: (connectionId: number) =>
@@ -116,6 +118,27 @@ export const tiktokBusinessApi = {
       .then((r) => r.data),
   downloadLeadTask: (formId: number, taskId: string) =>
     apiClient.post(`${BASE}/leads/forms/${formId}/tasks/download`, { task_id: taskId }).then((r) => r.data),
-  listLeadSubmissions: (params?: { search?: string; form_id?: number; page?: number }) =>
-    apiClient.get(`${BASE}/leads/submissions`, { params }).then((r) => r.data),
+  getLeadsDashboard: () =>
+    apiClient.get(`${BASE}/leads/dashboard`).then((r) => r.data),
+  syncAllLeads: () =>
+    apiClient.post(`${BASE}/leads/sync-all`).then((r) => r.data),
+  listLeadSubmissions: (params?: {
+    search?: string;
+    form_id?: number;
+    source_type?: string;
+    lead_status?: string;
+    account_id?: string;
+    campaign?: string;
+    assigned_user_id?: number;
+    qualified?: 'yes' | 'no';
+    date_from?: string;
+    date_to?: string;
+    page?: number;
+  }) => apiClient.get(`${BASE}/leads/submissions`, { params }).then((r) => r.data),
+  updateLeadSubmission: (id: number, payload: { lead_status?: string; assigned_user_id?: number | null }) =>
+    apiClient.patch(`${BASE}/leads/submissions/${id}`, payload).then((r) => r.data),
+  qualifyLeadSubmission: (id: number) =>
+    apiClient.post(`${BASE}/leads/submissions/${id}/qualify`).then((r) => r.data),
+  deleteLeadSubmission: (id: number) =>
+    apiClient.delete(`${BASE}/leads/submissions/${id}`).then((r) => r.data),
 };

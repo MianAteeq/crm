@@ -9,6 +9,7 @@ import {
   Search,
   Send,
   Trash2,
+  UserPlus,
 } from 'lucide-react';
 import { tiktokBusinessApi } from '../../services/tiktokBusinessApi';
 import { toast } from '../ui/Toast';
@@ -171,6 +172,18 @@ export function TikTokCommentDashboard({ connectionId, videos = [] }: TikTokComm
       await loadComments();
     } catch (e: any) {
       toast.error(e?.response?.data?.message || 'Moderation failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePromoteToLead = async (commentId: number) => {
+    setBusyId(commentId);
+    try {
+      const res = await tiktokBusinessApi.promoteCommentToLead(commentId);
+      toast.success(res?.duplicate ? 'Comment inquiry already linked in TikTok Leads.' : 'Comment saved to TikTok Leads.');
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || 'Could not save comment as lead.');
     } finally {
       setBusyId(null);
     }
@@ -387,6 +400,16 @@ export function TikTokCommentDashboard({ connectionId, videos = [] }: TikTokComm
                       className="grid h-7 w-7 place-items-center rounded-lg border border-[#E5EAF0] text-[#64748B] hover:text-[#D97706]"
                     >
                       <EyeOff size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === comment.id}
+                      onClick={() => void handlePromoteToLead(comment.id)}
+                      title="Save inquiry as CRM Lead"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E5EAF0] px-2 text-[11px] font-medium text-[#059669] hover:bg-emerald-50"
+                    >
+                      <UserPlus size={12} />
+                      <span>Lead</span>
                     </button>
                     <button
                       type="button"
