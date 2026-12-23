@@ -312,13 +312,10 @@ export function TikTokLeadDashboard({
   return (
     <div className="space-y-4">
       {/* KPI Dashboard Cards */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         {[
           { label: 'Total Leads', value: metrics.total, accent: 'text-[#172033]' },
           { label: 'Instant Forms', value: metrics.instant_form, accent: 'text-[#172033]' },
-          { label: 'Direct Messages', value: metrics.direct_message, accent: 'text-[#172033]' },
-          { label: 'Messaging Ads', value: metrics.messaging_ad, accent: 'text-[#172033]' },
-          { label: 'Organic / Comments', value: metrics.organic, accent: 'text-[#172033]' },
           { label: 'New', value: metrics.new, accent: 'text-[#D97706]' },
           { label: 'Qualified', value: metrics.qualified, accent: 'text-[#059669]' },
           { label: 'Converted', value: metrics.converted, accent: 'text-emerald-700' },
@@ -432,7 +429,9 @@ export function TikTokLeadDashboard({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5EAF0]">
-              {dashboard.capabilities.map((cap: any) => (
+              {dashboard.capabilities
+                .filter((cap: any) => cap.feature === 'Instant Lead Generation Forms')
+                .map((cap: any) => (
                 <tr key={cap.feature}>
                   <td className="px-3.5 py-2 font-semibold text-[#172033]">{cap.feature}</td>
                   <td className="px-3.5 py-2 whitespace-nowrap">
@@ -522,18 +521,6 @@ export function TikTokLeadDashboard({
             className="h-8 w-full rounded-lg border border-[#E5EAF0] bg-white pl-8 pr-2.5 text-xs text-[#172033] outline-none focus:border-[#059669]"
           />
         </div>
-
-        <select
-          value={sourceFilter}
-          onChange={(e) => setSourceFilter(e.target.value)}
-          className="h-8 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs text-[#172033]"
-        >
-          <option value="">All Sources</option>
-          <option value="instant_form">Instant Forms</option>
-          <option value="direct_message">Direct Messages</option>
-          <option value="messaging_ad">Messaging Ads</option>
-          <option value="comment">Organic / Comments</option>
-        </select>
 
         <select
           value={statusFilter}
