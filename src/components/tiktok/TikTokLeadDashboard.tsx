@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -22,6 +22,7 @@ interface LeadFormItem {
   name: string;
   page_id: string;
   advertiser_id: string;
+  submissions_count?: number;
   last_synced_at?: string | null;
 }
 
@@ -54,6 +55,9 @@ export function TikTokLeadDashboard({
   const [busy, setBusy] = useState(false);
   const [showCapabilities, setShowCapabilities] = useState(false);
   const [pipelineDiag, setPipelineDiag] = useState<any | null>(null);
+  const [formSearch, setFormSearch] = useState('');
+  const [formDropdownOpen, setFormDropdownOpen] = useState(false);
+  const formDropdownRef = useRef<HTMLDivElement | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -106,7 +110,18 @@ export function TikTokLeadDashboard({
 
   useEffect(() => {
     setFormFilter('');
+    setFormSearch('');
   }, [activeAdvertiserId, accountFilter]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (formDropdownRef.current && !formDropdownRef.current.contains(e.target as Node)) {
+        setFormDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     void loadAll();
@@ -116,6 +131,14 @@ export function TikTokLeadDashboard({
   const visibleForms = scopedAdvertiserId
     ? forms.filter((f) => String(f.advertiser_id) === String(scopedAdvertiserId))
     : forms;
+  const filteredForms = formSearch.trim()
+    ? visibleForms.filter((f) => {
+        const q = formSearch.trim().toLowerCase();
+        return f.name.toLowerCase().includes(q) || String(f.page_id).toLowerCase().includes(q);
+      })
+    : visibleForms;
+  const selectedFormObj = visibleForms.find((f) => String(f.id) === String(formFilter)) || null;
+  const totalVisibleFormLeads = visibleForms.reduce((sum, f) => sum + (f.submissions_count ?? 0), 0);
 
   const handleSyncAll = async () => {
     setBusy(true);
@@ -533,16 +556,96 @@ export function TikTokLeadDashboard({
           ))}
         </select>
 
-        <select
-          value={formFilter}
-          onChange={(e) => setFormFilter(e.target.value)}
-          className="h-8 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs text-[#172033]"
-        >
-          <option value="">All Forms ({visibleForms.length})</option>
-          {visibleForms.map((f) => (
-            <option key={f.id} value={f.id}>{f.name}</option>
-          ))}
-        </select>
+        <div ref={formDropdownRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setFormDropdownOpen((o) => !o)}
+            className="inline-flex h-8 min-w-[200px] max-w-[280px] items-center justify-between gap-2 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs text-[#172033] hover:bg-[#F8FAFC]"
+          >
+            <span className="truncate">
+              {selectedFormObj
+                ? `${selectedFormObj.name} (${selectedFormObj.submissions_count ?? 0})`
+                : `All Forms (${visibleForms.length})`}
+            </span>
+            <ChevronDown size={13} className="shrink-0 text-[#64748B]" />
+          </button>
+
+          {formDropdownOpen && (
+            <div className="absolute left-0 top-9 z-30 w-72 rounded-xl border border-[#E5EAF0] bg-white shadow-lg">
+              <div className="border-b border-[#E5EAF0] p-2">
+                <div className="relative">
+                  <Search size={12} className="pointer-events-none absolute left-2.5 top-2 text-[#64748B]" />
+                  <input
+                    type="text"
+                    value={formSearch}
+                    onChange={(e) => setFormSearch(e.target.value)}
+                    placeholder="Search instant form…"
+                    autoFocus
+                    className="h-7 w-full rounded-md border border-[#E5EAF0] bg-[#F8FAFC] pl-7 pr-6 text-xs text-[#172033] outline-none focus:border-[#059669] focus:bg-white"
+                  />
+                  {formSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setFormSearch('')}
+                      className="absolute right-2 top-1.5 text-[#64748B] hover:text-[#172033]"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="max-h-64 overflow-y-auto p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormFilter('');
+                    setFormDropdownOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${
+                    formFilter === '' ? 'bg-emerald-50 font-semibold text-[#059669]' : 'text-[#172033] hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  <span>All Forms ({visibleForms.length})</span>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-[#475569]">
+                    {totalVisibleFormLeads} leads
+                  </span>
+                </button>
+                {filteredForms.length === 0 ? (
+                  <div className="px-2.5 py-3 text-center text-xs text-[#64748B]">
+                    No forms match "{formSearch}"
+                  </div>
+                ) : (
+                  filteredForms.map((f) => {
+                    const count = f.submissions_count ?? 0;
+                    const active = String(formFilter) === String(f.id);
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          setFormFilter(String(f.id));
+                          setFormDropdownOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs ${
+                          active ? 'bg-emerald-50 font-semibold text-[#059669]' : 'text-[#172033] hover:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        <span className="truncate">{f.name}</span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            count > 0 ? 'bg-emerald-100 text-[#059669]' : 'bg-slate-100 text-[#64748B]'
+                          }`}
+                        >
+                          {count} {count === 1 ? 'lead' : 'leads'}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         {Array.isArray(dashboard?.accounts) && dashboard.accounts.length > 0 && (
           <select
