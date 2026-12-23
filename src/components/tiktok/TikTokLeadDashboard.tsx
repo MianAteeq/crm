@@ -70,11 +70,11 @@ export function TikTokLeadDashboard({
   const [activeTaskId, setActiveTaskId] = useState<string>('');
   const [taskStatus, setTaskStatus] = useState<string>('');
 
-  const loadAll = async () => {
+  const loadAll = async (liveCheck = false) => {
     setLoading(true);
     try {
       const [dashRes, subRes] = await Promise.all([
-        tiktokBusinessApi.getLeadsDashboard().catch(() => null),
+        tiktokBusinessApi.getLeadsDashboard(liveCheck).catch(() => null),
         tiktokBusinessApi.listLeadSubmissions({
           search: search.trim() || undefined,
           form_id: formFilter ? Number(formFilter) : undefined,
@@ -125,8 +125,14 @@ export function TikTokLeadDashboard({
     setBusy(true);
     try {
       const res = await tiktokBusinessApi.syncForms(advertiserConnectionId);
-      toast.success(`Synced ${res?.synced ?? 0} Instant Form(s).`);
-      await loadAll();
+      if (res?.status === 'zero_available_data') {
+        toast.info(res.message || 'Advertiser authorized, but TikTok returned 0 Instant Forms.');
+      } else {
+        toast.success(
+          res?.message || `Synced ${res?.synced ?? 0} Instant Form(s) and ${res?.leads_synced ?? 0} lead(s).`,
+        );
+      }
+      await loadAll(true);
       await onRefreshParent();
     } catch (e: any) {
       toast.error(e?.response?.data?.message || 'Failed to sync TikTok Instant Forms.');
@@ -327,6 +333,18 @@ export function TikTokLeadDashboard({
             <span>API Capabilities</span>
             {showCapabilities ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
+          <button
+            type="button"
+            disabled={busy || loading}
+            onClick={() => {
+              setShowCapabilities(true);
+              void loadAll(true);
+            }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-50"
+          >
+            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+            <span>Diagnose API</span>
+          </button>
           {dashboard?.last_synced_at && (
             <span>
               Last sync: <strong className="text-[#172033]">{new Date(dashboard.last_synced_at).toLocaleString()}</strong>
@@ -390,29 +408,47 @@ export function TikTokLeadDashboard({
                 <th className="px-3.5 py-2">API Access</th>
                 <th className="px-3.5 py-2">Permission Status</th>
                 <th className="px-3.5 py-2">Account Eligibility</th>
-                <th className="px-3.5 py-2">Missing Approval</th>
+                <th className="px-3.5 py-2">Diagnostics / Error Code</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5EAF0]">
               {dashboard.capabilities.map((cap: any) => (
                 <tr key={cap.feature}>
                   <td className="px-3.5 py-2 font-semibold text-[#172033]">{cap.feature}</td>
-                  <td className="px-3.5 py-2">
+                  <td className="px-3.5 py-2 whitespace-nowrap">
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                         cap.api_access === 'connected'
                           ? 'bg-emerald-50 text-[#059669]'
-                          : cap.api_access === 'pending_app_approval'
-                            ? 'bg-amber-50 text-[#D97706]'
-                            : 'bg-slate-100 text-[#64748B]'
+                          : cap.api_access === 'zero_available_data'
+                            ? 'bg-sky-50 text-sky-700'
+                            : cap.api_access === 'pending_app_approval' || cap.api_access === 'authorization_required'
+                              ? 'bg-amber-50 text-[#D97706]'
+                              : cap.api_access === 'permission_missing' || cap.api_access === 'account_ineligible' || cap.api_access === 'token_expired' || cap.api_access === 'api_error'
+                                ? 'bg-red-50 text-[#DC2626]'
+                                : 'bg-slate-100 text-[#64748B]'
                       }`}
                     >
-                      {cap.api_access.replaceAll('_', ' ')}
+                      {String(cap.api_access || 'unavailable').replaceAll('_', ' ')}
                     </span>
                   </td>
                   <td className="px-3.5 py-2 text-[#172033]">{cap.permission_status}</td>
                   <td className="px-3.5 py-2 text-[#64748B]">{cap.account_eligibility}</td>
-                  <td className="px-3.5 py-2 text-[#64748B]">{cap.missing_approval || 'None'}</td>
+                  <td className="px-3.5 py-2 text-[#64748B]">
+                    <div className="space-y-0.5">
+                      {cap.api_code !== null && cap.api_code !== undefined && (
+                        <span className="mr-1.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-[#172033]">
+                          code {cap.api_code}
+                        </span>
+                      )}
+                      <span>{cap.api_message || cap.missing_approval || '—'}</span>
+                      {cap.request_id && (
+                        <div className="font-mono text-[10px] text-slate-400">
+                          req: {cap.request_id}
+                        </div>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
