@@ -68,15 +68,23 @@ export function TikTokCommentDashboard({ connectionId, videos = [] }: TikTokComm
 
   const handleSyncVideo = async () => {
     if (!connectionId) return;
-    const targetVideo = videoFilter || videos[0]?.item_id;
-    if (!targetVideo) {
+    const targets = videoFilter ? [videoFilter] : videos.map((v) => v.item_id).filter(Boolean);
+    if (targets.length === 0) {
       toast.info('Load or select a TikTok video first to sync its comments.');
       return;
     }
     setSyncing(true);
     try {
-      const res = await tiktokBusinessApi.syncComments(connectionId, targetVideo);
-      toast.success(`Synced ${res?.synced ?? 0} TikTok comment(s).`);
+      let totalSynced = 0;
+      for (const vid of targets) {
+        const res = await tiktokBusinessApi.syncComments(connectionId, vid);
+        totalSynced += Number(res?.synced ?? 0);
+      }
+      toast.success(
+        totalSynced > 0
+          ? `Synced ${totalSynced} TikTok comment(s).`
+          : 'Checked TikTok: 0 comments found on the selected video(s).',
+      );
       await loadComments();
     } catch (e: any) {
       toast.error(e?.response?.data?.message || 'Failed to sync TikTok comments.');
