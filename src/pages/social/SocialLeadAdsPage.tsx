@@ -274,7 +274,7 @@ export default function SocialLeadAdsPage() {
       {platformTab === 'snapchat' ? (
         <SnapchatLeadAdsSection />
       ) : platformTab === 'tiktok' ? (
-        <TikTokBusinessStatus />
+        <TikTokBusinessStatus product="leads" />
       ) : (
         <>
       {/* Header Bar */}

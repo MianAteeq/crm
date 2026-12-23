@@ -108,11 +108,15 @@ function TikTokIcon() {
   );
 }
 
-export default function TikTokBusinessStatus() {
+export default function TikTokBusinessStatus({ product = 'all' }: { product?: 'all' | 'leads' | 'messaging' }) {
+  const isLeadsOnly = product === 'leads';
   const [data, setData] = useState<BusinessPayload>();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads' | null>(null);
+  const [activeTab, setActiveTab] = useState<'overview' | 'comments' | 'leads' | null>(
+    isLeadsOnly ? 'leads' : null,
+  );
+  const [showAccountManager, setShowAccountManager] = useState(false);
   const [insights, setInsights] = useState<any>(null);
   const [videos, setVideos] = useState<any[]>([]);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -234,6 +238,86 @@ export default function TikTokBusinessStatus() {
     : !data
       ? 'not_connected'
       : data.accounts_api?.status || 'authorization_required';
+
+  if (isLeadsOnly) {
+    return (
+      <section className="space-y-4">
+        {(showAccountManager || !advertiserAccount) && (
+          <div className="rounded-2xl border border-[#E5EAF0] bg-white p-4 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-[#172033]">Manage TikTok Account Connections</h3>
+                <p className="text-xs text-[#64748B]">
+                  Authorize or switch your TikTok Business &amp; Lead Ads Advertiser accounts.
+                </p>
+              </div>
+              {advertiserAccount && (
+                <button
+                  type="button"
+                  onClick={() => setShowAccountManager(false)}
+                  className="rounded-lg border border-[#E5EAF0] bg-white px-2.5 py-1 text-xs font-medium text-[#64748B] hover:text-[#172033]"
+                >
+                  Close
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {data?.accounts_oauth_enabled && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(() => openOAuth('accounts'))}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#172033] px-3.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-45"
+                >
+                  <Link2 size={12} />
+                  <span>{businessAccount ? 'Reconnect Business Account' : 'Connect TikTok Business'}</span>
+                </button>
+              )}
+              {data?.advertiser_oauth_enabled && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(() => openOAuth('advertiser'))}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-semibold text-[#172033] hover:bg-[#F8FAFC] disabled:opacity-45"
+                >
+                  <FileText size={12} />
+                  <span>{advertiserAccount ? 'Reconnect Advertiser' : 'Connect Advertiser'}</span>
+                </button>
+              )}
+              {advertiserAccount && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (!window.confirm('Disconnect this TikTok Advertiser account?')) return;
+                    void run(async () => {
+                      await tiktokBusinessApi.disconnect(advertiserAccount.id);
+                      await load();
+                      toast.success('TikTok Advertiser account disconnected.');
+                    });
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3 text-xs font-medium text-[#DC2626] hover:bg-red-50"
+                >
+                  <Trash2 size={12} />
+                  <span>Disconnect Advertiser</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        <TikTokLeadDashboard
+          advertiserConnectionId={advertiserAccount?.id}
+          activeAdvertiserId={advertiserAccount?.advertiser_ids?.[0] || undefined}
+          businessAccount={businessAccount}
+          advertiserAccount={advertiserAccount}
+          forms={data?.leads?.forms || []}
+          onRefreshParent={load}
+          onManageAccounts={() => setShowAccountManager((v) => !v)}
+        />
+      </section>
+    );
+  }
 
   return (
     <section className="rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-2xs space-y-4">
