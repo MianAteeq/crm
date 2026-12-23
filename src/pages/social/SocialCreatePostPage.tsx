@@ -621,8 +621,8 @@ export default function SocialCreatePostPage() {
       )}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Left Column (7 Cols) */}
-        <div className="space-y-5 lg:col-span-7">
+        {/* Left Column (~60%, 7 Cols) */}
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           <TargetAccountsCard
             loading={loadingAccounts}
             disabled={submitting}
@@ -1016,11 +1016,11 @@ export default function SocialCreatePostPage() {
             />
           )}
 
-          {/* 4. Publishing Schedule */}
+          {/* 5. Publishing Schedule */}
           <section className="rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                4. Publishing Schedule
+                5. Publishing Schedule
               </h2>
               <div className="flex items-center gap-1 rounded-md border border-[#E5EAF0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] text-[#64748B]">
                 <Globe size={11} />
@@ -1030,7 +1030,7 @@ export default function SocialCreatePostPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
                 disabled={submitting}
@@ -1124,50 +1124,52 @@ export default function SocialCreatePostPage() {
           </div>
         </div>
 
-        {/* Right Column: Live Post Preview + Post Summary (5 Cols) */}
-        <div className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+        {/* Right Column: Live Post Preview + Post Summary (~40%, 5 Cols) */}
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:col-span-5">
           <div className="rounded-xl border border-[#E5EAF0] bg-white p-4 shadow-2xs">
-            <div className="mb-4 flex items-center justify-between border-b border-[#E5EAF0] pb-3">
+            <div className="mb-4 space-y-3">
               <div className="flex items-center gap-1.5">
                 <Eye size={15} className="text-[#059669]" />
                 <span className="text-xs font-semibold text-[#172033]">Live Post Preview</span>
               </div>
 
-              <div className="flex items-center rounded-lg border border-[#E5EAF0] bg-[#F8FAFC] p-0.5">
+              <div className="grid grid-cols-3 border-b border-[#E5EAF0]">
                 <button
                   type="button"
                   onClick={() => setPreviewPlatform('facebook')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`flex items-center justify-center gap-1.5 border-b-2 pb-2.5 text-xs font-semibold transition ${
                     previewPlatform === 'facebook'
-                      ? 'bg-white text-[#1877F2] shadow-2xs'
-                      : 'text-[#64748B] hover:text-[#172033]'
+                      ? 'border-[#1877F2] text-[#1877F2]'
+                      : 'border-transparent text-[#64748B] hover:text-[#172033]'
                   }`}
                 >
-                  <Facebook size={12} />
+                  <Facebook size={13} />
                   <span>Facebook</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewPlatform('instagram')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`flex items-center justify-center gap-1.5 border-b-2 pb-2.5 text-xs font-semibold transition ${
                     previewPlatform === 'instagram'
-                      ? 'bg-white text-[#E4405F] shadow-2xs'
-                      : 'text-[#64748B] hover:text-[#172033]'
+                      ? 'border-[#E4405F] text-[#E4405F]'
+                      : 'border-transparent text-[#64748B] hover:text-[#172033]'
                   }`}
                 >
-                  <Instagram size={12} />
+                  <Instagram size={13} />
                   <span>Instagram</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewPlatform('tiktok')}
-                  className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`flex items-center justify-center gap-1.5 border-b-2 pb-2.5 text-xs font-semibold transition ${
                     previewPlatform === 'tiktok'
-                      ? 'bg-white text-[#172033] shadow-2xs'
-                      : 'text-[#64748B] hover:text-[#172033]'
+                      ? 'border-[#172033] text-[#172033]'
+                      : 'border-transparent text-[#64748B] hover:text-[#172033]'
                   }`}
                 >
-                  <span className="text-[10px] font-black">TT</span>
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#172033] text-[8px] font-black text-white">
+                    TT
+                  </span>
                   <span>TikTok</span>
                 </button>
               </div>
