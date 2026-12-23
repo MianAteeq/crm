@@ -534,9 +534,28 @@ export default function TikTokBusinessStatus() {
                     Lead Ads Advertiser · ID: {advertiserAccount.advertiser_ids?.[0] || advertiserAccount.account_id}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
-                  Connected
-                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
+                    Connected
+                  </span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      if (!window.confirm('Disconnect this TikTok Advertiser account?')) return;
+                      void run(async () => {
+                        await tiktokBusinessApi.disconnect(advertiserAccount.id);
+                        await load();
+                        toast.success('TikTok Advertiser account disconnected.');
+                      });
+                    }}
+                    title="Disconnect Advertiser"
+                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#E5EAF0] bg-white px-2 text-[11px] font-medium text-[#DC2626] hover:bg-red-50 disabled:opacity-45"
+                  >
+                    <Trash2 size={11} />
+                    <span>Disconnect</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>
