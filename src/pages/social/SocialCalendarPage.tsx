@@ -23,10 +23,13 @@ import {
 import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { SocialPost, SocialPlatform, SocialPostStatus } from '../../types/socialPlanner';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 type ViewMode = 'month' | 'week' | 'day' | 'list';
 
 export default function SocialCalendarPage() {
+  const { isRtl, locale } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -209,7 +212,7 @@ export default function SocialCalendarPage() {
             </span>
             {dayPosts.length > 0 && (
               <span className="text-[10px] font-semibold text-slate-400">
-                {dayPosts.length} post{dayPosts.length > 1 ? 's' : ''}
+                {isRtl ? `${dayPosts.length} منشور` : `${dayPosts.length} post${dayPosts.length > 1 ? 's' : ''}`}
               </span>
             )}
           </div>
@@ -234,12 +237,12 @@ export default function SocialCalendarPage() {
                     </span>
                     <span className="text-[10px] font-bold text-slate-600 truncate">
                       {post.scheduled_at
-                        ? new Date(post.scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        : 'Draft'}
+                        ? new Date(post.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+                        : tr('Draft', 'مسودة')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-700 line-clamp-1">
-                    {post.content || 'Media post'}
+                    {post.content || tr('Media post', 'منشور وسائط')}
                   </p>
                 </div>
               );
@@ -480,13 +483,16 @@ export default function SocialCalendarPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">Content calendar</h1>
+          <h1 className="text-xl font-bold text-slate-800">{tr('Content calendar', 'تقويم المحتوى')}</h1>
           <p className="text-xs text-slate-500">
-            View, reschedule, and manage scheduled posts across Facebook Pages and Instagram accounts.
+            {tr(
+              'View, reschedule, and manage scheduled posts across Facebook Pages and Instagram accounts.',
+              'اعرض وأعد جدولة وأدر المنشورات المجدولة عبر صفحات فيسبوك وحسابات إنستغرام.',
+            )}
           </p>
         </div>
         <Link
@@ -494,7 +500,7 @@ export default function SocialCalendarPage() {
           className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs self-start sm:self-auto"
         >
           <Plus size={15} strokeWidth={2.5} />
-          Create post
+          {tr('Create post', 'إنشاء منشور')}
         </Link>
       </div>
 
@@ -508,7 +514,7 @@ export default function SocialCalendarPage() {
               onClick={handleToday}
               className="px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
             >
-              Today
+              {tr('Today', 'اليوم')}
             </button>
             <div className="flex items-center">
               <button
@@ -516,35 +522,40 @@ export default function SocialCalendarPage() {
                 onClick={handlePrev}
                 className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={18} className={isRtl ? 'rotate-180' : ''} />
               </button>
               <button
                 type="button"
                 onClick={handleNext}
                 className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={18} className={isRtl ? 'rotate-180' : ''} />
               </button>
             </div>
             <h2 className="text-sm font-black text-slate-800 ml-1">
-              {currentDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+              {currentDate.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
             </h2>
           </div>
 
           {/* View Mode Switcher */}
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 self-start md:self-auto">
-            {(['month', 'week', 'day', 'list'] as ViewMode[]).map((mode) => (
+            {([
+              ['month', tr('Month', 'شهر')],
+              ['week', tr('Week', 'أسبوع')],
+              ['day', tr('Day', 'يوم')],
+              ['list', tr('List', 'قائمة')],
+            ] as [ViewMode, string][]).map(([mode, label]) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setViewMode(mode)}
-                className={`px-3 py-1 text-xs font-bold capitalize rounded-lg transition-all ${
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                   viewMode === mode
                     ? 'bg-white text-slate-800 shadow-2xs'
                     : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                {mode}
+                {label}
               </button>
             ))}
           </div>
@@ -553,7 +564,7 @@ export default function SocialCalendarPage() {
         {/* Filter Row */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-1 text-xs text-slate-400 font-semibold mr-1">
-            <Filter size={13} /> Filters:
+            <Filter size={13} /> {tr('Filters:', 'التصفية:')}
           </div>
 
           {/* Platform Filter */}
@@ -562,11 +573,11 @@ export default function SocialCalendarPage() {
             onChange={(e) => setFilterPlatform(e.target.value)}
             className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534]"
           >
-            <option value="all">All Platforms</option>
-            <option value="facebook">Facebook Pages</option>
-            <option value="instagram">Instagram Accounts</option>
-            <option value="tiktok_business">TikTok Accounts</option>
-            <option value="tiktok">TikTok Content Posting</option>
+            <option value="all">{tr('All platforms', 'كل المنصات')}</option>
+            <option value="facebook">{tr('Facebook pages', 'صفحات فيسبوك')}</option>
+            <option value="instagram">{tr('Instagram accounts', 'حسابات إنستغرام')}</option>
+            <option value="tiktok_business">{tr('TikTok accounts', 'حسابات تيك توك')}</option>
+            <option value="tiktok">{tr('TikTok publishing', 'النشر على تيك توك')}</option>
           </select>
 
           {/* Status Filter */}
@@ -575,11 +586,11 @@ export default function SocialCalendarPage() {
             onChange={(e) => setFilterStatus(e.target.value)}
             className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534]"
           >
-            <option value="all">All Statuses</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="published">Published</option>
-            <option value="draft">Drafts</option>
-            <option value="failed">Failed</option>
+            <option value="all">{tr('All statuses', 'كل الحالات')}</option>
+            <option value="scheduled">{tr('Scheduled', 'مجدولة')}</option>
+            <option value="published">{tr('Published', 'منشورة')}</option>
+            <option value="draft">{tr('Drafts', 'مسودات')}</option>
+            <option value="failed">{tr('Publishing failed', 'تعذر النشر')}</option>
           </select>
         </div>
       </div>
@@ -588,7 +599,7 @@ export default function SocialCalendarPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-200">
           <Loader2 size={32} className="animate-spin text-[#166534] mb-2" />
-          <p className="text-xs font-semibold text-slate-500">Loading scheduled content...</p>
+          <p className="text-xs font-semibold text-slate-500">{tr('Loading scheduled content...', 'جاري تحميل المحتوى المجدول...')}</p>
         </div>
       ) : (
         <>
@@ -596,13 +607,13 @@ export default function SocialCalendarPage() {
             <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
               {/* Day header */}
               <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center py-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <div>Sun</div>
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
+                <div>{tr('Sun', 'الأحد')}</div>
+                <div>{tr('Mon', 'الإثنين')}</div>
+                <div>{tr('Tue', 'الثلاثاء')}</div>
+                <div>{tr('Wed', 'الأربعاء')}</div>
+                <div>{tr('Thu', 'الخميس')}</div>
+                <div>{tr('Fri', 'الجمعة')}</div>
+                <div>{tr('Sat', 'السبت')}</div>
               </div>
               <div className="grid grid-cols-7">{renderMonthDays()}</div>
             </div>

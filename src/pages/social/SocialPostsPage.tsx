@@ -32,6 +32,7 @@ import {
 import { apiClient } from '../../services/apiClient';
 import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 type PlatformKey = 'all' | 'tiktok' | 'facebook' | 'instagram';
 
@@ -153,9 +154,9 @@ function formatDuration(seconds: number | null): string | null {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, locale?: string): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -164,15 +165,17 @@ function formatDate(iso: string | null): string {
   });
 }
 
-const statusStyles: Record<UnifiedPostItem['status'], { label: string; cls: string }> = {
-  published: { label: 'Published', cls: 'bg-emerald-50 text-[#16865C] border-emerald-200' },
-  draft: { label: 'Draft', cls: 'bg-amber-50 text-[#B7791F] border-amber-200' },
-  scheduled: { label: 'Scheduled', cls: 'bg-blue-50 text-[#1877F2] border-blue-200' },
-  processing: { label: 'Processing', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
-  failed: { label: 'Failed', cls: 'bg-rose-50 text-[#DC2626] border-rose-200' },
+const statusStyles: Record<UnifiedPostItem['status'], { label: string; arLabel: string; cls: string }> = {
+  published: { label: 'Published', arLabel: 'منشور', cls: 'bg-emerald-50 text-[#16865C] border-emerald-200' },
+  draft: { label: 'Draft', arLabel: 'مسودة', cls: 'bg-amber-50 text-[#B7791F] border-amber-200' },
+  scheduled: { label: 'Scheduled', arLabel: 'مجدول', cls: 'bg-blue-50 text-[#1877F2] border-blue-200' },
+  processing: { label: 'Processing', arLabel: 'قيد المعالجة', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+  failed: { label: 'Failed', arLabel: 'تعذر النشر', cls: 'bg-rose-50 text-[#DC2626] border-rose-200' },
 };
 
 export default function SocialPostsPage() {
+  const { isRtl, locale } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -275,20 +278,23 @@ export default function SocialPostsPage() {
       : null;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5 pb-12">
+    <div className="max-w-7xl mx-auto space-y-5 pb-12" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* 1. Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-[22px] font-bold text-[#172B4D] leading-tight">Posts</h1>
+          <h1 className="text-[22px] font-bold text-[#172B4D] leading-tight">{tr('Posts', 'المنشورات')}</h1>
           <p className="text-[12px] text-[#64748B]">
-            Manage, review, and analyze all your social media posts across platforms from one place.
+            {tr(
+              'Manage, review, and analyze all your social media posts across platforms from one place.',
+              'أدر وراجع وحلل جميع منشورات التواصل الاجتماعي عبر المنصات من مكان واحد.',
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-[11px] text-[#64748B] flex items-center gap-1 mr-1">
             <Clock size={12} />
-            Last synced: {data?.last_synced_at ? formatDate(data.last_synced_at) : '—'}
+            {tr('Last synced:', 'آخر مزامنة:')} {data?.last_synced_at ? formatDate(data.last_synced_at, locale) : '—'}
           </span>
 
           <button
@@ -298,7 +304,7 @@ export default function SocialPostsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5EAF0] bg-white hover:bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172B4D] transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
-            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+            <span>{refreshing ? tr('Refreshing...', 'جاري التحديث...') : tr('Refresh', 'تحديث')}</span>
           </button>
 
           <Link
@@ -306,7 +312,7 @@ export default function SocialPostsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] hover:bg-[#14532d] px-4 py-2 text-xs font-semibold text-white transition-colors shadow-xs"
           >
             <Plus size={14} />
-            <span>Create Post</span>
+            <span>{tr('Create post', 'إنشاء منشور')}</span>
           </Link>
         </div>
       </div>
@@ -316,10 +322,10 @@ export default function SocialPostsPage() {
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              { id: 'all', label: 'All Platforms', count: data?.platform_counts.all ?? 0 },
-              { id: 'tiktok', label: 'TikTok', count: data?.platform_counts.tiktok ?? 0 },
-              { id: 'facebook', label: 'Facebook', count: data?.platform_counts.facebook ?? 0 },
-              { id: 'instagram', label: 'Instagram', count: data?.platform_counts.instagram ?? 0 },
+              { id: 'all', label: tr('All platforms', 'كل المنصات'), count: data?.platform_counts.all ?? 0 },
+              { id: 'tiktok', label: tr('TikTok', 'تيك توك'), count: data?.platform_counts.tiktok ?? 0 },
+              { id: 'facebook', label: tr('Facebook', 'فيسبوك'), count: data?.platform_counts.facebook ?? 0 },
+              { id: 'instagram', label: tr('Instagram', 'إنستغرام'), count: data?.platform_counts.instagram ?? 0 },
             ] as const
           ).map((tab) => {
             const active = platform === tab.id;
@@ -351,18 +357,20 @@ export default function SocialPostsPage() {
         </div>
 
         <div className="text-[11px] text-[#64748B]">
-          {visibleAccounts.length} connected account{visibleAccounts.length === 1 ? '' : 's'}
+          {isRtl
+            ? `${visibleAccounts.length} حساب مرتبط`
+            : `${visibleAccounts.length} connected account${visibleAccounts.length === 1 ? '' : 's'}`}
         </div>
       </div>
 
       {/* 3. Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {[
-          { label: 'Total Posts', val: data?.summary.total ?? 0, sub: 'In current scope', icon: Play, box: 'bg-blue-50 text-[#1877F2]' },
-          { label: 'Published', val: data?.summary.published ?? 0, sub: 'Confirmed live', icon: CheckCircle2, box: 'bg-emerald-50 text-[#16865C]' },
-          { label: 'Drafts', val: data?.summary.drafts ?? 0, sub: 'Saved or in inbox', icon: FileText, box: 'bg-amber-50 text-[#B7791F]' },
-          { label: 'Scheduled', val: data?.summary.scheduled ?? 0, sub: 'Planned queue', icon: Calendar, box: 'bg-sky-50 text-[#1877F2]' },
-          { label: 'Failed', val: data?.summary.failed ?? 0, sub: 'Needs attention', icon: AlertCircle, box: 'bg-rose-50 text-[#DC2626]' },
+          { label: tr('Total posts', 'إجمالي المنشورات'), val: data?.summary.total ?? 0, sub: tr('In current scope', 'في النطاق الحالي'), icon: Play, box: 'bg-blue-50 text-[#1877F2]' },
+          { label: tr('Published', 'منشورة'), val: data?.summary.published ?? 0, sub: tr('Confirmed live', 'منشورة ومؤكدة'), icon: CheckCircle2, box: 'bg-emerald-50 text-[#16865C]' },
+          { label: tr('Drafts', 'مسودات'), val: data?.summary.drafts ?? 0, sub: tr('Saved or in inbox', 'محفوظة في المسودات'), icon: FileText, box: 'bg-amber-50 text-[#B7791F]' },
+          { label: tr('Scheduled', 'مجدولة'), val: data?.summary.scheduled ?? 0, sub: tr('Planned queue', 'في قائمة الانتظار'), icon: Calendar, box: 'bg-sky-50 text-[#1877F2]' },
+          { label: tr('Failed', 'تعذر النشر'), val: data?.summary.failed ?? 0, sub: tr('Needs attention', 'تحتاج متابعة'), icon: AlertCircle, box: 'bg-rose-50 text-[#DC2626]' },
         ].map((card) => {
           const Icon = card.icon;
           return (
@@ -396,11 +404,11 @@ export default function SocialPostsPage() {
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: 'all', label: 'All Posts', count: data?.summary.total ?? 0 },
-                { id: 'published', label: 'Published', count: data?.summary.published ?? 0 },
-                { id: 'draft', label: 'Drafts', count: data?.summary.drafts ?? 0 },
-                { id: 'scheduled', label: 'Scheduled', count: data?.summary.scheduled ?? 0 },
-                { id: 'failed', label: 'Failed', count: data?.summary.failed ?? 0 },
+                { id: 'all', label: tr('All posts', 'كل المنشورات'), count: data?.summary.total ?? 0 },
+                { id: 'published', label: tr('Published', 'منشورة'), count: data?.summary.published ?? 0 },
+                { id: 'draft', label: tr('Drafts', 'مسودات'), count: data?.summary.drafts ?? 0 },
+                { id: 'scheduled', label: tr('Scheduled', 'مجدولة'), count: data?.summary.scheduled ?? 0 },
+                { id: 'failed', label: tr('Publishing failed', 'تعذر النشر'), count: data?.summary.failed ?? 0 },
               ] as const
             ).map((tab) => {
               const active = statusFilter === tab.id;
@@ -462,7 +470,7 @@ export default function SocialPostsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by caption or post ID..."
+              placeholder={tr('Search by caption or post ID…', 'نص المنشور أو معرفه…')}
               className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[#E5EAF0] rounded-lg text-[#172B4D] focus:outline-none focus:ring-1 focus:ring-[#166534]"
             />
           </div>
@@ -477,7 +485,7 @@ export default function SocialPostsPage() {
               }}
               className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E5EAF0] rounded-lg text-[#172B4D] font-medium focus:outline-none focus:ring-1 focus:ring-[#166534]"
             >
-              <option value="all">All Connected Accounts</option>
+              <option value="all">{tr('All connected accounts', 'كل الحسابات المرتبطة')}</option>
               {visibleAccounts.map((acc) => (
                 <option key={acc.key} value={acc.key}>
                   @{acc.username} ({acc.platform})
@@ -496,10 +504,10 @@ export default function SocialPostsPage() {
               }}
               className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E5EAF0] rounded-lg text-[#172B4D] font-medium focus:outline-none focus:ring-1 focus:ring-[#166534]"
             >
-              <option value="all">All Dates</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="90d">Last 90 Days</option>
+              <option value="all">{tr('All dates', 'كل التواريخ')}</option>
+              <option value="7d">{tr('Last 7 days', 'آخر 7 أيام')}</option>
+              <option value="30d">{tr('Last 30 days', 'آخر 30 يوماً')}</option>
+              <option value="90d">{tr('Last 90 days', 'آخر 90 يوماً')}</option>
             </select>
           </div>
 
@@ -513,9 +521,9 @@ export default function SocialPostsPage() {
               }}
               className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E5EAF0] rounded-lg text-[#172B4D] font-medium focus:outline-none focus:ring-1 focus:ring-[#166534]"
             >
-              <option value="all">All Sources</option>
-              <option value="throbtech">ThrobTech</option>
-              <option value="platform_api">Platform API</option>
+              <option value="all">{tr('All sources', 'كل المصادر')}</option>
+              <option value="throbtech">{tr('ThrobTech', 'ثروبتك')}</option>
+              <option value="platform_api">{tr('Platform API', 'واجهة المنصة')}</option>
             </select>
           </div>
         </form>
@@ -597,7 +605,7 @@ export default function SocialPostsPage() {
                       <div className="flex items-center justify-between gap-2">
                         <PlatformBadge platform={post.platform} />
                         <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold ${st.cls}`}>
-                          {st.label}
+                          {isRtl ? st.arLabel : st.label}
                         </span>
                       </div>
 
@@ -629,12 +637,12 @@ export default function SocialPostsPage() {
                       </div>
 
                       <p className="text-xs font-semibold text-[#172B4D] line-clamp-2 min-h-[2rem]">
-                        {post.caption || 'No caption provided'}
+                        {post.caption || tr('No caption provided', 'لا يوجد نص للمنشور')}
                       </p>
 
                       <div className="text-[11px] text-[#64748B] space-y-0.5">
                         <p className="truncate font-medium text-[#172B4D]">@{post.account_username}</p>
-                        <p>{formatDate(post.published_at)}</p>
+                        <p>{formatDate(post.published_at, locale)}</p>
                         <p className="text-[10px] text-[#64748B]">{post.source_label}</p>
                       </div>
                     </div>
@@ -665,7 +673,7 @@ export default function SocialPostsPage() {
                           )}
                         </div>
                       ) : (
-                        <p className="text-[10px] text-[#64748B]">Metrics Unavailable</p>
+                        <p className="text-[10px] text-[#64748B]">{tr('Metrics unavailable', 'المؤشرات غير متاحة')}</p>
                       )}
 
                       {/* Card Actions */}
@@ -678,7 +686,7 @@ export default function SocialPostsPage() {
                           }}
                           className="text-[11px] font-semibold text-[#1877F2] hover:underline cursor-pointer"
                         >
-                          View Details
+                          {tr('View details', 'عرض التفاصيل')}
                         </button>
                         <div className="flex items-center gap-1.5">
                           {post.can_edit && post.social_post_id && (

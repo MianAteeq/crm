@@ -34,6 +34,7 @@ import {
 import { CaptionEditorCard } from '../../components/create-post/CaptionEditorCard';
 import { PostSummaryCard } from '../../components/create-post/PostSummaryCard';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 interface AccountPublishResult {
   label: string;
@@ -42,6 +43,8 @@ interface AccountPublishResult {
 }
 
 export default function SocialCreatePostPage() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const editPostId = searchParams.get('edit') || searchParams.get('draft_id');
@@ -663,7 +666,7 @@ export default function SocialCreatePostPage() {
           <section className="rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                3. Photos &amp; Videos
+                {tr('3. Photos & videos', '3. الصور ومقاطع الفيديو')}
               </h2>
               <span className="text-[11px] text-[#64748B]">JPG, PNG, WEBP, GIF, MP4, MOV</span>
             </div>
@@ -674,9 +677,12 @@ export default function SocialCreatePostPage() {
               <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-[#D97706]">
                 <AlertTriangle size={15} className="mt-0.5 shrink-0" />
                 <div>
-                  <p className="font-semibold text-[#172033]">Instagram Media Requirement</p>
+                  <p className="font-semibold text-[#172033]">{tr('Instagram media requirement', 'متطلب وسائط إنستغرام')}</p>
                   <p className="mt-0.5 text-[11px]">
-                    Instagram Graph API requires at least one image or video per post.
+                    {tr(
+                      'Instagram Graph API requires at least one image or video per post.',
+                      'يتطلب إنستغرام وجود صورة واحدة أو مقطع فيديو واحد على الأقل لكل منشور.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -1020,7 +1026,7 @@ export default function SocialCreatePostPage() {
           <section className="rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-2xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                5. Publishing Schedule
+                {tr('5. Publishing schedule', '5. جدولة النشر')}
               </h2>
               <div className="flex items-center gap-1 rounded-md border border-[#E5EAF0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] text-[#64748B]">
                 <Globe size={11} />
@@ -1042,7 +1048,7 @@ export default function SocialCreatePostPage() {
                 }`}
               >
                 <Send size={14} />
-                <span>Publish Immediately</span>
+                <span>{tr('Publish immediately', 'النشر فوراً')}</span>
               </button>
               <button
                 type="button"
@@ -1055,7 +1061,7 @@ export default function SocialCreatePostPage() {
                 }`}
               >
                 <Clock size={14} />
-                <span>Schedule for Later</span>
+                <span>{tr('Schedule for later', 'الجدولة لوقت لاحق')}</span>
               </button>
             </div>
 
@@ -1102,7 +1108,7 @@ export default function SocialCreatePostPage() {
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#E5EAF0] bg-white px-4 text-xs font-semibold text-[#172033] transition hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 <Save size={14} />
-                <span>Save Draft</span>
+                <span>{tr('Save as draft', 'حفظ كمسودة')}</span>
               </button>
 
               <button
@@ -1118,7 +1124,7 @@ export default function SocialCreatePostPage() {
                 ) : (
                   <Send size={15} />
                 )}
-                <span>{isScheduled ? 'Schedule Post' : 'Publish Now'}</span>
+                <span>{isScheduled ? tr('Schedule post', 'جدولة المنشور') : tr('Publish now', 'نشر الآن')}</span>
               </button>
             </div>
           </div>
@@ -1130,7 +1136,7 @@ export default function SocialCreatePostPage() {
             <div className="mb-4 space-y-3">
               <div className="flex items-center gap-1.5">
                 <Eye size={15} className="text-[#059669]" />
-                <span className="text-xs font-semibold text-[#172033]">Live Post Preview</span>
+                <span className="text-xs font-semibold text-[#172033]">{tr('Live post preview', 'معاينة المنشور المباشرة')}</span>
               </div>
 
               <div className="grid grid-cols-3 border-b border-[#E5EAF0]">
@@ -1144,7 +1150,7 @@ export default function SocialCreatePostPage() {
                   }`}
                 >
                   <Facebook size={13} />
-                  <span>Facebook</span>
+                  <span>{tr('Facebook', 'فيسبوك')}</span>
                 </button>
                 <button
                   type="button"
@@ -1156,7 +1162,7 @@ export default function SocialCreatePostPage() {
                   }`}
                 >
                   <Instagram size={13} />
-                  <span>Instagram</span>
+                  <span>{tr('Instagram', 'إنستغرام')}</span>
                 </button>
                 <button
                   type="button"
@@ -1170,7 +1176,7 @@ export default function SocialCreatePostPage() {
                   <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#172033] text-[8px] font-black text-white">
                     TT
                   </span>
-                  <span>TikTok</span>
+                  <span>{tr('TikTok', 'تيك توك')}</span>
                 </button>
               </div>
             </div>

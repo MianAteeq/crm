@@ -1,4 +1,5 @@
 import { ArrowLeft, Calendar, HelpCircle, Loader2, Save, Send } from 'lucide-react';
+import { useI18n } from '../../i18n';
 
 interface CreatePostHeaderProps {
   isScheduled: boolean;
@@ -17,16 +18,19 @@ export function CreatePostHeader({
   onPublish,
   onOpenHelp,
 }: CreatePostHeaderProps) {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
+
   return (
-    <header className="space-y-3">
+    <header className="space-y-3" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-          <ArrowLeft size={13} />
-          <span>Social Media</span>
+          <ArrowLeft size={13} className={isRtl ? 'rotate-180' : ''} />
+          <span>{tr('Social Media', 'وسائل التواصل الاجتماعي')}</span>
           <span>›</span>
-          <span>Posts</span>
+          <span>{tr('Posts', 'المنشورات')}</span>
           <span>›</span>
-          <span className="text-[#172033]">Create Post</span>
+          <span className="text-[#172033]">{tr('Create post', 'إنشاء منشور')}</span>
         </div>
 
         <button
@@ -35,17 +39,20 @@ export function CreatePostHeader({
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-2.5 text-xs font-medium text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#172033]"
         >
           <HelpCircle size={13} />
-          <span>Help</span>
+          <span>{tr('Help', 'مساعدة')}</span>
         </button>
       </div>
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
-            Create &amp; Compose Post
+            {tr('Create post', 'إنشاء منشور')}
           </h1>
           <p className="mt-1 text-[13px] text-[#64748B]">
-            Craft engaging content, choose your channels, and publish or schedule your post.
+            {tr(
+              'Craft engaging content, choose your channels, and publish or schedule your post.',
+              'أنشئ محتوى جذاباً، واختر قنوات النشر، ثم انشره فوراً أو جدوله لوقت لاحق.',
+            )}
           </p>
         </div>
 
@@ -57,7 +64,7 @@ export function CreatePostHeader({
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5EAF0] bg-white px-3.5 text-xs font-semibold text-[#172033] transition hover:bg-[#F8FAFC] disabled:opacity-50"
           >
             <Save size={14} />
-            <span>Save as Draft</span>
+            <span>{tr('Save as draft', 'حفظ كمسودة')}</span>
           </button>
 
           <button
@@ -73,7 +80,7 @@ export function CreatePostHeader({
             ) : (
               <Send size={14} />
             )}
-            <span>{isScheduled ? 'Schedule Post' : 'Publish Now'}</span>
+            <span>{isScheduled ? tr('Schedule post', 'جدولة المنشور') : tr('Publish now', 'نشر الآن')}</span>
           </button>
         </div>
       </div>

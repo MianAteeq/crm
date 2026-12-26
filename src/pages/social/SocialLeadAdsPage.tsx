@@ -39,8 +39,11 @@ import { metaLeadAdsApi } from '../../services/metaLeadAdsApi';
 import { FieldMappingModal } from '../../components/social/FieldMappingModal';
 import { LeadDetailsModal } from '../../components/social/LeadDetailsModal';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 export default function SocialLeadAdsPage() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [syncingPageId, setSyncingPageId] = useState<number | null>(null);
@@ -248,13 +251,13 @@ export default function SocialLeadAdsPage() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Platform Switcher */}
       <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E5EAF0] bg-white p-1.5 w-fit">
         {[
-          { id: 'meta' as const, label: 'Meta (Facebook & Instagram)' },
-          { id: 'snapchat' as const, label: 'Snapchat Lead Ads' },
-          { id: 'tiktok' as const, label: 'TikTok Lead Ads' },
+          { id: 'meta' as const, label: tr('Meta (Facebook and Instagram)', 'Meta (فيسبوك وإنستغرام)') },
+          { id: 'snapchat' as const, label: tr('Snapchat ad forms', 'نماذج إعلانات سناب شات') },
+          { id: 'tiktok' as const, label: tr('TikTok ad forms', 'نماذج إعلانات تيك توك') },
         ].map((p) => (
           <button
             key={p.id}
@@ -286,10 +289,13 @@ export default function SocialLeadAdsPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                Facebook & Instagram Lead Ads
+                {tr('Facebook and Instagram ad forms', 'نماذج إعلانات فيسبوك وإنستغرام')}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                Automatically capture leads submitted via Meta Instant Forms directly into CRM Contacts.
+                {tr(
+                  'Automatically capture leads submitted via Meta Instant Forms directly into CRM Contacts.',
+                  'استقبل العملاء المحتملين المرسلين عبر نماذج Meta الفورية مباشرة إلى جهات الاتصال في النظام.',
+                )}
               </p>
             </div>
           </div>
@@ -301,7 +307,7 @@ export default function SocialLeadAdsPage() {
             onClick={handleRefresh}
             disabled={refreshing}
             className="p-2 text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-2xs cursor-pointer"
-            title="Refresh"
+            title={tr('Refresh', 'تحديث')}
           >
             <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
           </button>
@@ -313,7 +319,7 @@ export default function SocialLeadAdsPage() {
               className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <ShieldAlert size={14} />
-              Upgrade Meta Permissions
+              {tr('Upgrade Meta permissions', 'ترقية صلاحيات Meta')}
             </button>
           )}
 
@@ -325,7 +331,7 @@ export default function SocialLeadAdsPage() {
               className="px-4 py-2 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={syncingPageId !== null ? 'animate-spin' : ''} />
-              {syncingPageId !== null ? 'Syncing Forms...' : 'Sync Meta Forms'}
+              {syncingPageId !== null ? tr('Syncing forms...', 'جاري مزامنة النماذج...') : tr('Sync Meta forms', 'مزامنة نماذج Meta')}
             </button>
           )}
         </div>
@@ -334,41 +340,41 @@ export default function SocialLeadAdsPage() {
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Forms</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Total forms', 'إجمالي النماذج')}</p>
           <p className="text-xl font-extrabold text-slate-900 mt-1">{metrics?.total_forms || forms.length}</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">Discovered forms</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{tr('Discovered forms', 'النماذج المكتشفة')}</p>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Active Sync</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Active sync', 'المزامنة النشطة')}</p>
           <p className="text-xl font-extrabold text-emerald-700 mt-1">{metrics?.active_forms || 0}</p>
-          <p className="text-[11px] text-emerald-600 mt-0.5">Live webhooks enabled</p>
+          <p className="text-[11px] text-emerald-600 mt-0.5">{tr('Live webhooks enabled', 'ربط فوري مفعل')}</p>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Leads</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Total leads', 'إجمالي العملاء المحتملين')}</p>
           <p className="text-xl font-extrabold text-slate-900 mt-1">{metrics?.total_leads || 0}</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">From Meta Ads</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{tr('From Meta Ads', 'من إعلانات Meta')}</p>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Synced to CRM</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Synced to CRM', 'متزامن مع النظام')}</p>
           <p className="text-xl font-extrabold text-[#166534] mt-1">{metrics?.synced_leads || 0}</p>
-          <p className="text-[11px] text-emerald-600 mt-0.5">Contacts created/updated</p>
+          <p className="text-[11px] text-emerald-600 mt-0.5">{tr('Contacts created/updated', 'جهات اتصال تم إنشاؤها/تحديثها')}</p>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Failed / Attention</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Failed / Attention', 'تعذر / يحتاج متابعة')}</p>
           <p className={`text-xl font-extrabold mt-1 ${metrics?.failed_leads ? 'text-rose-600' : 'text-slate-400'}`}>
             {metrics?.failed_leads || 0}
           </p>
-          <p className="text-[11px] text-slate-400 mt-0.5">Requires retry</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{tr('Requires retry', 'يتطلب إعادة المحاولة')}</p>
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Success Rate</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Success rate', 'نسبة النجاح')}</p>
           <p className="text-xl font-extrabold text-slate-900 mt-1">{metrics?.sync_success_rate ?? 100}%</p>
-          <p className="text-[11px] text-emerald-600 mt-0.5">Webhook health</p>
+          <p className="text-[11px] text-emerald-600 mt-0.5">{tr('Webhook health', 'حالة الربط الفوري')}</p>
         </div>
       </div>
 
@@ -378,9 +384,12 @@ export default function SocialLeadAdsPage() {
           <div className="flex items-center gap-3">
             <AlertCircle size={20} className="text-amber-600 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-amber-900">No Facebook Pages Connected</p>
+              <p className="text-xs font-bold text-amber-900">{tr('No Facebook pages connected', 'لا توجد صفحات فيسبوك مرتبطة')}</p>
               <p className="text-[11px] text-amber-700">
-                Connect your Facebook Page in the Social Accounts section to capture and sync Meta Lead Ads forms.
+                {tr(
+                  'Connect your Facebook Page in the Social Accounts section to capture and sync Meta Lead Ads forms.',
+                  'اربط صفحة فيسبوك من قسم حسابات التواصل الاجتماعي لاستقبال ومزامنة نماذج إعلانات Meta.',
+                )}
               </p>
             </div>
           </div>
@@ -388,7 +397,7 @@ export default function SocialLeadAdsPage() {
             href="/social-planner/accounts"
             className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shrink-0 transition-colors"
           >
-            Connect Page
+            {tr('Connect a page', 'ربط صفحة')}
           </a>
         </div>
       ) : needsPermissionUpgrade ? (
@@ -396,9 +405,12 @@ export default function SocialLeadAdsPage() {
           <div className="flex items-center gap-3">
             <ShieldAlert size={20} className="text-blue-600 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-blue-900">Additional Meta Permissions Needed: `leads_retrieval`</p>
+              <p className="text-xs font-bold text-blue-900">{tr('Additional Meta permissions needed: leads_retrieval', 'صلاحية Meta إضافية مطلوبة: leads_retrieval')}</p>
               <p className="text-[11px] text-blue-700">
-                To automatically download submitted form answers from Meta Ads, please reauthorize your Meta connection with Lead Retrieval privileges.
+                {tr(
+                  'To automatically download submitted form answers from Meta Ads, please reauthorize your Meta connection with Lead Retrieval privileges.',
+                  'لتنزيل ردود النماذج المرسلة من إعلانات Meta تلقائياً، يرجى إعادة تفويض ربط Meta بصلاحيات سحب العملاء المحتملين.',
+                )}
               </p>
             </div>
           </div>
@@ -408,7 +420,7 @@ export default function SocialLeadAdsPage() {
             className="px-3.5 py-1.5 bg-[#1877F2] hover:bg-[#166fe5] text-white rounded-lg text-xs font-bold shrink-0 transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
           >
             <Facebook size={14} />
-            Authorize Lead Retrieval
+            {tr('Authorize lead retrieval', 'تفويض سحب العملاء المحتملين')}
           </button>
         </div>
       ) : (
@@ -416,15 +428,17 @@ export default function SocialLeadAdsPage() {
           <div className="flex items-center gap-2.5">
             <ShieldCheck size={18} className="text-[#166534]" />
             <span className="font-semibold text-emerald-950">
-              Meta Lead Ads Webhook Engine Ready
+              {tr('Meta Lead Ads webhook engine ready', 'محرك استقبال إعلانات Meta جاهز')}
             </span>
             <span className="text-slate-400">•</span>
             <span className="text-slate-600">
-              {readyFbAccounts.length} Facebook Page(s) ready for real-time lead capture.
+              {isRtl
+                ? `${readyFbAccounts.length} صفحة فيسبوك جاهزة لاستقبال العملاء المحتملين فوراً.`
+                : `${readyFbAccounts.length} Facebook Page(s) ready for real-time lead capture.`}
             </span>
           </div>
           <span className="text-[11px] font-bold text-[#166534] bg-emerald-100/70 px-2 py-0.5 rounded-full border border-emerald-200">
-            Webhook Active
+            {tr('Webhook active', 'الربط الفوري نشط')}
           </span>
         </div>
       )}
@@ -439,7 +453,7 @@ export default function SocialLeadAdsPage() {
               activeTab === 'forms' ? 'text-[#166534]' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            Ad forms ({forms.length})
+            {tr('Ad forms', 'نماذج الإعلانات')} ({forms.length})
             {activeTab === 'forms' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#166534] rounded-full" />
             )}
@@ -452,7 +466,7 @@ export default function SocialLeadAdsPage() {
               activeTab === 'submissions' ? 'text-[#166534]' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            Form submission audit log ({metrics?.total_leads || submissions.length})
+            {tr('Form submission audit log', 'سجل تدقيق عمليات إرسال النماذج')} ({metrics?.total_leads || submissions.length})
             {activeTab === 'submissions' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#166534] rounded-full" />
             )}
@@ -482,7 +496,7 @@ export default function SocialLeadAdsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search forms or leads…"
+              placeholder={tr('Search forms or leads…', 'البحث عن نموذج أو عميل محتمل…')}
               className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#166534] w-52 transition-all"
             />
           </div>
@@ -495,9 +509,16 @@ export default function SocialLeadAdsPage() {
           {filteredForms.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
               <Layers size={36} className="mx-auto text-slate-300 mb-3" />
-              <h3 className="text-sm font-bold text-slate-800">No Lead Ads Forms Found</h3>
+              <h3 className="text-sm font-bold text-slate-800">
+                {searchQuery.trim()
+                  ? tr('No forms match your search. Try another search term.', 'ما فيه نماذج تطابق بحثك. تقدر تجرب كلمة ثانية.')
+                  : tr('No ad forms yet.', 'ما فيه نماذج إعلانات حاليا.')}
+              </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-4">
-                Click "Sync Meta Forms" to fetch active lead generation forms from your connected Facebook Pages and Instagram accounts.
+                {tr(
+                  'Click "Sync Meta forms" to fetch active lead generation forms from your connected Facebook Pages and Instagram accounts.',
+                  'اضغط على "مزامنة نماذج Meta" لجلب نماذج جمع العملاء المحتملين النشطة من صفحات فيسبوك وحسابات إنستغرام المرتبطة.',
+                )}
               </p>
               {accounts.length > 0 && (
                 <button
@@ -507,7 +528,7 @@ export default function SocialLeadAdsPage() {
                   className="px-4 py-2 bg-[#166534] text-white rounded-xl text-xs font-bold shadow-xs hover:bg-[#14532d] transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <RefreshCw size={13} className={syncingPageId !== null ? 'animate-spin' : ''} />
-                  Fetch Forms Now
+                  {tr('Fetch forms now', 'جلب النماذج الآن')}
                 </button>
               )}
             </div>

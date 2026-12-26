@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AtSign, Hash, Loader2, Smile, Sparkles } from 'lucide-react';
+import { useI18n } from '../../i18n';
 
 const EMOJIS = ['🚀', '✨', '🔥', '💡', '📣', '✅', '❤️', '👏', '🎯', '📈', '💬', '🎉'];
 
@@ -49,6 +50,8 @@ export function CaptionEditorCard({
   onQuickRewrite,
   onOpenCopilot,
 }: CaptionEditorCardProps) {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const safeCaption = typeof caption === 'string' ? caption : String(caption ?? '');
   const trimmedCaption = safeCaption.trim();
@@ -63,21 +66,21 @@ export function CaptionEditorCard({
   }, [emojiOpen]);
 
   const actions: { id: QuickAction; label: string }[] = [
-    { id: 'shorter', label: 'Make Shorter' },
-    { id: 'longer', label: 'Make Longer' },
-    { id: 'professional', label: 'Professional' },
-    { id: 'engaging', label: 'More Engaging' },
-    { id: 'cta', label: 'Stronger CTA' },
-    { id: 'fix_grammar', label: 'Fix Grammar' },
-    { id: 'rewrite', label: 'Rewrite' },
+    { id: 'shorter', label: tr('Make shorter', 'تقصير النص') },
+    { id: 'longer', label: tr('Make longer', 'تطويل النص') },
+    { id: 'professional', label: tr('Professional', 'أسلوب رسمي') },
+    { id: 'engaging', label: tr('More engaging', 'أسلوب تفاعلي') },
+    { id: 'cta', label: tr('Stronger CTA', 'دعوة أقوى للإجراء') },
+    { id: 'fix_grammar', label: tr('Fix grammar', 'تصحيح القواعد') },
+    { id: 'rewrite', label: tr('Rewrite', 'إعادة الصياغة') },
   ];
 
   const activeLimitLabel = hasTikTok
-    ? 'TikTok limit: 2,200'
+    ? tr('TikTok limit: 2,200', 'الحد الأقصى لتيك توك: 2,200')
     : hasInstagram
-      ? 'Instagram limit: 2,200'
+      ? tr('Instagram limit: 2,200', 'الحد الأقصى لإنستغرام: 2,200')
       : hasFacebook
-        ? 'Facebook limit: 63,206'
+        ? tr('Facebook limit: 63,206', 'الحد الأقصى لفيسبوك: 63,206')
         : null;
 
   return (
@@ -85,7 +88,7 @@ export function CaptionEditorCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            2. Caption &amp; Content
+            {tr('2. Caption & content', '2. النص والمحتوى')}
           </h2>
           <button
             type="button"
@@ -94,7 +97,7 @@ export function CaptionEditorCard({
             className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#059669] px-2.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
           >
             <Sparkles size={12} />
-            <span>AI Copilot</span>
+            <span>{tr('AI Copilot', 'المساعد الذكي')}</span>
           </button>
         </div>
 
@@ -116,7 +119,10 @@ export function CaptionEditorCard({
           value={caption}
           onChange={(e) => onChangeCaption(e.target.value)}
           disabled={submitting}
-          placeholder="Write your post caption, add hashtags (#growth #launch), or use AI Copilot to draft copy…"
+          placeholder={tr(
+            'Write your post caption, add hashtags (#growth #launch), or use AI Copilot to draft copy…',
+            'اكتب نص المنشور، وأضف الوسوم (#نمو #إطلاق)، أو استخدم المساعد الذكي لصياغة المحتوى…',
+          )}
           className={`w-full resize-y rounded-xl border p-3.5 text-[13.5px] leading-relaxed text-[#172033] placeholder:text-[#64748B] outline-none transition focus:ring-2 ${
             isOverCharLimit
               ? 'border-[#DC2626] bg-red-50/20 focus:ring-red-200'
@@ -204,7 +210,7 @@ export function CaptionEditorCard({
           onClick={onToggleFirstComment}
           className="text-xs font-semibold text-[#059669] hover:underline"
         >
-          {isFirstCommentOpen ? 'Hide First Comment' : '+ Automated First Comment'}
+          {isFirstCommentOpen ? tr('Hide first comment', 'إخفاء التعليق الأول') : tr('+ Automated first comment', '+ تعليق أول تلقائي')}
         </button>
       </div>
 
@@ -212,8 +218,8 @@ export function CaptionEditorCard({
         <div className="space-y-1.5 rounded-xl border border-dashed border-[#E5EAF0] bg-[#F8FAFC] p-3">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-[#172033]">
-              Automated First Comment{' '}
-              <span className="font-normal text-[#64748B]">(Facebook &amp; Instagram)</span>
+              {tr('Automated first comment', 'التعليق الأول التلقائي')}{' '}
+              <span className="font-normal text-[#64748B]">({tr('Facebook & Instagram', 'فيسبوك وإنستغرام')})</span>
             </label>
             <span className="font-mono text-[11px] text-[#64748B]">{firstComment.length} / 500</span>
           </div>

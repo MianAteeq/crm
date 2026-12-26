@@ -22,8 +22,11 @@ import { pageBuilderApi } from '../../services/pageBuilderApi';
 import { BuilderForm, FormType } from '../../types/pageBuilder';
 import { toast } from '../../components/ui/Toast';
 import { EmbedModal } from '../../components/pageBuilder/EmbedModal';
+import { useI18n } from '../../i18n';
 
 export default function FormsListPage() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const [forms, setForms] = useState<BuilderForm[]>([]);
   const [loading, setLoading] = useState(true);
@@ -142,16 +145,19 @@ export default function FormsListPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
             <ClipboardList size={24} className="text-[#166534]" />
-            <span>Forms and surveys</span>
+            <span>{tr('Forms and surveys', 'النماذج والاستبيانات')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Create high-converting lead forms, multi-step inquiries, and customer feedback surveys.
+            {tr(
+              'Create high-converting lead forms, multi-step inquiries, and customer feedback surveys.',
+              'أنشئ نماذج جمع عملاء عالية التحويل واستفسارات متعددة الخطوات واستبيانات آراء العملاء.',
+            )}
           </p>
         </div>
 
@@ -161,7 +167,7 @@ export default function FormsListPage() {
           className="px-4 py-2.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer self-start sm:self-auto"
         >
           <Plus size={16} />
-          <span>New form or survey</span>
+          <span>{tr('New form or survey', 'نموذج أو استبيان جديد')}</span>
         </button>
       </div>
 
@@ -171,7 +177,7 @@ export default function FormsListPage() {
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by form or survey title or the last part of the URL…"
+            placeholder={tr('Search by form or survey title or the last part of the URL…', 'عنوان النموذج أو الاستبيان أو الجزء الأخير من الرابط…')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534] focus:bg-white"
@@ -182,9 +188,9 @@ export default function FormsListPage() {
           {/* Type Filter */}
           <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
             {[
-              { id: 'all', label: 'All types' },
-              { id: 'lead_form', label: 'Lead capture forms' },
-              { id: 'survey', label: 'Surveys' },
+              { id: 'all', label: tr('All types', 'كل الأنواع') },
+              { id: 'lead_form', label: tr('Lead capture forms', 'نماذج جذب العملاء المحتملين') },
+              { id: 'survey', label: tr('Surveys', 'استبيانات') },
             ].map((t) => (
               <button
                 key={t.id}
@@ -203,18 +209,22 @@ export default function FormsListPage() {
 
           {/* Status Filter */}
           <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
-            {['all', 'published', 'draft'].map((s) => (
+            {[
+              { id: 'all', label: tr('All statuses', 'كل الحالات') },
+              { id: 'published', label: tr('Published', 'منشورة') },
+              { id: 'draft', label: tr('Draft', 'مسودة') },
+            ].map((s) => (
               <button
-                key={s}
+                key={s.id}
                 type="button"
-                onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
-                  statusFilter === s
+                onClick={() => setStatusFilter(s.id)}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  statusFilter === s.id
                     ? 'bg-white text-[#166534] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {s}
+                {s.label}
               </button>
             ))}
           </div>
@@ -224,7 +234,7 @@ export default function FormsListPage() {
             onClick={fetchForms}
             disabled={loading}
             className="p-2 text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all cursor-pointer"
-            title="Refresh"
+            title={tr('Refresh', 'تحديث')}
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -236,21 +246,21 @@ export default function FormsListPage() {
         {loading ? (
           <div className="p-12 text-center text-slate-400 space-y-2">
             <RefreshCw size={24} className="animate-spin text-[#166534] mx-auto" />
-            <p className="text-xs font-semibold">Loading forms and surveys...</p>
+            <p className="text-xs font-semibold">{tr('Loading forms and surveys...', 'جاري تحميل النماذج والاستبيانات...')}</p>
           </div>
         ) : forms.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Form Title & Slug</th>
-                  <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-center">Structure</th>
-                  <th className="py-3 px-4 text-center">Submissions</th>
-                  <th className="py-3 px-4">CRM Auto-Tags</th>
-                  <th className="py-3 px-4">Last Updated</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{tr('Form title & slug', 'عنوان النموذج والرابط')}</th>
+                  <th className="py-3 px-4">{tr('Type', 'النوع')}</th>
+                  <th className="py-3 px-4">{tr('Status', 'الحالة')}</th>
+                  <th className="py-3 px-4 text-center">{tr('Structure', 'الهيكل')}</th>
+                  <th className="py-3 px-4 text-center">{tr('Submissions', 'الردود')}</th>
+                  <th className="py-3 px-4">{tr('CRM auto-tags', 'الوسوم التلقائية')}</th>
+                  <th className="py-3 px-4">{tr('Last updated', 'آخر تحديث')}</th>
+                  <th className="py-3 px-4 text-right">{tr('Actions', 'الإجراءات')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -406,9 +416,12 @@ export default function FormsListPage() {
         ) : (
           <div className="p-12 text-center space-y-3">
             <ClipboardList size={32} className="text-slate-300 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-700">No forms or surveys found</h3>
+            <h3 className="text-sm font-bold text-slate-700">{tr('No forms or surveys found', 'لم يتم العثور على نماذج أو استبيانات')}</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Build your first lead generation form or customer satisfaction survey with automatic CRM sync.
+              {tr(
+                'Build your first lead generation form or customer satisfaction survey with automatic CRM sync.',
+                'أنشئ أول نموذج لجمع العملاء المحتملين أو استبيان رضا العملاء مع مزامنة تلقائية للنظام.',
+              )}
             </p>
             <button
               type="button"
@@ -416,7 +429,7 @@ export default function FormsListPage() {
               className="px-4 py-2 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} />
-              <span>Create Form / Survey</span>
+              <span>{tr('New form or survey', 'نموذج أو استبيان جديد')}</span>
             </button>
           </div>
         )}

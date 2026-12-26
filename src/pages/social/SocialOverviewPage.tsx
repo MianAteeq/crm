@@ -27,8 +27,11 @@ import {
   SocialComment,
 } from '../../types/socialPlanner';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 export default function SocialOverviewPage() {
+  const { isRtl, locale } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [accounts, setAccounts] = useState<SocialAccount[]>([]);
@@ -59,7 +62,7 @@ export default function SocialOverviewPage() {
       }
     } catch (err) {
       console.error('Error fetching overview data:', err);
-      toast.error('Failed to load some social media planner data');
+      toast.error(tr('Failed to load some social media planner data', 'تعذر تحميل بعض بيانات منظم التواصل الاجتماعي'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -78,17 +81,17 @@ export default function SocialOverviewPage() {
   const handlePublishNow = async (postId: number) => {
     try {
       await socialPlannerApi.publishNow(postId);
-      toast.success('Post queued for immediate publishing');
+      toast.success(tr('Post queued for immediate publishing', 'تمت إضافة المنشور للنشر الفوري'));
       fetchData();
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Publishing failed');
+      toast.error(err.response?.data?.message || tr('Publishing failed', 'تعذر النشر'));
     }
   };
 
   const formatDateTime = (dateStr?: string | null) => {
-    if (!dateStr) return 'N/A';
+    if (!dateStr) return tr('N/A', 'غير متوفر');
     const d = new Date(dateStr);
-    return d.toLocaleString(undefined, {
+    return d.toLocaleString(locale, {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -103,23 +106,26 @@ export default function SocialOverviewPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-3">
         <Loader2 size={36} className="animate-spin text-[#166534]" />
-        <p className="text-xs font-semibold text-slate-500">Loading Social Media Planner...</p>
+        <p className="text-xs font-semibold text-slate-500">{tr('Loading social media overview...', 'جاري تحميل ملخص حسابات التواصل...')}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#12263A] via-[#164430] to-[#166534] rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-white/90 text-[11px] font-semibold tracking-wide">
             <Share2 size={13} />
-            <span>Facebook & Instagram Planner</span>
+            <span>{tr('Facebook & Instagram planner', 'منظم فيسبوك وإنستغرام')}</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Social media overview</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Social media overview', 'ملخص حسابات التواصل')}</h1>
           <p className="text-xs text-white/80 max-w-xl">
-            Schedule, manage, and analyze your Facebook Pages and Instagram Professional accounts in one unified command center.
+            {tr(
+              'Schedule, manage, and analyze your Facebook Pages and Instagram Professional accounts in one unified command center.',
+              'جدوِل وأدر وحلل صفحات فيسبوك وحسابات إنستغرام الاحترافية من مكان واحد.',
+            )}
           </p>
         </div>
 
@@ -129,7 +135,7 @@ export default function SocialOverviewPage() {
             onClick={handleRefresh}
             disabled={refreshing}
             className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
-            title="Refresh"
+            title={tr('Refresh', 'تحديث')}
           >
             <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
           </button>
@@ -138,7 +144,7 @@ export default function SocialOverviewPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#166534] hover:bg-emerald-50 rounded-xl font-bold text-xs shadow-sm transition-all cursor-pointer active:scale-95"
           >
             <Plus size={16} strokeWidth={2.5} />
-            Create Post
+            {tr('Create post', 'إنشاء منشور')}
           </Link>
         </div>
       </div>
@@ -148,15 +154,15 @@ export default function SocialOverviewPage() {
         {/* Connected Accounts */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Connected Accounts</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Connected accounts', 'الحسابات المرتبطة')}</p>
             <h3 className="text-2xl font-black text-slate-800 mt-1">{accounts.length}</h3>
             <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500">
               <span className="flex items-center gap-1">
-                <Facebook size={11} className="text-[#1877F2]" /> {fbCount} Pages
+                <Facebook size={11} className="text-[#1877F2]" /> {fbCount} {tr('Pages', 'صفحات')}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <Instagram size={11} className="text-[#E4405F]" /> {igCount} IG
+                <Instagram size={11} className="text-[#E4405F]" /> {igCount} {tr('IG', 'إنستغرام')}
               </span>
             </div>
           </div>
@@ -168,9 +174,9 @@ export default function SocialOverviewPage() {
         {/* Scheduled Posts */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Scheduled Posts</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Scheduled posts', 'المنشورات المجدولة')}</p>
             <h3 className="text-2xl font-black text-slate-800 mt-1">{upcomingPosts.length}</h3>
-            <p className="text-[11px] text-slate-500 mt-1">In upcoming queue</p>
+            <p className="text-[11px] text-slate-500 mt-1">{tr('In upcoming queue', 'في قائمة الانتظار القادمة')}</p>
           </div>
           <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#166534] flex items-center justify-center">
             <Clock size={20} />
@@ -180,16 +186,16 @@ export default function SocialOverviewPage() {
         {/* Total Reach */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Reach (30d)</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Total reach (30d)', 'إجمالي الوصول (30 يوماً)')}</p>
             <h3 className="text-2xl font-black text-slate-800 mt-1">
               {analytics?.kpis?.total_reach != null
                 ? analytics.kpis.total_reach.toLocaleString()
-                : '12,450*'}
+                : '0'}
             </h3>
             <p className="text-[11px] text-slate-500 mt-1">
               {analytics?.kpis?.total_impressions != null
-                ? `${analytics.kpis.total_impressions.toLocaleString()} impressions`
-                : 'Estimated impressions'}
+                ? `${analytics.kpis.total_impressions.toLocaleString()} ${tr('impressions', 'ظهور')}`
+                : tr('No impressions yet', 'لا يوجد ظهور بعد')}
             </p>
           </div>
           <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -200,7 +206,7 @@ export default function SocialOverviewPage() {
         {/* Total Engagement */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Engagement (30d)</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Engagement (30d)', 'التفاعل (30 يوماً)')}</p>
             <h3 className="text-2xl font-black text-slate-800 mt-1">
               {analytics?.kpis
                 ? (
@@ -211,7 +217,7 @@ export default function SocialOverviewPage() {
                 : '0'}
             </h3>
             <p className="text-[11px] text-slate-500 mt-1">
-              {analytics?.kpis?.total_comments || 0} comments • {analytics?.kpis?.total_likes || 0} likes
+              {analytics?.kpis?.total_comments || 0} {tr('comments', 'تعليقات')} • {analytics?.kpis?.total_likes || 0} {tr('likes', 'إعجابات')}
             </p>
           </div>
           <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -231,30 +237,33 @@ export default function SocialOverviewPage() {
                   <Calendar size={16} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-800">Upcoming Scheduled Posts</h2>
-                  <p className="text-[11px] text-slate-400">Posts waiting in the queue to be published</p>
+                  <h2 className="text-sm font-bold text-slate-800">{tr('Upcoming posts', 'المنشورات المجدولة')}</h2>
+                  <p className="text-[11px] text-slate-400">{tr('Posts waiting in the queue to be published', 'منشورات في قائمة الانتظار للنشر')}</p>
                 </div>
               </div>
               <Link
                 to="/social-planner/calendar"
                 className="text-xs font-semibold text-[#166534] hover:underline flex items-center gap-1"
               >
-                View Full Calendar <ArrowRight size={13} />
+                {tr('View content calendar', 'عرض تقويم المحتوى')} <ArrowRight size={13} className={isRtl ? 'rotate-180' : ''} />
               </Link>
             </div>
 
             {upcomingPosts.length === 0 ? (
               <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
                 <Clock size={28} className="text-slate-300 mx-auto mb-2" />
-                <p className="text-xs font-bold text-slate-700">No scheduled posts yet</p>
+                <p className="text-xs font-bold text-slate-700">{tr('No scheduled posts yet', 'لا توجد منشورات مجدولة حتى الآن')}</p>
                 <p className="text-[11px] text-slate-400 max-w-xs mx-auto mt-0.5 mb-3">
-                  Plan ahead by drafting and scheduling posts to publish automatically at high-engagement hours.
+                  {tr(
+                    'Plan ahead by drafting and scheduling posts to publish automatically at high-engagement hours.',
+                    'خطط مسبقاً بكتابة وجدولة المنشورات ليتم نشرها تلقائياً في أوقات التفاعل العالي.',
+                  )}
                 </p>
                 <Link
                   to="/social-planner/create"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-[#166534] hover:bg-[#14532d] rounded-xl transition-all shadow-xs"
                 >
-                  <Plus size={14} /> Schedule First Post
+                  <Plus size={14} /> {tr('Schedule your first post', 'جدولة أول منشور')}
                 </Link>
               </div>
             ) : (
@@ -275,14 +284,14 @@ export default function SocialOverviewPage() {
                             />
                           )
                         ) : (
-                          <span className="text-[10px] font-bold text-slate-400">TEXT</span>
+                          <span className="text-[10px] font-bold text-slate-400">{tr('TEXT', 'نص')}</span>
                         )}
                       </div>
 
                       {/* Content & Platforms */}
                       <div className="min-w-0">
                         <p className="text-xs text-slate-800 line-clamp-2 font-medium">
-                          {post.content || <span className="italic text-slate-400">No caption</span>}
+                          {post.content || <span className="italic text-slate-400">{tr('No caption', 'بدون نص')}</span>}
                         </p>
                         <div className="flex items-center gap-2 mt-2 flex-wrap">
                           <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-medium">
@@ -314,9 +323,9 @@ export default function SocialOverviewPage() {
                         type="button"
                         onClick={() => handlePublishNow(post.id)}
                         className="px-2.5 py-1 text-[11px] font-bold text-white bg-[#166534] hover:bg-[#14532d] rounded-lg transition-all shadow-xs cursor-pointer"
-                        title="Publish immediately without waiting for schedule"
+                        title={tr('Publish immediately without waiting for schedule', 'نشر فوري دون انتظار الموعد المجدول')}
                       >
-                        Publish Now
+                        {tr('Publish now', 'نشر الآن')}
                       </button>
                     </div>
                   </div>
@@ -331,27 +340,27 @@ export default function SocialOverviewPage() {
           {/* Connected Accounts Status */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold text-slate-800">Connected Accounts</h2>
+              <h2 className="text-sm font-bold text-slate-800">{tr('Connected accounts', 'الحسابات المرتبطة')}</h2>
               <Link
                 to="/social-planner/accounts"
                 className="text-xs font-semibold text-[#166534] hover:underline"
               >
-                Manage
+                {tr('Manage accounts', 'إدارة الحسابات')}
               </Link>
             </div>
 
             {accounts.length === 0 ? (
               <div className="text-center py-6 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
                 <Users size={24} className="text-slate-300 mx-auto mb-1.5" />
-                <p className="text-xs font-bold text-slate-700">No Accounts Connected</p>
+                <p className="text-xs font-bold text-slate-700">{tr('No accounts connected', 'لا توجد حسابات مرتبطة')}</p>
                 <p className="text-[11px] text-slate-400 mt-0.5 mb-2.5">
-                  Link your Meta Page or Instagram business profile.
+                  {tr('Link your Meta Page or Instagram business profile.', 'اربط صفحة Meta أو حساب إنستغرام للأعمال.')}
                 </p>
                 <Link
                   to="/social-planner/accounts"
                   className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-[#166534] hover:bg-[#14532d] rounded-xl"
                 >
-                  <Plus size={13} /> Connect Meta
+                  <Plus size={13} /> {tr('Connect a Meta account', 'ربط حساب Meta')}
                 </Link>
               </div>
             ) : (
@@ -399,7 +408,7 @@ export default function SocialOverviewPage() {
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span className="text-[10px] font-bold text-emerald-700">Active</span>
+                        <span className="text-[10px] font-bold text-emerald-700">{tr('Active', 'نشط')}</span>
                       </div>
                     </div>
                   );
@@ -413,21 +422,21 @@ export default function SocialOverviewPage() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <MessageSquare size={16} className="text-[#166534]" />
-                <h2 className="text-sm font-bold text-slate-800">Unanswered Comments</h2>
+                <h2 className="text-sm font-bold text-slate-800">{tr('Comments awaiting a reply', 'تعليقات بانتظار الرد')}</h2>
               </div>
               <Link
                 to="/social-planner/inbox"
                 className="text-xs font-semibold text-[#166534] hover:underline"
               >
-                Go to Inbox
+                {tr('Open conversations', 'فتح المحادثات')}
               </Link>
             </div>
 
             {recentComments.length === 0 ? (
               <div className="text-center py-6 text-slate-400">
                 <CheckCircle2 size={24} className="text-emerald-500 mx-auto mb-1" />
-                <p className="text-xs font-semibold text-slate-700">All comments handled</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Your social inbox is up to date.</p>
+                <p className="text-xs font-semibold text-slate-700">{tr('All comments handled', 'تم الرد على جميع التعليقات')}</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">{tr('Your social inbox is up to date.', 'صندوق التواصل الاجتماعي محدّث بالكامل.')}</p>
               </div>
             ) : (
               <div className="space-y-2.5">

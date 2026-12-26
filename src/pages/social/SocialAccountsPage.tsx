@@ -22,6 +22,7 @@ import { apiClient } from '../../services/apiClient';
 import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { tiktokBusinessApi } from '../../services/tiktokBusinessApi';
 import { SocialAccount } from '../../types/socialPlanner';
+import { useI18n } from '../../i18n';
 
 interface UnifiedAccountCard {
   uid: string;
@@ -82,6 +83,8 @@ function PlatformBadge({ platform }: { platform: UnifiedAccountCard['platform'] 
 }
 
 export default function SocialAccountsPage() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const [metaAccounts, setMetaAccounts] = useState<SocialAccount[]>([]);
   const [tiktokAccounts, setTiktokAccounts] = useState<any[]>([]);
   const [snapchatAccounts, setSnapchatAccounts] = useState<any[]>([]);
@@ -247,11 +250,11 @@ export default function SocialAccountsPage() {
       list.push({
         uid: `snap-${acc.id}`,
         platform: 'snapchat',
-        platformLabel: 'Snapchat',
-        name: acc.name || 'Snapchat',
-        handle: acc.organization_name || acc.account_id || 'Snapchat Business',
+        platformLabel: tr('Snapchat', 'سناب شات'),
+        name: acc.name || tr('Snapchat', 'سناب شات'),
+        handle: acc.organization_name || acc.account_id || tr('Snapchat Business', 'سناب شات للأعمال'),
         active: isOk,
-        statusLabel: isOk ? 'Connected' : expired ? 'Expired' : 'Needs Attention',
+        statusLabel: isOk ? tr('Connected', 'متصل') : expired ? tr('Expired', 'منتهي الصلاحية') : tr('Needs attention', 'يحتاج متابعة'),
         rawId: acc.id,
       });
     }
@@ -262,12 +265,12 @@ export default function SocialAccountsPage() {
       list.push({
         uid: `tt-${acc.id}`,
         platform: 'tiktok_business',
-        platformLabel: 'TikTok Business',
-        name: acc.name || 'TikTok Business',
+        platformLabel: tr('TikTok business account', 'حساب تيك توك للأعمال'),
+        name: acc.name || tr('TikTok business account', 'حساب تيك توك للأعمال'),
         handle: acc.username ? `@${acc.username}` : acc.account_id,
         avatarUrl: acc.avatar_url,
         active: isOk,
-        statusLabel: isOk ? 'Connected' : expired ? 'Expired' : 'Needs Attention',
+        statusLabel: isOk ? tr('Connected', 'متصل') : expired ? tr('Expired', 'منتهي الصلاحية') : tr('Needs attention', 'يحتاج متابعة'),
         rawId: acc.id,
       });
     }
@@ -278,19 +281,19 @@ export default function SocialAccountsPage() {
       list.push({
         uid: `meta-${acc.id}`,
         platform: acc.platform === 'instagram' ? 'instagram' : 'facebook',
-        platformLabel: acc.platform === 'instagram' ? 'Instagram Professional' : 'Facebook Page',
+        platformLabel: acc.platform === 'instagram' ? tr('Instagram Professional', 'إنستغرام الاحترافي') : tr('Facebook Page', 'صفحة فيسبوك'),
         name: acc.name,
         handle: acc.username ? `@${acc.username}` : acc.category || acc.name,
         avatarUrl: acc.profile_picture_url,
         active: isOk,
-        statusLabel: isOk ? 'Connected' : expired ? 'Expired' : 'Inactive',
+        statusLabel: isOk ? tr('Connected', 'متصل') : expired ? tr('Expired', 'منتهي الصلاحية') : tr('Inactive', 'غير نشط'),
         rawId: acc.id,
         metaAccount: acc,
       });
     }
 
     return list;
-  }, [snapchatAccounts, tiktokAccounts, metaAccounts]);
+  }, [snapchatAccounts, tiktokAccounts, metaAccounts, isRtl]);
 
   const filteredAccounts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -427,14 +430,14 @@ export default function SocialAccountsPage() {
   };
 
   const availablePlatforms = [
-    { id: 'facebook' as const, label: 'Facebook Page', enabled: true },
-    { id: 'instagram' as const, label: 'Instagram Professional', enabled: true },
-    { id: 'tiktok_business' as const, label: 'TikTok Business', enabled: tiktokEnabled },
-    { id: 'snapchat' as const, label: 'Snapchat', enabled: snapchatEnabled },
+    { id: 'facebook' as const, label: tr('Facebook Page', 'صفحة فيسبوك'), enabled: true },
+    { id: 'instagram' as const, label: tr('Instagram Professional', 'إنستغرام الاحترافي'), enabled: true },
+    { id: 'tiktok_business' as const, label: tr('TikTok business account', 'حساب تيك توك للأعمال'), enabled: tiktokEnabled },
+    { id: 'snapchat' as const, label: tr('Snapchat', 'سناب شات'), enabled: snapchatEnabled },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 pb-12">
+    <div className="mx-auto max-w-6xl space-y-5 pb-12" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
@@ -443,10 +446,13 @@ export default function SocialAccountsPage() {
           </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-[#172033]">
-              Connected social accounts
+              {tr('Connected social accounts', 'حسابات التواصل المرتبطة')}
             </h1>
             <p className="mt-0.5 text-xs text-[#64748B]">
-              Manage and connect your social media accounts to enable publishing, automation, and analytics.
+              {tr(
+                'Manage and connect your social media accounts to enable publishing, automation, and analytics.',
+                'أدر واربط حسابات التواصل الاجتماعي لتفعيل النشر والأتمتة والتحليلات.',
+              )}
             </p>
           </div>
         </div>
@@ -457,7 +463,7 @@ export default function SocialAccountsPage() {
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#059669] px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
         >
           <Plus size={14} />
-          <span>Connect Account</span>
+          <span>{tr('Connect account', 'ربط حساب')}</span>
         </button>
       </header>
 
@@ -471,7 +477,7 @@ export default function SocialAccountsPage() {
             <div className="text-xl font-semibold leading-tight text-[#172033] tabular-nums">
               {unifiedAccounts.length}
             </div>
-            <div className="text-xs font-medium text-[#64748B]">Connected Accounts</div>
+            <div className="text-xs font-medium text-[#64748B]">{tr('Connected accounts', 'الحسابات المرتبطة')}</div>
           </div>
         </div>
 
@@ -483,7 +489,7 @@ export default function SocialAccountsPage() {
             <div className="text-xl font-semibold leading-tight text-[#172033] tabular-nums">
               {activeCount}
             </div>
-            <div className="text-xs font-medium text-[#64748B]">Active</div>
+            <div className="text-xs font-medium text-[#64748B]">{tr('Active', 'نشطة')}</div>
           </div>
         </div>
 
@@ -495,7 +501,7 @@ export default function SocialAccountsPage() {
             <div className="text-xl font-semibold leading-tight text-[#172033] tabular-nums">
               {availablePlatforms.filter((p) => p.enabled).length}
             </div>
-            <div className="text-xs font-medium text-[#64748B]">Platforms Available</div>
+            <div className="text-xs font-medium text-[#64748B]">{tr('Platforms available', 'المنصات المتاحة')}</div>
           </div>
         </div>
       </section>
@@ -507,7 +513,7 @@ export default function SocialAccountsPage() {
             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-[#059669]">
               <Link2 size={14} />
             </div>
-            <h2 className="text-sm font-semibold text-[#172033]">Connected Accounts</h2>
+            <h2 className="text-sm font-semibold text-[#172033]">{tr('Connected accounts', 'الحسابات المرتبطة')}</h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -516,7 +522,7 @@ export default function SocialAccountsPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search accounts…"
+                placeholder={tr('Search accounts…', 'البحث عن حساب…')}
                 className="h-8 w-52 rounded-lg border border-[#E5EAF0] bg-white pl-8 pr-2.5 text-xs text-[#172033] outline-none focus:border-[#059669]"
               />
             </div>
@@ -525,7 +531,7 @@ export default function SocialAccountsPage() {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                title="Grid view"
+                title={tr('Grid view', 'عرض شبكي')}
                 className={`rounded-md p-1.5 transition ${
                   viewMode === 'grid' ? 'bg-emerald-50 text-[#059669]' : 'text-[#64748B] hover:text-[#172033]'
                 }`}
@@ -535,7 +541,7 @@ export default function SocialAccountsPage() {
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                title="List view"
+                title={tr('List view', 'عرض كقائمة')}
                 className={`rounded-md p-1.5 transition ${
                   viewMode === 'list' ? 'bg-emerald-50 text-[#059669]' : 'text-[#64748B] hover:text-[#172033]'
                 }`}
@@ -549,14 +555,14 @@ export default function SocialAccountsPage() {
         {loading ? (
           <div className="flex items-center justify-center py-10 text-xs text-[#64748B]">
             <Loader2 size={16} className="mr-2 animate-spin text-[#059669]" />
-            Loading connected accounts…
+            {tr('Loading connected accounts…', 'جاري تحميل الحسابات المرتبطة…')}
           </div>
         ) : filteredAccounts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#E5EAF0] bg-[#F8FAFC] py-10 text-center">
             <p className="text-xs font-medium text-[#64748B]">
               {unifiedAccounts.length === 0
-                ? 'No social accounts connected yet. Choose a platform below to connect your first account.'
-                : 'No connected accounts match your search.'}
+                ? tr('No social accounts connected yet. Choose a platform below to connect your first account.', 'لا توجد حسابات تواصل مرتبطة بعد. اختر منصة أدناه لربط حسابك الأول.')
+                : tr('No connected accounts match your search.', 'لا توجد حسابات مرتبطة تطابق بحثك.')}
             </p>
           </div>
         ) : (
@@ -621,7 +627,7 @@ export default function SocialAccountsPage() {
                             className="flex w-full items-center gap-2 px-3 py-2 text-left text-[#172033] hover:bg-[#F8FAFC]"
                           >
                             <RefreshCw size={12} />
-                            <span>Refresh Status</span>
+                            <span>{tr('Refresh status', 'تحديث الحالة')}</span>
                           </button>
                           <button
                             type="button"
@@ -632,7 +638,7 @@ export default function SocialAccountsPage() {
                             className="flex w-full items-center gap-2 px-3 py-2 text-left text-[#172033] hover:bg-[#F8FAFC]"
                           >
                             <Link2 size={12} />
-                            <span>Reconnect</span>
+                            <span>{tr('Reconnect', 'إعادة الربط')}</span>
                           </button>
                           <button
                             type="button"
@@ -643,7 +649,7 @@ export default function SocialAccountsPage() {
                             className="flex w-full items-center gap-2 px-3 py-2 text-left text-[#DC2626] hover:bg-red-50"
                           >
                             <Trash2 size={12} />
-                            <span>Disconnect</span>
+                            <span>{tr('Disconnect', 'إلغاء الربط')}</span>
                           </button>
                         </div>
                       )}
@@ -666,9 +672,9 @@ export default function SocialAccountsPage() {
             <Layers size={15} />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#172033]">Available Platforms</h2>
+            <h2 className="text-sm font-semibold text-[#172033]">{tr('Available platforms', 'المنصات المتاحة')}</h2>
             <p className="mt-0.5 text-xs text-[#64748B]">
-              Connect more platforms to manage your presence from one place.
+              {tr('Connect more platforms to manage your presence from one place.', 'اربط المزيد من المنصات لإدارة حضورك من مكان واحد.')}
             </p>
           </div>
         </div>
@@ -697,7 +703,7 @@ export default function SocialAccountsPage() {
                   ) : (
                     <Link2 size={12} className="text-[#059669]" />
                   )}
-                  <span>{plat.enabled ? 'Connect' : 'Not Configured'}</span>
+                  <span>{plat.enabled ? tr('Connect', 'ربط') : tr('Not configured', 'غير مهيأ')}</span>
                 </button>
               </div>
             );
@@ -709,11 +715,11 @@ export default function SocialAccountsPage() {
       {disconnectTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[1px]">
           <div className="w-full max-w-sm space-y-3 rounded-xl border border-[#E5EAF0] bg-white p-5 shadow-xl">
-            <h3 className="text-[15px] font-semibold text-[#172033]">Disconnect Account?</h3>
+            <h3 className="text-[15px] font-semibold text-[#172033]">{tr('Disconnect account?', 'إلغاء ربط الحساب؟')}</h3>
             <p className="text-xs leading-relaxed text-[#64748B]">
-              Are you sure you want to disconnect{' '}
-              <strong className="text-[#172033]">{disconnectTarget.name}</strong>? Scheduled posts
-              or automated syncs for this account will stop until reconnected.
+              {tr('Are you sure you want to disconnect', 'هل أنت متأكد من رغبتك في إلغاء ربط')}{' '}
+              <strong className="text-[#172033]">{disconnectTarget.name}</strong>؟{' '}
+              {tr('Scheduled posts or automated syncs for this account will stop until reconnected.', 'ستتوقف المنشورات المجدولة والمزامنة التلقائية لهذا الحساب حتى تتم إعادة ربطه.')}
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -721,7 +727,7 @@ export default function SocialAccountsPage() {
                 onClick={() => setDisconnectTarget(null)}
                 className="h-8 rounded-lg border border-[#E5EAF0] px-3 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC]"
               >
-                Cancel
+                {tr('Cancel', 'إلغاء')}
               </button>
               <button
                 type="button"

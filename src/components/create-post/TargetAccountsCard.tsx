@@ -8,6 +8,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { SocialAccount } from '../../types/socialPlanner';
+import { useI18n } from '../../i18n';
 
 export interface TikTokPostingAccountItem {
   id: number;
@@ -107,10 +108,13 @@ export function TargetAccountsCard({
     }
   };
 
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
+
   const platforms = [
-    { id: 'facebook' as const, label: 'Facebook', count: fbAccounts.length },
-    { id: 'instagram' as const, label: 'Instagram', count: igAccounts.length },
-    { id: 'tiktok' as const, label: 'TikTok', count: ttTotalCount },
+    { id: 'facebook' as const, label: tr('Facebook', 'فيسبوك'), count: fbAccounts.length },
+    { id: 'instagram' as const, label: tr('Instagram', 'إنستغرام'), count: igAccounts.length },
+    { id: 'tiktok' as const, label: tr('TikTok', 'تيك توك'), count: ttTotalCount },
   ];
 
   return (
@@ -118,16 +122,16 @@ export function TargetAccountsCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            1. Target Accounts
+            {tr('1. Choose accounts', '1. اختيار حسابات النشر')}
           </h2>
           <p className="mt-0.5 text-xs text-[#64748B]">
-            Select one or more connected accounts to publish this post.
+            {tr('Select one or more connected accounts to publish this post.', 'اختر حساباً واحداً أو أكثر لنشر هذا المنشور.')}
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
           <span className="rounded-md border border-[#E5EAF0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-semibold text-[#172033]">
-            {totalSelected} selected
+            {isRtl ? `${totalSelected} محدد` : `${totalSelected} selected`}
           </span>
           {(accounts.length > 0 || ttTotalCount > 0) && (
             <>
@@ -137,7 +141,7 @@ export function TargetAccountsCard({
                 onClick={handleSelectAll}
                 className="font-semibold text-[#059669] hover:underline disabled:opacity-50"
               >
-                Select All
+                {tr('Select all', 'تحديد الكل')}
               </button>
               {totalSelected > 0 && (
                 <button
@@ -146,7 +150,7 @@ export function TargetAccountsCard({
                   onClick={handleClear}
                   className="font-medium text-[#64748B] hover:text-[#172033] disabled:opacity-50"
                 >
-                  Clear
+                  {tr('Clear', 'مسح')}
                 </button>
               )}
             </>

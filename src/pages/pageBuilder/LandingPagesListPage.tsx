@@ -23,8 +23,11 @@ import { toast } from '../../components/ui/Toast';
 import { EmbedModal } from '../../components/pageBuilder/EmbedModal';
 import { TemplateModal } from '../../components/pageBuilder/TemplateModal';
 import { Sparkles } from 'lucide-react';
+import { useI18n } from '../../i18n';
 
 export default function LandingPagesListPage() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const [pages, setPages] = useState<BuilderPage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,16 +135,19 @@ export default function LandingPagesListPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
             <Layout size={24} className="text-[#166534]" />
-            <span>Landing pages</span>
+            <span>{tr('Landing pages', 'صفحات الهبوط')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Create, publish, and manage conversion-focused landing pages and micro-sites.
+            {tr(
+              'Create, publish, and manage conversion-focused landing pages and micro-sites.',
+              'أنشئ وانشر وأدر صفحات الهبوط والمواقع المصغرة عالية التحويل.',
+            )}
           </p>
         </div>
 
@@ -152,7 +158,7 @@ export default function LandingPagesListPage() {
             className="px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
           >
             <Sparkles size={16} className="text-amber-500" />
-            <span>Ready-made templates</span>
+            <span>{tr('Ready-made templates', 'قوالب جاهزة')}</span>
           </button>
           <button
             type="button"
@@ -160,7 +166,7 @@ export default function LandingPagesListPage() {
             className="px-4 py-2.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus size={16} />
-            <span>Start with a blank page</span>
+            <span>{tr('Start with a blank page', 'صفحة جديدة بدون قالب')}</span>
           </button>
         </div>
       </div>
@@ -171,7 +177,7 @@ export default function LandingPagesListPage() {
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by page title or the last part of the URL…"
+            placeholder={tr('Search by page title or the last part of the URL…', 'عنوان الصفحة أو الجزء الأخير من الرابط…')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534] focus:bg-white"
@@ -181,18 +187,22 @@ export default function LandingPagesListPage() {
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
           {/* Status Tabs */}
           <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
-            {['all', 'published', 'draft'].map((s) => (
+            {[
+              { id: 'all', label: tr('All', 'الكل') },
+              { id: 'published', label: tr('Published', 'منشورة') },
+              { id: 'draft', label: tr('Draft', 'مسودة') },
+            ].map((s) => (
               <button
-                key={s}
+                key={s.id}
                 type="button"
-                onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
-                  statusFilter === s
+                onClick={() => setStatusFilter(s.id)}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  statusFilter === s.id
                     ? 'bg-white text-[#166534] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {s}
+                {s.label}
               </button>
             ))}
           </div>
@@ -202,7 +212,7 @@ export default function LandingPagesListPage() {
             onClick={fetchPages}
             disabled={loading}
             className="p-2 text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all cursor-pointer"
-            title="Refresh"
+            title={tr('Refresh', 'تحديث')}
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -214,21 +224,21 @@ export default function LandingPagesListPage() {
         {loading ? (
           <div className="p-12 text-center text-slate-400 space-y-2">
             <RefreshCw size={24} className="animate-spin text-[#166534] mx-auto" />
-            <p className="text-xs font-semibold">Loading landing pages...</p>
+            <p className="text-xs font-semibold">{tr('Loading landing pages...', 'جاري تحميل صفحات الهبوط...')}</p>
           </div>
         ) : pages.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Page Title & Slug</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-center">Sections</th>
-                  <th className="py-3 px-4 text-center">Views</th>
-                  <th className="py-3 px-4 text-center">Leads</th>
-                  <th className="py-3 px-4">Last Updated</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{tr('Page title & slug', 'عنوان الصفحة والرابط')}</th>
+                  <th className="py-3 px-4">{tr('Category', 'الفئة')}</th>
+                  <th className="py-3 px-4">{tr('Status', 'الحالة')}</th>
+                  <th className="py-3 px-4 text-center">{tr('Sections', 'الأقسام')}</th>
+                  <th className="py-3 px-4 text-center">{tr('Views', 'المشاهدات')}</th>
+                  <th className="py-3 px-4 text-center">{tr('Leads', 'العملاء المحتملون')}</th>
+                  <th className="py-3 px-4">{tr('Last updated', 'آخر تحديث')}</th>
+                  <th className="py-3 px-4 text-right">{tr('Actions', 'الإجراءات')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -352,9 +362,12 @@ export default function LandingPagesListPage() {
         ) : (
           <div className="p-12 text-center space-y-3">
             <Layout size={32} className="text-slate-300 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-700">No landing pages found</h3>
+            <h3 className="text-sm font-bold text-slate-700">{tr('No landing pages found', 'لم يتم العثور على صفحات هبوط')}</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Get started by creating your first page with our section builder and responsive templates.
+              {tr(
+                'Get started by creating your first page with our section builder and responsive templates.',
+                'ابدأ بإنشاء أول صفحة هبوط باستخدام منشئ الأقسام والقوالب المتجاوبة.',
+              )}
             </p>
             <button
               type="button"
@@ -362,7 +375,7 @@ export default function LandingPagesListPage() {
               className="px-4 py-2 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} />
-              <span>Create Landing Page</span>
+              <span>{tr('Create landing page', 'إنشاء صفحة هبوط')}</span>
             </button>
           </div>
         )}

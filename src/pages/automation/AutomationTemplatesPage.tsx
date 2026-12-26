@@ -39,9 +39,139 @@ interface TemplateItem {
   supports_isolated_test?: boolean;
 }
 
+const CATEGORY_AR: Record<string, string> = {
+  'welcome and onboarding': 'الترحيب والتأهيل الأولي',
+  'lead qualification': 'تأهيل العملاء المحتملين',
+  'lead nurturing': 'رعاية العملاء المحتملين',
+  'appointment confirmation': 'تأكيد المواعيد',
+  'appointment reminder': 'تذكير المواعيد',
+  'missed appointment follow-up': 'متابعة المواعيد الفائتة',
+  'review request': 'طلب تقييم',
+  'payment reminder': 'تذكير بالدفع',
+  'abandoned checkout': 'السلات المتروكة',
+  'out-of-office response': 'الرد خارج أوقات العمل',
+  'faq chatbot': 'روبوت الأسئلة الشائعة',
+  'customer reactivation': 'إعادة تنشيط العملاء',
+  'staff assignment': 'توزيع المهام على الفريق',
+  'human-agent handoff': 'التحويل إلى موظف',
+  'reminder': 'تذكير',
+};
+
+const TEMPLATE_AR: Record<string, { name: string; description: string }> = {
+  'lead nurturing': {
+    name: 'رعاية العملاء المحتملين',
+    description: 'سلسلة رسائل واتساب متعددة الخطوات لتعريف العملاء المحتملين بخدماتك خلال 3 أيام.',
+  },
+  'lead qualification': {
+    name: 'تأهيل العملاء المحتملين',
+    description: 'تأهيل العملاء المحتملين الواردين باستخدام أزرار تفاعلية وتوجيه المؤهلين منهم.',
+  },
+  'welcome and onboarding': {
+    name: 'الترحيب والتأهيل الأولي',
+    description: 'ترحيب فوري بجهات الاتصال الجديدة على واتساب مع قائمة تفاعلية.',
+  },
+  'missed appointment follow-up': {
+    name: 'متابعة المواعيد الفائتة',
+    description: 'إعادة التواصل مع العملاء المتغيبين برسالة واتساب ودية ورابط إعادة الجدولة.',
+  },
+  'appointment reminder': {
+    name: 'تذكير الموعد',
+    description: 'إرسال تذكير تلقائي عبر واتساب قبل الموعد المحدد بساعتين.',
+  },
+  'appointment confirmation': {
+    name: 'تأكيد الموعد',
+    description: 'إرسال تأكيد فوري للموعد عبر واتساب مع الموقع والتفاصيل في التقويم.',
+  },
+  'review request': {
+    name: 'طلب تقييم',
+    description: 'طلب تقييم العميل على Google أو Trustpilot بعد 24 ساعة من إتمام الخدمة.',
+  },
+  'payment reminder': {
+    name: 'تذكير بالدفع',
+    description: 'إرسال تذكير لطيف بالفاتورة عبر واتساب مع رابط دفع مباشر.',
+  },
+  'abandoned checkout': {
+    name: 'استرداد السلات المتروكة',
+    description: 'استرداد السلات المتروكة عبر رابط تتبع وخصم حصري على واتساب.',
+  },
+  'out-of-office response': {
+    name: 'الرد خارج أوقات العمل',
+    description: 'إرسال إشعار تلقائي عند مراسلة العملاء خارج ساعات العمل الرسمية.',
+  },
+  'faq chatbot': {
+    name: 'روبوت الأسئلة الشائعة',
+    description: 'الإجابة تلقائياً عبر واتساب عن الأسئلة الشائعة حول الأسعار والمواعيد والموقع.',
+  },
+  'customer reactivation': {
+    name: 'إعادة تنشيط العملاء',
+    description: 'إعادة التفاعل مع العملاء غير النشطين الذين لم يتواصلوا منذ 45 يوماً.',
+  },
+  'staff assignment': {
+    name: 'توزيع المهام على الفريق',
+    description: 'توزيع العملاء المحتملين المهمين على ممثلي المبيعات بالتناوب أو حسب المنطقة.',
+  },
+  'human-agent handoff': {
+    name: 'التحويل إلى موظف',
+    description: 'نقل المحادثة بسلاسة من الرد الآلي إلى موظف خدمة العملاء عند طلب الدعم البشري.',
+  },
+};
+
+const STEP_AR: Record<string, string> = {
+  'Form Submitted': 'إرسال النموذج',
+  'Send WhatsApp Brochure': 'إرسال كتيب التعريف عبر واتساب',
+  'Wait 24 Hours': 'انتظار 24 ساعة',
+  'Keyword Match "Interested"': 'مطابقة كلمة "مهتم"',
+  'Send Qualification Template': 'إرسال قالب التأهيل',
+  'Wait for Response': 'انتظار رد العميل',
+  'Receive Inbound WhatsApp Opt-in': 'استلام موافقة العميل عبر واتساب',
+  'Send WhatsApp Welcome Message': 'إرسال رسالة الترحيب عبر واتساب',
+  'Wait 5 Minutes': 'انتظار 5 دقائق',
+  'No Show Status Detected': 'رصد حالة عدم الحضور',
+  'Send Reschedule Offer Template': 'إرسال قالب عرض إعادة الجدولة',
+  'Tag Contact "Reschedule Pending"': 'إضافة وسم "بانتظار إعادة الجدولة"',
+  'Time Reached': 'حلول وقت التذكير',
+  'Send WhatsApp Reminder with Confirmation Buttons': 'إرسال تذكير واتساب بأزرار التأكيد',
+  'Record Confirmation': 'تسجيل التأكيد',
+  'Booking Confirmed': 'تأكيد الحجز',
+  'Send WhatsApp Confirmation Template': 'إرسال قالب تأكيد الموعد',
+  'Tag Contact "Booked"': 'إضافة وسم "تم الحجز"',
+  'Service Done': 'إتمام الخدمة',
+  'Send Review Request Template': 'إرسال قالب طلب التقييم',
+  'Due in 24 Hours': 'يستحق خلال 24 ساعة',
+  'Send WhatsApp Payment Reminder': 'إرسال تذكير الدفع عبر واتساب',
+  'Wait for Payment Webhook': 'انتظار تأكيد الدفع',
+  'Cart Abandoned': 'ترك السلة',
+  'Wait 30 Minutes': 'انتظار 30 دقيقة',
+  'Send WhatsApp Recovery Template with Cart Link': 'إرسال قالب استرداد السلة مع الرابط',
+  'Evaluate Business Hours Condition': 'التحقق من ساعات العمل',
+  'Outside Hours: Send Automated Notice': 'خارج الدوام: إرسال إشعار تلقائي',
+  'Tag "Pending Morning Follow-up"': 'إضافة وسم "بانتظار متابعة الصباح"',
+  'Keyword Match': 'مطابقة الكلمة المفتاحية',
+  'Branch by Inquiry Type': 'التفريع حسب نوع الاستفسار',
+  'Send Automated Answer': 'إرسال إجابة تلقائية',
+  'Inactivity Triggered': 'تفعيل عدم النشاط',
+  'Send "We Miss You" WhatsApp Template': 'إرسال قالب "نفتقدك" عبر واتساب',
+  'Route Reply to Priority Queue': 'تحويل الرد لقائمة الأولوية',
+  'Lead Received': 'استلام عميل محتمل',
+  'Assign Responsible Staff Member': 'تعيين الموظف المسؤول',
+  'Send Internal WhatsApp Notification': 'إرسال تنبيه داخلي عبر واتساب',
+  'Handoff Triggered': 'تفعيل التحويل لموظف',
+  'Assign Contact to Support Agent': 'إسناد جهة الاتصال لموظف الدعم',
+  'Send "Connecting you to an agent" Notice': 'إرسال إشعار "جاري تحويلك لأحد الموظفين"',
+};
+
 export default function AutomationTemplatesPage() {
   const navigate = useNavigate();
   const { isRtl } = useI18n();
+
+  const translateCategory = (cat: string) =>
+    isRtl ? (CATEGORY_AR[cat.trim().toLowerCase()] || cat) : cat;
+  const translateName = (item: TemplateItem) =>
+    isRtl ? (TEMPLATE_AR[item.name.trim().toLowerCase()]?.name || item.name) : item.name;
+  const translateDescription = (item: TemplateItem) =>
+    isRtl ? (TEMPLATE_AR[item.name.trim().toLowerCase()]?.description || item.description) : item.description;
+  const translateStep = (step: string) =>
+    isRtl ? (STEP_AR[step.trim()] || step) : step;
 
   const [templates, setTemplates] = useState<TemplateItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -85,18 +215,23 @@ export default function AutomationTemplatesPage() {
 
   const filteredTemplates = useMemo(() => {
     return templates.filter(t => {
+      const q = search.toLowerCase();
+      const locName = translateName(t).toLowerCase();
+      const locDesc = translateDescription(t).toLowerCase();
       const matchesSearch = !search.trim() || 
-        t.name.toLowerCase().includes(search.toLowerCase()) || 
-        t.description.toLowerCase().includes(search.toLowerCase());
+        t.name.toLowerCase().includes(q) || 
+        t.description.toLowerCase().includes(q) ||
+        locName.includes(q) ||
+        locDesc.includes(q);
       
       const matchesCategory = selectedCategory === 'all' || t.category === selectedCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [templates, search, selectedCategory]);
+  }, [templates, search, selectedCategory, isRtl]);
 
   const handleOpenPreview = (item: TemplateItem) => {
     setSelectedTemplate(item);
-    setDraftName(item.name);
+    setDraftName(translateName(item));
     setSimulationLog(null);
   };
 
@@ -214,7 +349,7 @@ export default function AutomationTemplatesPage() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 )}
               >
-                {cat}
+                {translateCategory(cat)}
               </button>
             ))}
           </div>
@@ -242,7 +377,7 @@ export default function AutomationTemplatesPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200/80">
-                    {item.category}
+                    {translateCategory(item.category)}
                   </span>
                   <div className="w-6 h-6 rounded-lg bg-emerald-50 text-[#166534] flex items-center justify-center">
                     <Send size={12} />
@@ -251,10 +386,10 @@ export default function AutomationTemplatesPage() {
 
                 <div>
                   <h3 className="text-sm font-bold text-[#12263A] group-hover:text-[#166534] transition-colors">
-                    {item.name}
+                    {translateName(item)}
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">
-                    {item.description}
+                    {translateDescription(item)}
                   </p>
                 </div>
 
@@ -267,7 +402,7 @@ export default function AutomationTemplatesPage() {
                     {item.preview.steps.slice(0, 3).map((st, i) => (
                       <div key={i} className="flex items-center gap-1.5 text-[11px] text-slate-600 font-medium truncate">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#166534]" />
-                        <span className="truncate">{st}</span>
+                        <span className="truncate">{translateStep(st)}</span>
                       </div>
                     ))}
                     {item.preview.steps.length > 3 && (
@@ -316,11 +451,11 @@ export default function AutomationTemplatesPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">
-                      {selectedTemplate.category}
+                      {translateCategory(selectedTemplate.category)}
                     </span>
-                    <h2 className="text-base font-bold text-[#12263A]">{selectedTemplate.name}</h2>
+                    <h2 className="text-base font-bold text-[#12263A]">{translateName(selectedTemplate)}</h2>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">{selectedTemplate.description}</p>
+                  <p className="text-xs text-slate-500 mt-1">{translateDescription(selectedTemplate)}</p>
                 </div>
                 <button onClick={() => setSelectedTemplate(null)} className="text-slate-400 hover:text-slate-600">
                   <X size={18} />
@@ -336,7 +471,7 @@ export default function AutomationTemplatesPage() {
                   {selectedTemplate.preview.steps.map((st, i) => (
                     <span key={i} className="flex items-center gap-2">
                       <span className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#12263A]">
-                        {st}
+                        {translateStep(st)}
                       </span>
                       {i < selectedTemplate.preview.steps.length - 1 && (
                         <span className="text-slate-400">→</span>

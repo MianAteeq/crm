@@ -20,8 +20,11 @@ import {
 import { pageBuilderApi } from '../../services/pageBuilderApi';
 import { DashboardMetrics, BuilderPage, BuilderForm } from '../../types/pageBuilder';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 export default function PageBuilderDashboard() {
+  const { isRtl, locale } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +38,7 @@ export default function PageBuilderDashboard() {
       }
     } catch (err: any) {
       console.error('Failed to load builder metrics:', err);
-      toast.error('Failed to load dashboard metrics');
+      toast.error(tr('Failed to load dashboard metrics', 'تعذر تحميل مؤشرات اللوحة'));
     } finally {
       setLoading(false);
     }
@@ -47,41 +50,41 @@ export default function PageBuilderDashboard() {
 
   const kpis = [
     {
-      label: 'Landing Pages',
+      label: tr('Landing pages', 'صفحات الهبوط'),
       value: metrics?.total_pages ?? 0,
-      sub: `${metrics?.published_pages ?? 0} published`,
+      sub: `${metrics?.published_pages ?? 0} ${tr('published', 'منشورة')}`,
       icon: Layout,
       color: 'text-indigo-600',
       bgColor: 'bg-indigo-50 border-indigo-100',
     },
     {
-      label: 'Forms & Surveys',
+      label: tr('Forms and surveys', 'النماذج والاستبيانات'),
       value: metrics?.total_forms ?? 0,
-      sub: `${metrics?.published_forms ?? 0} published`,
+      sub: `${metrics?.published_forms ?? 0} ${tr('published', 'منشور')}`,
       icon: ClipboardList,
       color: 'text-emerald-700',
       bgColor: 'bg-emerald-50 border-emerald-100',
     },
     {
-      label: 'Total Submissions',
+      label: tr('Total submissions', 'إجمالي الردود'),
       value: metrics?.total_submissions ?? 0,
-      sub: 'All-time responses',
+      sub: tr('All-time responses', 'جميع الردود المسجلة'),
       icon: FileText,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50 border-blue-100',
     },
     {
-      label: 'Leads Generated',
+      label: tr('Leads generated', 'العملاء المحتملون'),
       value: metrics?.leads_generated ?? 0,
-      sub: 'Synced to CRM Contacts',
+      sub: tr('Synced to CRM Contacts', 'متزامن مع جهات الاتصال'),
       icon: Users,
       color: 'text-[#166534]',
       bgColor: 'bg-emerald-50 border-emerald-200',
     },
     {
-      label: 'Avg Conversion',
+      label: tr('Avg conversion', 'معدل التحويل'),
       value: `${metrics?.conversion_rate ?? 0}%`,
-      sub: `${metrics?.total_views ?? 0} page views`,
+      sub: `${metrics?.total_views ?? 0} ${tr('page views', 'مشاهدة للصفحات')}`,
       icon: TrendingUp,
       color: 'text-purple-600',
       bgColor: 'bg-purple-50 border-purple-100',
@@ -89,7 +92,7 @@ export default function PageBuilderDashboard() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
@@ -99,10 +102,13 @@ export default function PageBuilderDashboard() {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
-                Page and form builder
+                {tr('Page and form builder', 'منشئ الصفحات والنماذج')}
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Build high-converting landing pages, lead capture forms, and surveys with automatic CRM lead sync.
+                {tr(
+                  'Build high-converting landing pages, lead capture forms, and surveys with automatic CRM lead sync.',
+                  'أنشئ صفحات هبوط ونماذج جمع عملاء واستبيانات عالية التحويل مع مزامنة تلقائية لجهات الاتصال.',
+                )}
               </p>
             </div>
           </div>
@@ -115,7 +121,7 @@ export default function PageBuilderDashboard() {
             onClick={fetchMetrics}
             disabled={loading}
             className="p-2.5 text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all cursor-pointer"
-            title="Refresh metrics"
+            title={tr('Refresh metrics', 'تحديث المؤشرات')}
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -126,7 +132,7 @@ export default function PageBuilderDashboard() {
             className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
           >
             <Plus size={15} className="text-[#166534]" />
-            <span>New form or survey</span>
+            <span>{tr('New form or survey', 'نموذج أو استبيان جديد')}</span>
           </button>
 
           <button
@@ -135,7 +141,7 @@ export default function PageBuilderDashboard() {
             className="px-4 py-2.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus size={15} />
-            <span>Create landing page</span>
+            <span>{tr('Create landing page', 'إنشاء صفحة هبوط')}</span>
           </button>
         </div>
       </div>
@@ -173,15 +179,15 @@ export default function PageBuilderDashboard() {
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Layout size={18} className="text-[#166534]" />
-              <h2 className="text-sm font-bold text-slate-800">Recent Landing Pages</h2>
+              <h2 className="text-sm font-bold text-slate-800">{tr('Recent landing pages', 'أحدث صفحات الهبوط')}</h2>
             </div>
             <button
               type="button"
               onClick={() => navigate('/page-builder/pages')}
               className="text-xs font-bold text-[#166534] hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <span>View All Pages</span>
-              <ArrowRight size={13} />
+              <span>{tr('View all pages', 'عرض كل الصفحات')}</span>
+              <ArrowRight size={13} className={isRtl ? 'rotate-180' : ''} />
             </button>
           </div>
 
@@ -199,17 +205,17 @@ export default function PageBuilderDashboard() {
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}
                       >
-                        {p.status}
+                        {p.status === 'published' ? tr('Published', 'منشورة') : tr('Draft', 'مسودة')}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-1">
                       <span>/{p.slug}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
-                        <Eye size={11} /> {p.view_count || 0} views
+                        <Eye size={11} /> {p.view_count || 0} {tr('views', 'مشاهدة')}
                       </span>
                       <span>•</span>
-                      <span>{p.submission_count || 0} leads</span>
+                      <span>{p.submission_count || 0} {tr('leads', 'عميل محتمل')}</span>
                     </div>
                   </div>
 
@@ -219,7 +225,7 @@ export default function PageBuilderDashboard() {
                       target="_blank"
                       rel="noreferrer"
                       className="p-1.5 text-slate-400 hover:text-slate-700 bg-white border border-slate-200 rounded-lg shadow-2xs hover:bg-slate-50 transition-colors"
-                      title="Preview Public Page"
+                      title={tr('Preview public page', 'معاينة الصفحة العامة')}
                     >
                       <ExternalLink size={13} />
                     </a>
@@ -228,7 +234,7 @@ export default function PageBuilderDashboard() {
                       onClick={() => navigate(`/page-builder/pages/edit/${p.id}`)}
                       className="px-3 py-1.5 text-xs font-bold text-[#166534] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer"
                     >
-                      Edit Page
+                      {tr('Edit page', 'تعديل الصفحة')}
                     </button>
                   </div>
                 </div>
@@ -239,9 +245,9 @@ export default function PageBuilderDashboard() {
                   <Layout size={24} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-700">No landing pages created yet</p>
+                  <p className="text-xs font-bold text-slate-700">{tr('No landing pages created yet', 'لم يتم إنشاء صفحات هبوط حتى الآن')}</p>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Build your first high-converting page using drag-and-drop sections.
+                    {tr('Build your first high-converting page using drag-and-drop sections.', 'أنشئ أول صفحة هبوط عالية التحويل باستخدام أقسام السحب والإفلات.')}
                   </p>
                 </div>
                 <button
@@ -250,7 +256,7 @@ export default function PageBuilderDashboard() {
                   className="px-4 py-2 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <Plus size={14} />
-                  <span>Create Landing Page</span>
+                  <span>{tr('Create landing page', 'إنشاء صفحة هبوط')}</span>
                 </button>
               </div>
             )}
@@ -262,15 +268,15 @@ export default function PageBuilderDashboard() {
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Users size={18} className="text-[#166534]" />
-              <h2 className="text-sm font-bold text-slate-800">Recent Leads & Submissions</h2>
+              <h2 className="text-sm font-bold text-slate-800">{tr('Recent leads and form submissions', 'أحدث العملاء المحتملين وردود النماذج')}</h2>
             </div>
             <button
               type="button"
               onClick={() => navigate('/page-builder/submissions')}
               className="text-xs font-bold text-[#166534] hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <span>View All</span>
-              <ArrowRight size={13} />
+              <span>{tr('View all', 'عرض الكل')}</span>
+              <ArrowRight size={13} className={isRtl ? 'rotate-180' : ''} />
             </button>
           </div>
 
@@ -278,16 +284,16 @@ export default function PageBuilderDashboard() {
             {metrics?.recent_submissions && metrics.recent_submissions.length > 0 ? (
               metrics.recent_submissions.map((sub) => {
                 const submitterName =
-                  sub.data?.name || sub.data?.full_name || sub.contact?.name || 'Anonymous Submitter';
+                  sub.data?.name || sub.data?.full_name || sub.contact?.name || tr('Anonymous submitter', 'مرسل مجهول');
                 const submitterEmail = sub.data?.email || sub.contact?.email;
-                const formTitle = sub.form?.title || 'Lead Form';
+                const formTitle = sub.form?.title || tr('Lead form', 'نموذج عملاء محتملين');
 
                 return (
                   <div key={sub.id} className="p-3.5 hover:bg-slate-50 transition-colors space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-800 truncate">{submitterName}</span>
                       <span className="text-[10px] text-slate-400">
-                        {new Date(sub.created_at).toLocaleDateString([], {
+                        {new Date(sub.created_at).toLocaleDateString(locale, {
                           month: 'short',
                           day: 'numeric',
                           hour: '2-digit',
@@ -300,11 +306,11 @@ export default function PageBuilderDashboard() {
                       <span className="truncate max-w-[180px]">{submitterEmail || formTitle}</span>
                       {sub.contact_id ? (
                         <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-50 text-[#166534] border border-emerald-200">
-                          Synced Contact #{sub.contact_id}
+                          {isRtl ? `متزامن #${sub.contact_id}` : `Synced Contact #${sub.contact_id}`}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-slate-100 text-slate-500">
-                          Response
+                          {tr('Response', 'رد')}
                         </span>
                       )}
                     </div>
@@ -314,9 +320,9 @@ export default function PageBuilderDashboard() {
             ) : (
               <div className="p-8 text-center space-y-2">
                 <ClipboardList size={24} className="text-slate-400 mx-auto" />
-                <p className="text-xs font-bold text-slate-700">No submissions yet</p>
+                <p className="text-xs font-bold text-slate-700">{tr('No submissions yet', 'لا توجد ردود حتى الآن')}</p>
                 <p className="text-[11px] text-slate-400">
-                  Submissions from your published forms will stream directly into CRM Contacts.
+                  {tr('Submissions from your published forms will stream directly into CRM Contacts.', 'ستصل الردود من نماذجك المنشورة مباشرة إلى جهات الاتصال في النظام.')}
                 </p>
               </div>
             )}
