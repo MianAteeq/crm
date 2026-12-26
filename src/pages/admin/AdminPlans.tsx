@@ -499,7 +499,7 @@ export default function AdminPlans() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. $29/month or Custom Pricing"
+                      placeholder="e.g. 109 SAR/month or Custom Pricing"
                       value={planPrice}
                       onChange={(e) => setPlanPrice(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-4 focus:ring-[#22C55E]/10 transition-all"

@@ -591,7 +591,7 @@ export default function AdminSettings() {
                   <div className="space-y-1.5">
                     <label className="block text-[10px] font-black text-slate-450 uppercase tracking-widest">Global Currency standard</label>
                     <select
-                      value={values['general.currency_code'] || 'USD'}
+                      value={values['general.currency_code'] || 'SAR'}
                       onChange={(e) => handleFieldChange('general.currency_code', e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-[#166534] focus:ring-4 focus:ring-[#22C55E]/10 transition-all font-sans"
                     >

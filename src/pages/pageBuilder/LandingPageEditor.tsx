@@ -261,7 +261,7 @@ const DEFAULT_SECTION_PRESETS: Record<string, Partial<PageSection>> = {
       items: [
         {
           name: 'Starter',
-          price: '$49',
+          price: '185 SAR',
           period: '/mo',
           desc: 'Essential capabilities for early-stage teams.',
           features: ['Up to 5 Landing Pages', '2,500 CRM Contacts', 'Standard Email Support'],
@@ -269,7 +269,7 @@ const DEFAULT_SECTION_PRESETS: Record<string, Partial<PageSection>> = {
         },
         {
           name: 'Growth',
-          price: '$99',
+          price: '375 SAR',
           period: '/mo',
           desc: 'Best for rapidly scaling organizations.',
           popular: true,
@@ -278,7 +278,7 @@ const DEFAULT_SECTION_PRESETS: Record<string, Partial<PageSection>> = {
         },
         {
           name: 'Enterprise',
-          price: '$249',
+          price: '935 SAR',
           period: '/mo',
           desc: 'Dedicated setup and high volume SLA.',
           features: ['Unlimited Everything', 'Custom CNAME Domains', 'Dedicated Strategist', '99.98% SLA'],
@@ -2572,7 +2572,7 @@ export default function LandingPageEditor() {
                             onClick={() =>
                               addSectionItem(selectedSection.id, 'items', {
                                 name: 'Pro Tier',
-                                price: '$129',
+                                price: isRtl ? '485 ر.س' : '485 SAR',
                                 period: '/mo',
                                 desc: 'For growing businesses.',
                                 features: ['Feature 1', 'Feature 2', 'Feature 3'],

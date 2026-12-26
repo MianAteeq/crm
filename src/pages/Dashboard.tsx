@@ -281,8 +281,10 @@ export default function Dashboard() {
       spark: isLive ? [0, 0, 0, 0, 0, 0, 0, parseFloat(responseRate) || 0] : [60, 62, 58, 66, 70, 68, 72, 74],
     },
     {
-      label: t('app.dashboard.revenue_generated_58ddc0', undefined, 'Revenue Generated'),
-      value: isLive ? `$${revenueGenerated.toLocaleString()}` : `${(Number(revenueGenerated) / 1000).toFixed(1)}K`,
+      label: t('app.dashboard.revenue_generated_58ddc0', undefined, 'Revenue (SAR)'),
+      value: isLive
+        ? `${revenueGenerated.toLocaleString()} ${isRtl ? 'ر.س' : 'SAR'}`
+        : `${(Number(revenueGenerated) / 1000).toFixed(1)}K ${isRtl ? 'ر.س' : 'SAR'}`,
       change: isLive ? '0%' : '+22.2%',
       positive: true,
       icon: DollarSign,

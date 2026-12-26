@@ -717,7 +717,7 @@ export function CRMDashboardPreview() {
     {
       title: t('home.crm.board.qualification'),
       count: t('home.crm.board.leadCount'),
-      value: '$4,500',
+      value: isRtl ? '4,500 ر.س' : '4,500 SAR',
       color: 'border-t-indigo-500',
       deals: [
         {
@@ -735,7 +735,7 @@ export function CRMDashboardPreview() {
     {
       title: t('home.crm.board.proposalReview'),
       count: t('home.crm.board.leadCount'),
-      value: '$1,200',
+      value: isRtl ? '1,200 ر.س' : '1,200 SAR',
       color: 'border-t-purple-500',
       deals: [
         {
@@ -753,7 +753,7 @@ export function CRMDashboardPreview() {
     {
       title: t('home.crm.board.closedWon'),
       count: t('home.crm.board.leadCount'),
-      value: '$8,900',
+      value: isRtl ? '8,900 ر.س' : '8,900 SAR',
       color: 'border-t-emerald-500',
       deals: [
         {

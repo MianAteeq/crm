@@ -1779,7 +1779,7 @@ export default function AiMarketingAgentPage() {
                     rows={2}
                     value={knowledge.pricing_overview || ''}
                     onChange={(e) => setKnowledge({ ...knowledge, pricing_overview: e.target.value })}
-                    placeholder={isRtl ? 'مثال: باقة النمو تبدأ من 199 دولار/شهر؛ عروض مخصصة للمؤسسات.' : 'e.g. Growth tier starts at $199/mo; custom quotes for enterprise.'}
+                    placeholder={isRtl ? 'مثال: باقة النمو تبدأ من 749 ر.س/شهر؛ عروض مخصصة للمؤسسات.' : 'e.g. Growth tier starts at 749 SAR/mo; custom quotes for enterprise.'}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs resize-none"
                   />
                 </div>
