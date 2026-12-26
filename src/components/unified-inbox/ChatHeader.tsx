@@ -136,29 +136,38 @@ export function ChatHeader({
           </select>
         </div>
 
-        {conversation.channel === 'whatsapp' && (
-          <button
-            type="button"
-            onClick={() =>
-              mutateState({
-                is_auto_reply_active: conversation.is_auto_reply_active === false ? true : false,
-              })
-            }
-            title={
-              conversation.is_auto_reply_active !== false
-                ? tr('Auto-Reply ON — click to pause', 'الرد التلقائي مفعّل — اضغط للإيقاف')
-                : tr('Auto-Reply OFF — click to enable', 'الرد التلقائي متوقف — اضغط للتفعيل')
-            }
-            className={`hidden h-9 items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-medium transition sm:inline-flex ${
-              conversation.is_auto_reply_active !== false
-                ? 'border-emerald-200 bg-emerald-50 text-[#059669] hover:bg-emerald-100/70'
-                : 'border-[#E5EAF0] bg-[#F8FAFC] text-[#64748B] hover:text-[#172033]'
-            }`}
-          >
-            <Bot size={14} />
-            <span>{conversation.is_auto_reply_active !== false ? 'Bot ON' : 'Bot OFF'}</span>
-          </button>
-        )}
+        {conversation.channel === 'whatsapp' && (() => {
+          const isBotOn =
+            conversation.is_auto_reply_active === undefined || conversation.is_auto_reply_active === null
+              ? true
+              : Boolean(conversation.is_auto_reply_active) &&
+                conversation.is_auto_reply_active !== (0 as any) &&
+                conversation.is_auto_reply_active !== ('0' as any) &&
+                conversation.is_auto_reply_active !== ('false' as any);
+          return (
+            <button
+              type="button"
+              onClick={() =>
+                mutateState({
+                  is_auto_reply_active: !isBotOn,
+                })
+              }
+              title={
+                isBotOn
+                  ? tr('Auto-Reply ON — click to pause', 'الرد التلقائي مفعّل — اضغط للإيقاف')
+                  : tr('Auto-Reply OFF — click to enable', 'الرد التلقائي متوقف — اضغط للتفعيل')
+              }
+              className={`hidden h-9 items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-medium transition sm:inline-flex ${
+                isBotOn
+                  ? 'border-emerald-200 bg-emerald-50 text-[#059669] hover:bg-emerald-100/70'
+                  : 'border-[#E5EAF0] bg-[#F8FAFC] text-[#64748B] hover:text-[#172033]'
+              }`}
+            >
+              <Bot size={14} />
+              <span>{isBotOn ? tr('Bot ON', 'البوت مفعّل') : tr('Bot OFF', 'البوت متوقف')}</span>
+            </button>
+          );
+        })()}
 
         <button
           type="button"
