@@ -19,8 +19,11 @@ import {
 import { socialPlannerApi } from '../../services/socialPlannerApi';
 import { SocialAnalyticsSummary, SocialPlatform } from '../../types/socialPlanner';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 export default function SocialAnalyticsPage() {
+  const { isRtl, locale } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const [period, setPeriod] = useState<'7d' | '30d' | '90d' | 'custom'>('30d');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -87,28 +90,31 @@ export default function SocialAnalyticsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">Social media analytics</h1>
+          <h1 className="text-xl font-bold text-slate-800">{tr('Social media analytics', 'تحليلات التواصل الاجتماعي')}</h1>
           <p className="text-xs text-slate-500">
-            Track performance, engagement, reach, and audience growth across your Facebook Pages and Instagram accounts.
+            {tr(
+              'Track performance, engagement, reach, and audience growth across your Facebook Pages and Instagram accounts.',
+              'تابع الأداء والتفاعل والوصول ونمو الجمهور عبر صفحات فيسبوك وحسابات إنستغرام.',
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Platform Filter */}
           <select
-            aria-label="Filter by platform"
+            aria-label={tr('Filter by platform', 'تصفية حسب المنصة')}
             value={platform ?? 'all'}
             onChange={(e) => setPlatform(e.target.value === 'all' ? undefined : (e.target.value as SocialPlatform))}
             className="text-xs font-semibold bg-white text-slate-700 border border-slate-200/90 rounded-xl px-3 py-1.5 shadow-2xs focus:outline-none focus:ring-1 focus:ring-[#166534]"
           >
-            <option value="all">All platforms</option>
-            <option value="facebook">Facebook</option>
-            <option value="instagram">Instagram</option>
-            <option value="tiktok_business">TikTok</option>
+            <option value="all">{tr('All platforms', 'كل المنصات')}</option>
+            <option value="facebook">{tr('Facebook', 'فيسبوك')}</option>
+            <option value="instagram">{tr('Instagram', 'إنستغرام')}</option>
+            <option value="tiktok_business">{tr('TikTok', 'تيك توك')}</option>
           </select>
 
           {/* Manual Sync Button */}
@@ -117,10 +123,10 @@ export default function SocialAnalyticsPage() {
             onClick={handleManualSync}
             disabled={syncing || loading}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white text-slate-700 hover:text-[#166534] border border-slate-200/90 rounded-xl shadow-2xs hover:border-[#166534]/40 transition-all disabled:opacity-50"
-            title="Sync live likes and comments count from Meta Graph API"
+            title={tr('Sync live likes and comments count from Meta Graph API', 'مزامنة الإعجابات والتعليقات المباشرة من Meta')}
           >
             <RefreshCw size={13} className={syncing ? 'animate-spin text-[#166534]' : 'text-slate-500'} />
-            <span>{syncing ? 'Syncing...' : 'Sync Live Metrics'}</span>
+            <span>{syncing ? tr('Syncing...', 'جاري المزامنة...') : tr('Sync metrics', 'مزامنة المؤشرات')}</span>
           </button>
 
           {/* Date Filter Bar */}
@@ -136,7 +142,7 @@ export default function SocialAnalyticsPage() {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {p === '7d' ? '7 Days' : p === '30d' ? '30 Days' : p === '90d' ? '90 Days' : 'Custom'}
+                {p === '7d' ? tr('7 days', '7 أيام') : p === '30d' ? tr('30 days', '30 يوما') : p === '90d' ? tr('90 days', '90 يوما') : tr('Custom date range', 'فترة مخصصة')}
               </button>
             ))}
           </div>
@@ -148,7 +154,7 @@ export default function SocialAnalyticsPage() {
         <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center gap-3">
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-              Start Date
+              {tr('Start date', 'تاريخ البداية')}
             </label>
             <input
               type="date"
@@ -159,7 +165,7 @@ export default function SocialAnalyticsPage() {
           </div>
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-              End Date
+              {tr('End date', 'تاريخ النهاية')}
             </label>
             <input
               type="date"
@@ -175,7 +181,7 @@ export default function SocialAnalyticsPage() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 bg-white rounded-2xl border border-slate-200">
           <Loader2 size={32} className="animate-spin text-[#166534] mb-2" />
-          <p className="text-xs font-semibold text-slate-500">Calculating analytics...</p>
+          <p className="text-xs font-semibold text-slate-500">{tr('Calculating analytics...', 'جاري احتساب التحليلات...')}</p>
         </div>
       ) : (
         <>
@@ -183,11 +189,11 @@ export default function SocialAnalyticsPage() {
             {/* Total Posts */}
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Posts</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Total posts', 'إجمالي المنشورات')}</p>
                 <h3 className="text-2xl font-black text-slate-800 mt-1">
                   {kpis?.total_posts || 0}
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">Published in period</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">{tr('Published in period', 'منشورة خلال الفترة')}</p>
               </div>
               <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <BarChart3 size={20} />
@@ -197,11 +203,11 @@ export default function SocialAnalyticsPage() {
             {/* Total Reach */}
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Reach</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Total reach', 'إجمالي الوصول')}</p>
                 <h3 className="text-2xl font-black text-slate-800 mt-1">
                   {renderMetricValue(kpis?.total_reach)}
                 </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Unique accounts reached</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">{tr('Unique accounts reached', 'الحسابات التي تم الوصول إليها')}</p>
               </div>
               <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#166534] flex items-center justify-center">
                 <TrendingUp size={20} />
@@ -211,11 +217,11 @@ export default function SocialAnalyticsPage() {
             {/* Total Impressions */}
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Impressions</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Total impressions', 'إجمالي مرات الظهور')}</p>
                 <h3 className="text-2xl font-black text-slate-800 mt-1">
                   {renderMetricValue(kpis?.total_impressions)}
                 </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Total content views</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">{tr('Total content views', 'إجمالي مشاهدات المحتوى')}</p>
               </div>
               <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                 <Eye size={20} />
@@ -225,11 +231,11 @@ export default function SocialAnalyticsPage() {
             {/* Total Engagement */}
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Engagement</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr('Total engagement', 'إجمالي التفاعل')}</p>
                 <h3 className="text-2xl font-black text-slate-800 mt-1">
                   {kpis?.total_engagement?.toLocaleString() || 0}
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">Likes + Comments + Shares</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">{tr('Likes + Comments + Shares', 'الإعجابات + التعليقات + المشاركات')}</p>
               </div>
               <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Heart size={20} />
@@ -247,9 +253,9 @@ export default function SocialAnalyticsPage() {
                     <Facebook size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-800">Facebook Pages Performance</h3>
+                    <h3 className="text-sm font-bold text-slate-800">{tr('Facebook pages performance', 'أداء صفحات فيسبوك')}</h3>
                     <p className="text-[11px] text-slate-400">
-                      {analytics?.platforms?.facebook?.accounts_count || 0} Connected Page(s)
+                      {analytics?.platforms?.facebook?.accounts_count || 0} {tr('Connected page(s)', 'صفحات مرتبطة')}
                     </p>
                   </div>
                 </div>
@@ -257,25 +263,25 @@ export default function SocialAnalyticsPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Published</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Published', 'منشورة')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.facebook?.posts_count || 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Likes</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Likes', 'إعجابات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.facebook?.likes ?? 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Comments</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Comments', 'تعليقات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.facebook?.comments ?? 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Shares</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Shares', 'مشاركات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.facebook?.shares ?? 0}
                   </p>
@@ -291,9 +297,9 @@ export default function SocialAnalyticsPage() {
                     <Instagram size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-800">Instagram Performance</h3>
+                    <h3 className="text-sm font-bold text-slate-800">{tr('Instagram performance', 'أداء إنستغرام')}</h3>
                     <p className="text-[11px] text-slate-400">
-                      {analytics?.platforms?.instagram?.accounts_count || 0} Professional Account(s)
+                      {analytics?.platforms?.instagram?.accounts_count || 0} {tr('Professional account(s)', 'حسابات احترافية')}
                     </p>
                   </div>
                 </div>
@@ -301,25 +307,25 @@ export default function SocialAnalyticsPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Published</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Published', 'منشورة')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.instagram?.posts_count || 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Likes</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Likes', 'إعجابات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.instagram?.likes ?? 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Comments</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Comments', 'تعليقات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.instagram?.comments ?? 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Shares</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Shares', 'مشاركات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.instagram?.shares ?? 0}
                   </p>
@@ -335,9 +341,9 @@ export default function SocialAnalyticsPage() {
                     TT
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-800">TikTok Accounts Performance</h3>
+                    <h3 className="text-sm font-bold text-slate-800">{tr('TikTok accounts performance', 'أداء حسابات تيك توك')}</h3>
                     <p className="text-[11px] text-slate-400">
-                      {analytics?.platforms?.tiktok?.accounts_count || 0} Connected Account(s)
+                      {analytics?.platforms?.tiktok?.accounts_count || 0} {tr('Connected account(s)', 'حسابات مرتبطة')}
                     </p>
                   </div>
                 </div>
@@ -345,25 +351,25 @@ export default function SocialAnalyticsPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Views</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Views', 'مشاهدات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {(analytics?.platforms?.tiktok?.views ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Likes</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Likes', 'إعجابات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.tiktok?.likes ?? 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Comments</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Comments', 'تعليقات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.tiktok?.comments ?? 0}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50">
-                  <p className="text-[11px] text-slate-400 font-semibold">Shares</p>
+                  <p className="text-[11px] text-slate-400 font-semibold">{tr('Shares', 'مشاركات')}</p>
                   <p className="text-lg font-bold text-slate-800 mt-0.5">
                     {analytics?.platforms?.tiktok?.shares ?? 0}
                   </p>
@@ -384,18 +390,18 @@ export default function SocialAnalyticsPage() {
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-800">Top Performing Posts</h3>
+                <h3 className="text-sm font-bold text-slate-800">{tr('Top performing posts', 'أفضل المنشورات أداءً')}</h3>
                 <p className="text-[11px] text-slate-400">
-                  Ranked by cumulative social engagement (likes, comments, shares)
+                  {tr('Ranked by cumulative social engagement (likes, comments, shares)', 'مرتبة حسب إجمالي التفاعل (الإعجابات، التعليقات، المشاركات)')}
                 </p>
               </div>
             </div>
 
             {(!analytics?.top_posts || analytics.top_posts.length === 0) ? (
               <div className="text-center py-12 text-slate-400">
-                <p className="text-xs font-semibold text-slate-600">No published posts yet in this period</p>
+                <p className="text-xs font-semibold text-slate-600">{tr('No published posts yet in this period', 'لا توجد منشورات في هذه الفترة')}</p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Publish posts to start aggregating live Meta analytics metrics.
+                  {tr('Publish posts to start aggregating live Meta analytics metrics.', 'انشر محتوى لبدء تجميع مؤشرات التحليلات المباشرة.')}
                 </p>
               </div>
             ) : (
@@ -403,14 +409,14 @@ export default function SocialAnalyticsPage() {
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400">
-                      <th className="pb-3 pl-2">Post</th>
-                      <th className="pb-3">Platform</th>
-                      <th className="pb-3">Published Date</th>
-                      <th className="pb-3 text-right">Likes</th>
-                      <th className="pb-3 text-right">Comments</th>
-                      <th className="pb-3 text-right">Reach</th>
-                      <th className="pb-3 text-right">Impressions</th>
-                      <th className="pb-3 text-right pr-2">Engagement</th>
+                      <th className="pb-3 pl-2">{tr('Post', 'المنشور')}</th>
+                      <th className="pb-3">{tr('Platform', 'المنصة')}</th>
+                      <th className="pb-3">{tr('Published date', 'تاريخ النشر')}</th>
+                      <th className="pb-3 text-right">{tr('Likes', 'الإعجابات')}</th>
+                      <th className="pb-3 text-right">{tr('Comments', 'التعليقات')}</th>
+                      <th className="pb-3 text-right">{tr('Reach', 'الوصول')}</th>
+                      <th className="pb-3 text-right">{tr('Impressions', 'الظهور')}</th>
+                      <th className="pb-3 text-right pr-2">{tr('Engagement', 'التفاعل')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -440,7 +446,7 @@ export default function SocialAnalyticsPage() {
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-[10px] text-[#166534] font-medium hover:underline mt-0.5"
                                 >
-                                  View on {post.platform === 'facebook' ? 'Facebook' : post.platform === 'instagram' ? 'Instagram' : 'TikTok'}
+                                  {tr('View on', 'عرض على')} {post.platform === 'facebook' ? tr('Facebook', 'فيسبوك') : post.platform === 'instagram' ? tr('Instagram', 'إنستغرام') : tr('TikTok', 'تيك توك')}
                                   <ExternalLink size={10} />
                                 </a>
                               )}
@@ -506,7 +512,10 @@ export default function SocialAnalyticsPage() {
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 flex items-center gap-2">
             <Info size={14} className="shrink-0 text-slate-400" />
             <span>
-              *Note: Reach and Impressions for Meta posts require the Instagram Insights API or Page Read Engagement permissions. When not granted by Meta, values display as N/A.
+              {tr(
+                '*Note: Reach and Impressions for Meta posts require the Instagram Insights API or Page Read Engagement permissions. When not granted by Meta, values display as N/A.',
+                '*ملاحظة: يتطلب عرض الوصول ومرات الظهور لمنشورات Meta توفر صلاحيات إحصائيات إنستغرام أو قراءة تفاعل الصفحة، وعند عدم توفرها تظهر القيمة N/A.',
+              )}
             </span>
           </div>
         </>

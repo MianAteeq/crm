@@ -52,6 +52,7 @@ import {
   SavedReport,
 } from '../../types/advancedReporting';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 // Grade configuration with static Tailwind classes to prevent JIT purge bugs
 const GRADE_CONFIG: Record<
@@ -106,6 +107,8 @@ const CustomAnalyticsTooltip = ({ active, payload, label }: any) => {
 };
 
 export const AdvancedReportingPage: React.FC = () => {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   // Navigation tabs
   const [activeTab, setActiveTab] = useState<'overview' | 'ads' | 'social' | 'leads' | 'team' | 'saved'>('overview');
 
@@ -232,10 +235,13 @@ export const AdvancedReportingPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Marketing &amp; team analytics
+                {tr('Marketing & team analytics', 'تحليلات التسويق وأداء الفريق')}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                Multi-channel acquisition, Meta Ads performance, social reach, and agent response velocity.
+                {tr(
+                  'Multi-channel acquisition, Meta Ads performance, social reach, and agent response velocity.',
+                  'استقطاب العملاء عبر القنوات المتعددة، وأداء إعلانات Meta، والوصول الاجتماعي، وسرعة استجابة الفريق.',
+                )}
               </p>
             </div>
           </div>
@@ -251,13 +257,13 @@ export const AdvancedReportingPage: React.FC = () => {
               onChange={(e) => setPeriod(e.target.value as ReportingPeriod)}
               className="text-xs font-semibold text-slate-700 bg-transparent border-none focus:ring-0 p-0 pr-6 cursor-pointer"
             >
-              <option value="today">Today</option>
-              <option value="yesterday">Yesterday</option>
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
-              <option value="this_month">This month</option>
-              <option value="last_month">Last month</option>
-              <option value="custom">Custom date range</option>
+              <option value="today">{tr('Today', 'اليوم')}</option>
+              <option value="yesterday">{tr('Yesterday', 'أمس')}</option>
+              <option value="7d">{tr('Last 7 days', 'آخر 7 أيام')}</option>
+              <option value="30d">{tr('Last 30 days', 'آخر 30 يوما')}</option>
+              <option value="this_month">{tr('This month', 'هذا الشهر')}</option>
+              <option value="last_month">{tr('Last month', 'الشهر الماضي')}</option>
+              <option value="custom">{tr('Custom date range', 'فترة مخصصة')}</option>
             </select>
           </div>
 
@@ -288,7 +294,7 @@ export const AdvancedReportingPage: React.FC = () => {
             title="Save this view configuration"
           >
             <Bookmark className="w-3.5 h-3.5 text-slate-500" />
-            <span>Save view</span>
+            <span>{tr('Save view', 'حفظ طريقة العرض')}</span>
           </button>
 
           {/* Export CSV Button */}
@@ -299,7 +305,7 @@ export const AdvancedReportingPage: React.FC = () => {
             className="px-3.5 py-1.5 bg-[#166534] hover:bg-[#14532d] text-white text-xs font-semibold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>{exporting ? 'Exporting...' : 'Export CSV'}</span>
+            <span>{exporting ? tr('Exporting...', 'جاري التصدير...') : tr('Export CSV', 'تصدير بصيغة CSV')}</span>
           </button>
         </div>
       </div>
@@ -307,12 +313,12 @@ export const AdvancedReportingPage: React.FC = () => {
       {/* 2. Navigation Tabs */}
       <div className="flex items-center gap-1.5 bg-slate-200/60 p-1 rounded-2xl overflow-x-auto border border-slate-200/80">
         {[
-          { id: 'overview', label: 'Overview', icon: TrendingUp },
-          { id: 'ads', label: 'Meta lead ads', icon: Target },
-          { id: 'social', label: 'Social media reach', icon: Share2 },
-          { id: 'leads', label: 'Lead sources', icon: Layers },
-          { id: 'team', label: 'Team velocity', icon: Users },
-          { id: 'saved', label: 'Saved reports', icon: Bookmark, badge: savedReports.length },
+          { id: 'overview', label: tr('Overview', 'نظرة عامة'), icon: TrendingUp },
+          { id: 'ads', label: tr('Meta lead ads', 'إعلانات Meta لجذب العملاء المحتملين'), icon: Target },
+          { id: 'social', label: tr('Social media reach', 'الوصول على منصات التواصل'), icon: Share2 },
+          { id: 'leads', label: tr('Lead sources', 'مصادر العملاء المحتملين'), icon: Layers },
+          { id: 'team', label: tr('Team velocity', 'سرعة إنجاز الفريق'), icon: Users },
+          { id: 'saved', label: tr('Saved reports', 'التقارير المحفوظة'), icon: Bookmark, badge: savedReports.length },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -355,7 +361,7 @@ export const AdvancedReportingPage: React.FC = () => {
                 {/* Total Leads */}
                 <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    <span>Total Leads Captured</span>
+                    <span>{tr('Total leads captured', 'إجمالي العملاء المحتملين')}</span>
                     <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
                       <Layers className="w-4 h-4" />
                     </div>
@@ -365,18 +371,18 @@ export const AdvancedReportingPage: React.FC = () => {
                       {overviewData.kpis.total_leads.toLocaleString()}
                     </span>
                     <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
-                      Active
+                      {tr('Active', 'نشط')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1.5 font-medium">
-                    Omnichannel: Meta, Page Forms & Direct CRM
+                    {tr('Omnichannel: Meta, Page Forms & Direct CRM', 'متعدد القنوات: Meta والنماذج والإدخال المباشر')}
                   </p>
                 </div>
 
                 {/* Meta Instant Leads */}
                 <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    <span>Meta Instant Leads</span>
+                    <span>{tr('Meta instant leads', 'عملاء نماذج Meta الفورية')}</span>
                     <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                       <Facebook className="w-4 h-4" />
                     </div>
@@ -392,14 +398,14 @@ export const AdvancedReportingPage: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1.5 font-medium">
-                    Direct from Facebook & Instagram Ads
+                    {tr('Direct from Facebook & Instagram Ads', 'مباشرة من إعلانات فيسبوك وإنستغرام')}
                   </p>
                 </div>
 
                 {/* Lead Conversion Rate */}
                 <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    <span>Lead Conversion Rate</span>
+                    <span>{tr('Lead conversion rate', 'معدل تحويل العملاء')}</span>
                     <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center">
                       <Award className="w-4 h-4" />
                     </div>
@@ -409,18 +415,18 @@ export const AdvancedReportingPage: React.FC = () => {
                       {overviewData.kpis.conversion_rate}%
                     </span>
                     <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-md">
-                      Won Deals
+                      {tr('Won deals', 'صفقات ناجحة')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1.5 font-medium">
-                    Converted from Inbound to Paying Customer
+                    {tr('Converted from Inbound to Paying Customer', 'تحولوا من عملاء واردين إلى عملاء فعليين')}
                   </p>
                 </div>
 
                 {/* Published Posts & Reach */}
                 <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    <span>Published Posts</span>
+                    <span>{tr('Published posts', 'المنشورات المنشورة')}</span>
                     <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
                       <Share2 className="w-4 h-4" />
                     </div>
@@ -430,11 +436,11 @@ export const AdvancedReportingPage: React.FC = () => {
                       {overviewData.kpis.published_posts}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md font-mono">
-                      {overviewData.kpis.total_reach.toLocaleString()} reach
+                      {overviewData.kpis.total_reach.toLocaleString()} {tr('reach', 'وصول')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1.5 font-medium">
-                    Organic campaigns across verified social profiles
+                    {tr('Organic campaigns across verified social profiles', 'الحملات العضوية عبر الحسابات الموثقة')}
                   </p>
                 </div>
               </div>
@@ -443,16 +449,16 @@ export const AdvancedReportingPage: React.FC = () => {
               <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">Daily Lead Acquisition Velocity</h3>
-                    <p className="text-xs text-slate-500">Chronological volume of newly captured prospects</p>
+                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">{tr('Daily lead acquisition velocity', 'سرعة استقطاب العملاء اليومية')}</h3>
+                    <p className="text-xs text-slate-500">{tr('Chronological volume of newly captured prospects', 'حجم العملاء المحتملين الجدد حسب التسلسل الزمني')}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-                      Window: <strong className="text-slate-800">{overviewData.period.days} Days</strong>
+                      {tr('Window:', 'الفترة:')} <strong className="text-slate-800">{Math.round(overviewData.period.days)} {tr('Days', 'يوماً')}</strong>
                     </span>
                     {trendMax > 0 && (
                       <span className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg">
-                        Peak: <strong>{trendMax} leads / day</strong>
+                        {tr('Peak:', 'الذروة:')} <strong>{trendMax} {tr('leads / day', 'عميل / يوم')}</strong>
                       </span>
                     )}
                   </div>
@@ -490,15 +496,15 @@ export const AdvancedReportingPage: React.FC = () => {
                 {/* Lead Sources Breakdown */}
                 <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">Acquisition Channel Split</h3>
+                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">{tr('Acquisition channel split', 'توزيع قنوات الاستقطاب')}</h3>
                     <span className="text-xs font-semibold text-slate-500">
-                      {overviewData.lead_sources.length} Channels
+                      {overviewData.lead_sources.length} {tr('Channels', 'قنوات')}
                     </span>
                   </div>
 
                   {overviewData.lead_sources.length === 0 ? (
                     <div className="text-center py-10 text-slate-400 text-xs italic">
-                      No inbound leads recorded for this time range.
+                      {tr('No inbound leads recorded for this time range.', 'لم يتم تسجيل عملاء محتملين في هذه الفترة.')}
                     </div>
                   ) : (
                     <div className="space-y-3.5">
@@ -513,7 +519,7 @@ export const AdvancedReportingPage: React.FC = () => {
                               <span className="font-semibold text-slate-800">{item.source}</span>
                               <div className="flex items-center gap-2">
                                 <span className="font-mono text-slate-500 text-[11px]">{pct}%</span>
-                                <span className="font-bold text-slate-900 font-mono">{item.count} leads</span>
+                                <span className="font-bold text-slate-900 font-mono">{item.count} {tr('leads', 'عميل')}</span>
                               </div>
                             </div>
                             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -532,8 +538,8 @@ export const AdvancedReportingPage: React.FC = () => {
                 {/* Lead Quality Grades */}
                 <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">Lead Qualification Tiers</h3>
-                    <span className="text-xs font-semibold text-slate-500">AI & CRM Scored</span>
+                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">{tr('Lead qualification tiers', 'مستويات تأهيل العملاء المحتملين')}</h3>
+                    <span className="text-xs font-semibold text-slate-500">{tr('AI & CRM scored', 'تقييم الذكاء الاصطناعي والنظام')}</span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -552,7 +558,7 @@ export const AdvancedReportingPage: React.FC = () => {
                             <span
                               className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${config.badgeBg}`}
                             >
-                              Grade {grade}
+                              {tr(`Grade ${grade}`, `الفئة ${grade}`)}
                             </span>
                             <p className="text-2xl font-bold text-slate-900 mt-2 font-mono">{count}</p>
                             <p className="text-[10px] text-slate-500 font-medium mt-0.5 line-clamp-1">
@@ -560,7 +566,7 @@ export const AdvancedReportingPage: React.FC = () => {
                             </p>
                           </div>
                           <div className="mt-2.5 pt-2 border-t border-slate-200/60">
-                            <span className="text-[11px] font-semibold text-slate-600 font-mono">{pct}% total</span>
+                            <span className="text-[11px] font-semibold text-slate-600 font-mono">{pct}% {tr('total', 'من الإجمالي')}</span>
                           </div>
                         </div>
                       );
