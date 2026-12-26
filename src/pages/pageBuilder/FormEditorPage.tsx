@@ -42,6 +42,7 @@ import {
   FormSettings,
 } from '../../types/pageBuilder';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 
 const AVAILABLE_FIELDS: Array<{
   type: FieldType;
@@ -72,12 +73,14 @@ const CRM_CONTACT_FIELDS = [
 ];
 
 export default function FormEditorPage() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
 
   // Form State
-  const [title, setTitle] = useState('New Lead Capture Form');
+  const [title, setTitle] = useState(isRtl ? 'نموذج جديد لجمع العملاء' : 'New Lead Capture Form');
   const [slug, setSlug] = useState('form-' + Math.floor(Math.random() * 10000));
   const [formType, setFormType] = useState<FormType>('lead_form');
   const [status, setStatus] = useState<'draft' | 'published'>('draft');
@@ -355,7 +358,7 @@ export default function FormEditorPage() {
             }`}
           >
             <Sliders size={13} />
-            <span>Form Fields</span>
+            <span>{tr('Form Fields', 'حقول النموذج')}</span>
           </button>
           <button
             type="button"
@@ -365,7 +368,7 @@ export default function FormEditorPage() {
             }`}
           >
             <Settings size={13} />
-            <span>Settings</span>
+            <span>{tr('Settings', 'الإعدادات')}</span>
           </button>
           <button
             type="button"
@@ -375,7 +378,7 @@ export default function FormEditorPage() {
             }`}
           >
             <Database size={13} />
-            <span>CRM Sync & Tags</span>
+            <span>{tr('CRM Sync & Tags', 'المزامنة والوسوم')}</span>
           </button>
         </div>
 
@@ -389,7 +392,7 @@ export default function FormEditorPage() {
             className="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5"
           >
             <ExternalLink size={13} />
-            <span className="hidden sm:inline">Preview</span>
+            <span className="hidden sm:inline">{tr('Preview', 'معاينة')}</span>
           </a>
 
           {/* Save Draft */}
@@ -400,7 +403,7 @@ export default function FormEditorPage() {
             className="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#166534] border border-[#166534]/40 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Save size={14} />
-            <span>{saving ? 'Saving...' : 'Save Draft'}</span>
+            <span>{saving ? tr('Saving...', 'جاري الحفظ...') : tr('Save Draft', 'حفظ كمسودة')}</span>
           </button>
 
           {/* Publish / Unpublish */}
@@ -415,26 +418,26 @@ export default function FormEditorPage() {
             }`}
           >
             {status === 'published' ? <XCircle size={14} /> : <CheckCircle2 size={14} />}
-            <span>{status === 'published' ? 'Unpublish' : 'Publish Form'}</span>
+            <span>{status === 'published' ? tr('Unpublish', 'إلغاء النشر') : tr('Publish Form', 'نشر النموذج')}</span>
           </button>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+      <div className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
         {/* TAB 1: FORM BUILDER CANVAS */}
         {activeTab === 'builder' && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             {/* Left Palette: Field Types (4 cols) */}
             <div className="md:col-span-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-4">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Field Palette</h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">Click any field to add it to the active step.</p>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">{tr('Field Palette', 'قائمة الحقول')}</h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">{tr('Click any field to add it to the active step.', 'اضغط على أي حقل لإضافته إلى الخطوة الحالية.')}</p>
               </div>
 
               {/* Standard Inputs */}
               <div className="space-y-1.5">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Standard Inputs</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Standard Inputs', 'الحقول الأساسية')}</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   {AVAILABLE_FIELDS.filter((f) => f.category === 'standard').map((f) => {
                     const Icon = f.icon;

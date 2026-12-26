@@ -63,6 +63,7 @@ import {
   SectionType,
 } from '../../types/pageBuilder';
 import { toast } from '../../components/ui/Toast';
+import { useI18n } from '../../i18n';
 import { MediaPickerModal } from '../../components/media/MediaPickerModal';
 import { TemplateModal } from '../../components/pageBuilder/TemplateModal';
 import { SeoTrackingModal } from '../../components/pageBuilder/SeoTrackingModal';
@@ -380,12 +381,14 @@ const DEFAULT_SECTION_PRESETS: Record<string, Partial<PageSection>> = {
 };
 
 export default function LandingPageEditor() {
+  const { isRtl } = useI18n();
+  const tr = (en: string, ar: string) => (isRtl ? ar : en);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id);
 
   // Page Model State
-  const [title, setTitle] = useState('New Landing Page');
+  const [title, setTitle] = useState(isRtl ? 'صفحة هبوط جديدة' : 'New Landing Page');
   const [slug, setSlug] = useState('page-' + Math.floor(Math.random() * 100000));
   const [category, setCategory] = useState('landing_page');
   const [status, setStatus] = useState<'draft' | 'published'>('draft');
@@ -814,7 +817,7 @@ export default function LandingPageEditor() {
         : 'w-[375px] max-w-full';
 
   return (
-    <div className="fixed inset-0 z-[999] w-screen h-screen flex flex-col bg-slate-100 overflow-hidden select-none font-sans text-slate-800">
+    <div className="fixed inset-0 z-[999] w-screen h-screen flex flex-col bg-slate-100 overflow-hidden select-none font-sans text-slate-800" dir={isRtl ? 'rtl' : 'ltr'}>
       {/* ================= 1. TOP DOCKED STUDIO HEADER (Fixed at top, never cut off) ================= */}
       <header className="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between gap-3 z-30 shadow-xs shrink-0">
         {/* Left: Back & Title */}
@@ -823,9 +826,9 @@ export default function LandingPageEditor() {
             type="button"
             onClick={() => navigate('/page-builder/pages')}
             className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-            title="Back to Landing Pages"
+            title={tr('Back to Landing Pages', 'العودة إلى صفحات الهبوط')}
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} className={isRtl ? 'rotate-180' : ''} />
           </button>
 
           <div className="min-w-0">
@@ -834,7 +837,7 @@ export default function LandingPageEditor() {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Page Title"
+                placeholder={tr('Page Title', 'عنوان الصفحة')}
                 className="text-xs font-bold text-slate-900 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-slate-300 focus:border-[#166534] rounded px-1.5 py-0.5 focus:outline-none max-w-[200px] sm:max-w-[260px] truncate"
               />
               <span
@@ -843,7 +846,7 @@ export default function LandingPageEditor() {
                   : 'bg-amber-50 text-amber-700 border border-amber-200'
                   }`}
               >
-                {status}
+                {status === 'published' ? tr('Published', 'منشورة') : tr('Draft', 'مسودة')}
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono pl-1">
@@ -918,7 +921,7 @@ export default function LandingPageEditor() {
             title="Browse Turnkey Page Templates"
           >
             <Sparkles size={13} className="text-amber-500" />
-            <span className="hidden md:inline">Templates</span>
+            <span className="hidden md:inline">{tr('Templates', 'القوالب')}</span>
           </button>
 
           {/* Theme Palette */}
@@ -926,10 +929,10 @@ export default function LandingPageEditor() {
             type="button"
             onClick={() => setIsThemeModalOpen(true)}
             className="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer"
-            title="Global Design & Palettes"
+            title={tr('Global Design & Palettes', 'التصميم والألوان العامة')}
           >
             <Palette size={13} className="text-[#166534]" />
-            <span className="hidden md:inline">Theme</span>
+            <span className="hidden md:inline">{tr('Theme', 'المظهر')}</span>
           </button>
 
           {/* SEO & Tracking */}
@@ -937,7 +940,7 @@ export default function LandingPageEditor() {
             type="button"
             onClick={() => setIsSeoModalOpen(true)}
             className="p-1.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl shadow-2xs cursor-pointer"
-            title="SEO & Custom Tracking Scripts"
+            title={tr('SEO & Custom Tracking Scripts', 'تحسين محركات البحث وأكواد التتبع')}
           >
             <Settings size={15} />
           </button>
@@ -948,10 +951,10 @@ export default function LandingPageEditor() {
             target="_blank"
             rel="noreferrer"
             className="px-2.5 sm:px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5"
-            title="Open Live Preview in new tab"
+            title={tr('Open Live Preview in new tab', 'فتح المعاينة المباشرة في تبويب جديد')}
           >
             <ExternalLink size={13} />
-            <span className="hidden sm:inline">Preview</span>
+            <span className="hidden sm:inline">{tr('Preview', 'معاينة')}</span>
           </a>
 
           {/* Save Draft */}
@@ -960,10 +963,10 @@ export default function LandingPageEditor() {
             disabled={saving}
             onClick={() => handleSave(false)}
             className="px-3 sm:px-3.5 py-1.5 bg-white hover:bg-slate-50 text-[#166534] border border-[#166534]/40 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Save Draft (Ctrl+S)"
+            title={tr('Save Draft (Ctrl+S)', 'حفظ كمسودة (Ctrl+S)')}
           >
             <Save size={13} />
-            <span className="hidden sm:inline">{saving ? 'Saving...' : 'Save Draft'}</span>
+            <span className="hidden sm:inline">{saving ? tr('Saving...', 'جاري الحفظ...') : tr('Save Draft', 'حفظ كمسودة')}</span>
           </button>
 
           {/* Publish / Unpublish Toggle */}
@@ -977,7 +980,7 @@ export default function LandingPageEditor() {
               }`}
           >
             {status === 'published' ? <XCircle size={14} /> : <CheckCircle2 size={14} />}
-            <span>{status === 'published' ? 'Unpublish' : 'Publish'}</span>
+            <span>{status === 'published' ? tr('Unpublish', 'إلغاء النشر') : tr('Publish', 'نشر')}</span>
           </button>
         </div>
       </header>
@@ -997,7 +1000,7 @@ export default function LandingPageEditor() {
                 }`}
             >
               <Layers size={13} />
-              <span>Outline ({sections.length})</span>
+              <span>{tr('Outline', 'المخطط')} ({sections.length})</span>
             </button>
             <button
               type="button"
@@ -1008,7 +1011,7 @@ export default function LandingPageEditor() {
                 }`}
             >
               <Plus size={13} />
-              <span>Add Block</span>
+              <span>{tr('Add Block', 'إضافة قسم')}</span>
             </button>
           </div>
 
@@ -2148,7 +2151,9 @@ export default function LandingPageEditor() {
                     <span>{selectedSection.name}</span>
                   </h3>
                   <span className="text-[10px] text-slate-400 capitalize block">
-                    Position {selectedSectionIndex + 1} of {sections.length} • {selectedSection.type}
+                    {isRtl
+                      ? `الموضع ${selectedSectionIndex + 1} من ${sections.length} • ${selectedSection.type}`
+                      : `Position ${selectedSectionIndex + 1} of ${sections.length} • ${selectedSection.type}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -2191,7 +2196,7 @@ export default function LandingPageEditor() {
                     : 'text-slate-500 hover:text-slate-800'
                     }`}
                 >
-                  Content
+                  {tr('Content', 'المحتوى')}
                 </button>
                 <button
                   type="button"
@@ -2201,7 +2206,7 @@ export default function LandingPageEditor() {
                     : 'text-slate-500 hover:text-slate-800'
                     }`}
                 >
-                  Design & Style
+                  {tr('Design & Style', 'التصميم والمظهر')}
                 </button>
               </div>
 
