@@ -63,6 +63,20 @@ const AVAILABLE_FIELDS: Array<{
   { type: 'yes_no', label: 'Yes / No Question', icon: HelpCircle, category: 'survey' },
 ];
 
+const FIELD_LABEL_AR: Record<string, string> = {
+  text: 'نص قصير (سطر واحد)',
+  email: 'البريد الإلكتروني',
+  phone: 'رقم الجوال',
+  number: 'رقم',
+  textarea: 'نص طويل (عدة أسطر)',
+  date: 'اختيار التاريخ',
+  dropdown: 'قائمة منسدلة',
+  radio: 'اختيار فردي',
+  checkbox: 'خانات اختيار متعددة',
+  rating: 'تقييم بالنجوم (1-5)',
+  yes_no: 'سؤال نعم / لا',
+};
+
 const CRM_CONTACT_FIELDS = [
   { key: 'name', label: 'Full Name' },
   { key: 'email', label: 'Email Address' },
@@ -324,7 +338,7 @@ export default function FormEditorPage() {
             onClick={() => navigate('/page-builder/forms')}
             className="p-1.5 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} className={isRtl ? 'rotate-180' : ''} />
           </button>
           <div>
             <input
@@ -342,7 +356,7 @@ export default function FormEditorPage() {
                     : 'bg-amber-50 text-amber-700 border border-amber-200'
                 }`}
               >
-                {status}
+                {status === 'published' ? tr('Published', 'منشور') : tr('Draft', 'مسودة')}
               </span>
             </div>
           </div>
@@ -449,7 +463,7 @@ export default function FormEditorPage() {
                         className="p-2 text-left bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 flex items-center gap-2 transition-all cursor-pointer group"
                       >
                         <Icon size={14} className="text-slate-400 group-hover:text-[#166534]" />
-                        <span className="truncate">{f.label}</span>
+                        <span className="truncate">{isRtl ? (FIELD_LABEL_AR[f.type] || f.label) : f.label}</span>
                       </button>
                     );
                   })}
@@ -458,7 +472,7 @@ export default function FormEditorPage() {
 
               {/* Multiple Choice */}
               <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Choice Fields</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{tr('Choice Fields', 'حقول الاختيار')}</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   {AVAILABLE_FIELDS.filter((f) => f.category === 'choices').map((f) => {
                     const Icon = f.icon;
@@ -470,7 +484,7 @@ export default function FormEditorPage() {
                         className="p-2 text-left bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 flex items-center gap-2 transition-all cursor-pointer group"
                       >
                         <Icon size={14} className="text-slate-400 group-hover:text-[#166534]" />
-                        <span className="truncate">{f.label}</span>
+                        <span className="truncate">{isRtl ? (FIELD_LABEL_AR[f.type] || f.label) : f.label}</span>
                       </button>
                     );
                   })}
@@ -479,7 +493,7 @@ export default function FormEditorPage() {
 
               {/* Survey & Ratings */}
               <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">Survey & Ratings</span>
+                <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">{tr('Survey & Ratings', 'الاستبيان والتقييمات')}</span>
                 <div className="grid grid-cols-1 gap-1.5">
                   {AVAILABLE_FIELDS.filter((f) => f.category === 'survey').map((f) => {
                     const Icon = f.icon;
@@ -491,7 +505,7 @@ export default function FormEditorPage() {
                         className="p-2 text-left bg-purple-50/60 hover:bg-purple-100/70 border border-purple-200 rounded-xl text-xs font-medium text-purple-900 flex items-center gap-2 transition-all cursor-pointer group"
                       >
                         <Icon size={14} className="text-purple-600" />
-                        <span>{f.label}</span>
+                        <span>{isRtl ? (FIELD_LABEL_AR[f.type] || f.label) : f.label}</span>
                       </button>
                     );
                   })}
@@ -514,7 +528,7 @@ export default function FormEditorPage() {
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
-                      <span>{st.title || `Step ${sIdx + 1}`}</span>
+                      <span>{st.title || (isRtl ? `الخطوة ${sIdx + 1}` : `Step ${sIdx + 1}`)}</span>
                       {steps.length > 1 && (
                         <button
                           type="button"
@@ -536,7 +550,7 @@ export default function FormEditorPage() {
                     className="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-600 flex items-center gap-1 cursor-pointer"
                   >
                     <Plus size={13} />
-                    <span>Add Step</span>
+                    <span>{tr('Add Step', 'إضافة خطوة')}</span>
                   </button>
                 </div>
               </div>
@@ -547,7 +561,9 @@ export default function FormEditorPage() {
                   <div>
                     <h3 className="text-sm font-bold text-slate-800">{currentStep.title}</h3>
                     <p className="text-[11px] text-slate-400">
-                      {currentStep.fields?.length || 0} fields in this step
+                      {isRtl
+                        ? `${currentStep.fields?.length || 0} حقول في هذه الخطوة`
+                        : `${currentStep.fields?.length || 0} fields in this step`}
                     </p>
                   </div>
                 </div>
@@ -570,7 +586,7 @@ export default function FormEditorPage() {
                               value={field.label}
                               onChange={(e) => handleUpdateField(field.id, { label: e.target.value })}
                               className="text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg px-2 py-1 flex-1 max-w-sm focus:outline-none focus:ring-1 focus:ring-[#166534]"
-                              placeholder="Field Label..."
+                              placeholder={tr('Field Label...', 'تسمية الحقل...')}
                             />
 
                             <div className="flex items-center gap-1.5 text-xs">
@@ -582,7 +598,7 @@ export default function FormEditorPage() {
                                   onChange={(e) => handleUpdateField(field.id, { required: e.target.checked })}
                                   className="rounded text-[#166534] focus:ring-[#166534]"
                                 />
-                                <span>Required</span>
+                                <span>{tr('Required', 'مطلوب')}</span>
                               </label>
 
                               {/* Width toggle */}
@@ -591,8 +607,8 @@ export default function FormEditorPage() {
                                 onChange={(e) => handleUpdateField(field.id, { width: e.target.value as any })}
                                 className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] text-slate-600 font-medium"
                               >
-                                <option value="full">Full Width</option>
-                                <option value="half">Half Width</option>
+                                <option value="full">{tr('Full Width', 'عرض كامل')}</option>
+                                <option value="half">{tr('Half Width', 'نصف العرض')}</option>
                               </select>
 
                               {/* Move Up/Down */}
@@ -626,7 +642,7 @@ export default function FormEditorPage() {
 
                           {/* Placeholder / Option Settings */}
                           <div className="flex items-center gap-2 text-xs">
-                            <span className="text-[10px] font-mono text-slate-400 uppercase">Input Name:</span>
+                            <span className="text-[10px] font-mono text-slate-400 uppercase">{tr('Input Name:', 'اسم الحقل:')}</span>
                             <input
                               type="text"
                               value={field.name}
@@ -641,7 +657,7 @@ export default function FormEditorPage() {
                             {/* Dropdown / Choice Options */}
                             {field.options && (
                               <div className="flex-1 flex items-center gap-1.5 pl-2">
-                                <span className="text-[10px] text-slate-400">Options:</span>
+                                <span className="text-[10px] text-slate-400">{tr('Options:', 'الخيارات:')}</span>
                                 <input
                                   type="text"
                                   value={field.options.join(', ')}
@@ -650,7 +666,7 @@ export default function FormEditorPage() {
                                       options: e.target.value.split(',').map((o) => o.trim()),
                                     })
                                   }
-                                  placeholder="Option 1, Option 2, Option 3..."
+                                  placeholder={tr('Option 1, Option 2, Option 3...', 'خيار 1، خيار 2، خيار 3...')}
                                   className="flex-1 px-2 py-0.5 text-[11px] bg-white border border-slate-200 rounded text-slate-600"
                                 />
                               </div>
@@ -663,8 +679,8 @@ export default function FormEditorPage() {
                 ) : (
                   <div className="p-8 text-center text-slate-400 space-y-2 border-2 border-dashed border-slate-200 rounded-xl">
                     <Type size={24} className="mx-auto text-slate-300" />
-                    <p className="text-xs font-semibold text-slate-600">No fields added to this step</p>
-                    <p className="text-[11px]">Click any field in the left palette to add it.</p>
+                    <p className="text-xs font-semibold text-slate-600">{tr('No fields added to this step', 'لم تتم إضافة حقول إلى هذه الخطوة')}</p>
+                    <p className="text-[11px]">{tr('Click any field in the left palette to add it.', 'اضغط على أي حقل في قائمة الحقول لإضافته.')}</p>
                   </div>
                 )}
               </div>
@@ -676,11 +692,11 @@ export default function FormEditorPage() {
         {activeTab === 'settings' && (
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs max-w-2xl mx-auto space-y-5 text-xs">
             <h3 className="text-sm font-bold text-slate-800 pb-3 border-b border-slate-100">
-              Form Behavior & Submission Settings
+              {tr('Form Behavior & Submission Settings', 'إعدادات النموذج والإرسال')}
             </h3>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Submit Button Text</label>
+              <label className="font-bold text-slate-700 block mb-1">{tr('Submit Button Text', 'نص زر الإرسال')}</label>
               <input
                 type="text"
                 value={settings.submit_button_text}
@@ -690,14 +706,14 @@ export default function FormEditorPage() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Thank You Message</label>
+              <label className="font-bold text-slate-700 block mb-1">{tr('Thank You Message', 'رسالة الشكر بعد الإرسال')}</label>
               <textarea
                 rows={3}
                 value={settings.thank_you_message}
                 onChange={(e) => setSettings({ ...settings, thank_you_message: e.target.value })}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#166534]"
               />
-              <p className="text-[11px] text-slate-400 mt-0.5">Displayed to user upon successful submission.</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">{tr('Displayed to user upon successful submission.', 'تظهر للمستخدم عند إتمام الإرسال بنجاح.')}</p>
             </div>
 
             <div>
