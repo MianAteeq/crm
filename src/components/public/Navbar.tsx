@@ -187,7 +187,12 @@ className={cn("h-9 md:h-10 w-auto max-w-[200px] object-contain shrink-0", (!webs
               {t('shared.actions.bookDemo', {}, 'Book Demo')}
             </Link>
           )}
-          <button className={cn("focus:outline-none cursor-pointer p-1", showTransparent ? "text-white" : "text-slate-200")} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+          <button
+            type="button"
+            aria-label={isMobileMenuOpen ? t('shared.nav.closeMenu', 'Close menu') : t('shared.nav.menu', 'Menu')}
+            className={cn("focus:outline-none cursor-pointer p-1", showTransparent ? "text-white" : "text-slate-200")}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>

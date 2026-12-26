@@ -122,15 +122,15 @@ export function Hero() {
         >
           {isRtl ? (
             <>
-              صندوق وارد واتساب واحد
+              محادثات عملائك وحملاتك
               <br className="hidden sm:inline" />{' '}
-              <span className="text-[#22C55E]">لفريقك بالكامل</span>
+              <span className="text-[#22C55E]">ومبيعاتك في منصة واحدة</span>
             </>
           ) : (
             <>
-              One WhatsApp inbox
+              Customer conversations,
               <br className="hidden sm:inline" />{' '}
-              for your <span className="text-[#22C55E]">whole team</span>
+              campaigns and sales <span className="text-[#22C55E]">in one place</span>
             </>
           )}
         </motion.h1>
@@ -142,8 +142,8 @@ export function Hero() {
           className="mt-5 font-sans font-normal text-base sm:text-lg leading-relaxed max-w-2xl text-white/80"
         >
           {isRtl
-            ? 'أدر محادثات العملاء، وزّع المهام عبر القوائم، واستجب معاً كفريق واحد.'
-            : 'Manage customer conversations, assign work across queues, and respond together as a team.'}
+            ? 'من أول رسالة، تعرف من يتابع كل عميل وتشوف وين وصلت كل فرصة بيع. وتقدر تطلق حملاتك وتقيس نتائجها.'
+            : 'From the first message, see who’s following up with each customer and where each deal stands. Launch campaigns and track results.'}
         </motion.p>
 
         <motion.div
@@ -153,18 +153,36 @@ export function Hero() {
           className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
         >
           <NavLink
-            to="/signup"
+            to="/contact?type=demo"
             className="w-full sm:w-auto h-12 px-7 bg-[#166534] hover:bg-[#14532d] text-white font-sans font-semibold text-sm rounded-xl transition-colors duration-150 active:scale-[0.98] inline-flex items-center justify-center gap-2"
           >
-            <span>{isRtl ? 'ابدأ التجربة المجانية' : 'Start Free Trial'}</span>
+            <span>{isRtl ? 'أطلب العرض التوضيحي' : 'Request a demo'}</span>
             <ArrowRight size={16} strokeWidth={2} className={cn(isRtl && 'rotate-180')} />
           </NavLink>
-          <NavLink
-            to="/contact"
+          <a
+            href="#sample-conversation"
             className="w-full sm:w-auto h-12 px-7 bg-transparent hover:bg-white/10 border border-white/75 text-white font-sans font-semibold text-sm rounded-xl transition-colors duration-150 active:scale-[0.98] inline-flex items-center justify-center"
           >
-            {isRtl ? 'شاهد العرض المباشر' : 'See Live Demo'}
-          </NavLink>
+            {isRtl ? 'أستعرض محادثة توضيحية' : 'View a sample conversation'}
+          </a>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.18, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 space-y-1.5"
+        >
+          <p className="text-xs font-semibold tracking-wide text-[#4ade80]">
+            {isRtl
+              ? 'واتساب، إنستغرام، تيك توك، فيسبوك، سناب شات'
+              : 'WhatsApp, Instagram, TikTok, Facebook, Snapchat'}
+          </p>
+          <p className="text-xs sm:text-sm text-white/70 max-w-xl mx-auto">
+            {isRtl
+              ? 'تابع رسائل واتساب وإنستغرام وفيسبوك، واستقبل بيانات العملاء المحتملين من إعلانات تيك توك وسناب شات.'
+              : 'Manage messages on WhatsApp, Instagram and Facebook, and collect leads from TikTok and Snapchat ads.'}
+          </p>
         </motion.div>
       </div>
 
@@ -635,19 +653,54 @@ export function OmnichannelInbox() {
 
         {/* Text Area */}
         <div className="lg:col-span-6 space-y-6 text-start">
-          <span className="inline-block font-mono text-xs font-medium text-[#166534]">{t('home.automation.eyebrow')}</span>
-          <h2 className="font-sans font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.15] tracking-tight text-[#12263A]">{t('home.automation.title')}</h2>
-          <p className="font-sans font-normal text-base md:text-lg leading-relaxed max-w-[580px] text-[#57534E]">{t('home.automation.description')}</p>
+          <span className="inline-block font-mono text-xs font-medium text-[#166534]">
+            {isRtl ? 'صندوق الوارد' : 'TEAM INBOX'}
+          </span>
+          <h2 className="font-sans font-medium text-3xl md:text-4xl lg:text-5xl leading-[1.15] tracking-tight text-[#12263A]">
+            {isRtl ? 'صندوق وارد مشترك لفريقك' : 'Shared inbox'}
+          </h2>
+          <p className="font-sans font-normal text-base md:text-lg leading-relaxed max-w-[580px] text-[#57534E]">
+            {isRtl
+              ? 'تقدر تشوف من يتابع كل محادثة وأي محادثات تنتظر الإسناد. وإذا استلمها زميلك، يقدر يكمل من آخر رسالة.'
+              : 'See who’s handling each conversation and which chats are still unassigned. A teammate can pick up where you left off.'}
+          </p>
 
-          <div className="grid grid-cols-2 gap-6 pt-4 border-t border-[#e7e5e4]">
-            <div className="space-y-1">
-              <span className="block text-2xl font-medium text-[#12263A] tabular-nums">98%</span>
-              <span className="block text-xs font-medium text-[#57534E]">{t('home.metrics.messageOpenRate')}</span>
+          {/* Sample Conversation: Al Khobar Delivery Handoff (M03-M09, M30) */}
+          <div id="sample-conversation" className="scroll-mt-28 rounded-2xl border border-[#e7e5e4] bg-stone-50/70 p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#e7e5e4] pb-2.5">
+              <span className="text-xs font-bold text-[#12263A]">
+                {isRtl ? 'متابعة استفسار عن التوصيل' : 'How the team handles a delivery enquiry'}
+              </span>
+              <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                {isRtl ? 'بانتظار رد العميل' : 'Waiting for the customer’s reply'}
+              </span>
             </div>
-            <div className="space-y-1">
-              <span className="block text-2xl font-medium text-[#12263A] tabular-nums">24/7</span>
-              <span className="block text-xs font-medium text-[#57534E]">{t('home.metrics.automatedSupport')}</span>
+            <div className="space-y-2 text-xs">
+              <div className="max-w-[88%] rounded-xl rounded-tl-none bg-white border border-[#e7e5e4] px-3 py-2 text-[#12263A]">
+                {isRtl ? 'السلام عليكم، عندكم توصيل للخبر؟' : 'Hi, do you deliver to Al Khobar?'}
+              </div>
+              <div className="ms-auto max-w-[88%] rounded-xl rounded-tr-none bg-[#166534] px-3 py-2 text-white">
+                {isRtl
+                  ? 'وعليكم السلام، حياك الله. نوصل للخبر، وش اسم الحي؟'
+                  : 'Hello! Yes, we deliver to Al Khobar. Which district should we deliver to?'}
+              </div>
+              <div className="max-w-[88%] rounded-xl rounded-tl-none bg-white border border-[#e7e5e4] px-3 py-2 text-[#12263A]">
+                {isRtl ? 'حي العليا، متى يوصل الطلب؟' : 'Al Olaya. When would it arrive?'}
+              </div>
+              <div className="text-center text-[11px] font-semibold text-[#166534] py-0.5">
+                {isRtl ? 'انتقلت المحادثة إلى فريق التوصيل' : 'Assigned to the delivery team'}
+              </div>
+              <div className="ms-auto max-w-[88%] rounded-xl rounded-tr-none bg-[#166534] px-3 py-2 text-white">
+                {isRtl
+                  ? 'نوصل لحي العليا بكرة بين 4 و6 مساء. يناسبك الوقت؟'
+                  : 'We can deliver to Al Olaya tomorrow between 4 and 6 pm. Would that work for you?'}
+              </div>
             </div>
+            <p className="border-t border-[#e7e5e4] pt-2.5 text-[11px] text-[#57534E]">
+              {isRtl
+                ? 'فريق التوصيل كمل المحادثة من آخر رسالة، والعميل ما احتاج يعيد سؤاله.'
+                : 'The delivery team picked up where the conversation left off. The customer only had to ask once.'}
+            </p>
           </div>
         </div>
 
@@ -1102,176 +1155,108 @@ export function Testimonials() {
 // ==========================================
 export function Pricing() {
   const { t, isRtl } = useI18n();
-  const [plans, setPlans] = useState<any[]>([]);
-  const [isYearly, setIsYearly] = useState(false);
 
-  useEffect(() => {
-    async function loadPlans() {
-      try {
-        const res = await crmApi.getPublicPlans();
-        if (res.success) {
-          setPlans(res.plans || []);
-        }
-      } catch (err) {
-        console.error('Failed to retrieve plans', err);
-      }
-    }
-    loadPlans();
-  }, []);
-
-  const defaultPlans = [
+  const discoveryCards = [
     {
-      name: t('pricing.starter.name'),
-      price: 0,
-      desc: t('pricing.starter.description'),
-      features: [
-        t('pricing.starter.whatsapp_number'),
-        t('pricing.starter.ai_replies'),
-        t('pricing.starter.broadcasts'),
-        t('pricing.starter.team_inbox')
+      key: 'channels',
+      title: isRtl ? 'قنوات التواصل' : 'Channels',
+      question: isRtl
+        ? 'وش القنوات اللي يستخدمها عملاؤك للتواصل معك؟'
+        : 'Which channels do your customers use to reach you?',
+      points: [
+        isRtl
+          ? 'واتساب، إنستغرام، تيك توك، فيسبوك، سناب شات'
+          : 'WhatsApp, Instagram, TikTok, Facebook, Snapchat',
+        isRtl
+          ? 'وش القنوات اللي حاب تبدأ فيها؟'
+          : 'Which channels would you like to start with?',
       ],
       highlighted: false,
-      key: 'free'
     },
     {
-      name: t('pricing.business.name'),
-      price: 49,
-      desc: t('pricing.business.description'),
-      features: [
-        t('pricing.business.official_api'),
-        t('pricing.business.ai_replies'),
-        t('pricing.business.sequence_flows'),
-        t('pricing.business.crm_store_sync')
+      key: 'team-size',
+      title: isRtl ? 'حجم الفريق' : 'Team size',
+      question: isRtl
+        ? 'كم شخص في فريقك يتولى الرد على العملاء؟'
+        : 'How many people reply to customers?',
+      points: [
+        isRtl
+          ? 'كم محادثة يستقبل فريقك في الشهر تقريبا؟'
+          : 'About how many conversations do you get each month?',
+        isRtl
+          ? 'كيف توزعون المحادثات بين المبيعات والدعم؟'
+          : 'How do you divide conversations between sales and support?',
       ],
       highlighted: true,
-      key: 'pro'
     },
     {
-      name: t('pricing.enterprise.name'),
-      price: t('pricing.enterprise.price_custom'),
-      desc: t('pricing.enterprise.description'),
-      features: [
-        t('pricing.enterprise.whatsapp_numbers'),
-        t('pricing.enterprise.green_tick'),
-        t('pricing.enterprise.interactive_flows'),
-        t('pricing.enterprise.success_manager')
+      key: 'services',
+      title: isRtl ? 'الخدمات اللي تهمك' : 'Services you’re interested in',
+      question: isRtl
+        ? 'هل حملات واتساب ضمن خطتك التسويقية؟'
+        : 'Will you send WhatsApp campaigns?',
+      points: [
+        isRtl
+          ? 'هل تهمك الردود التلقائية أو خدمة حجز المواعيد داخل المحادثة؟'
+          : 'Do you need automated replies or appointment booking?',
+        isRtl
+          ? 'عندك نظام لإدارة علاقات العملاء وحاب تربطه بثروبتك؟'
+          : 'Do you have a CRM you’d like to connect?',
       ],
       highlighted: false,
-      key: 'enterprise'
-    }
+    },
   ];
 
-  const displayPlans = plans.length > 0 ? plans.map(p => {
-    let rawPrice = p.price.toLowerCase().includes('/month')
-      ? p.price.replace(/\/month/i, '')
-      : p.price.toLowerCase().includes('custom')
-        ? t('pricing.enterprise.price_custom')
-        : p.price;
-
-    let numericPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, ''));
-    if (isNaN(numericPrice)) {
-      numericPrice = rawPrice;
-    }
-
-    return {
-      name: p.name,
-      desc: p.key === 'pro' ? t('pricing.business.description') : p.key === 'enterprise' ? t('pricing.enterprise.description') : t('pricing.starter.description'),
-      price: numericPrice,
-      features: [
-        `${p.limits.contacts} Contacts Ceiling`,
-        `${p.limits.messages} Broadcasts Capacity`,
-        p.limits.campaigns.toLowerCase() !== 'disabled' ? 'Advanced Automation Flows' : 'Manual Campaigns Only',
-        p.limits.ai_replies.toLowerCase() !== 'disabled' ? `AI replies: ${p.limits.ai_replies}` : 'No AI Copilot Replies',
-        'Official WhatsApp API Integration'
-      ],
-      highlighted: p.key === 'pro',
-      key: p.key
-    };
-  }) : defaultPlans;
-
-  const getPriceLabel = (p: any) => {
-    if (p.price === 'Custom' || p.price === t('pricing.enterprise.price_custom')) return t('pricing.enterprise.price_custom');
-    const numPrice = typeof p.price === 'string' ? parseFloat(p.price) : p.price;
-    const finalPrice = isYearly ? Math.floor(numPrice * 0.8) : numPrice;
-    return `$${finalPrice}`;
-  };
-
   return (
-    <section id="pricing" className="py-32 px-6 bg-white relative overflow-hidden border-t border-slate-100">
-      {/* Background glow effects */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-200 to-transparent" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#F0FDF4]/50 rounded-full blur-[100px] pointer-events-none" />
-
+    <section id="pricing" className="py-24 px-6 bg-white relative overflow-hidden border-t border-slate-100">
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="text-center mb-16 max-w-2xl mx-auto space-y-4">
-          <span className="font-sans font-[500] text-[14px] uppercase tracking-[1px] text-[#166534] bg-[#F0FDF4] px-3.5 py-1.5 rounded-full border border-[#bbf7d0]/50">{t('pricing.plans.eyebrow')}</span>
-          <h2 className="font-display font-[700] text-[32px] md:text-[40px] lg:text-[48px] leading-[1.15] tracking-[-1px] text-slate-900">{t('pricing.plans.title')}</h2>
-          <p className="font-sans font-normal text-[18px] leading-[1.8] text-slate-500">{t('pricing.plans.description')}</p>
+        <div className="text-center mb-14 max-w-2xl mx-auto space-y-4">
+          <span className="font-sans font-[500] text-[14px] uppercase tracking-[1px] text-[#166534] bg-[#F0FDF4] px-3.5 py-1.5 rounded-full border border-[#bbf7d0]/50">
+            {t('pricing.plans.eyebrow')}
+          </span>
+          <h2 className="font-display font-[700] text-[32px] md:text-[40px] lg:text-[48px] leading-[1.15] tracking-[-1px] text-slate-900">
+            {t('pricing.plans.title')}
+          </h2>
+          <p className="font-sans font-normal text-[18px] leading-[1.8] text-slate-500">
+            {t('pricing.plans.description')}
+          </p>
         </div>
 
-        {/* Monthly / Yearly billing Toggle Switch */}
-        <div className="flex items-center justify-center gap-4 mb-20">
-          <span className={cn("text-xs font-black uppercase tracking-wider", !isYearly ? "text-slate-900" : "text-slate-400")}>{t('pricing.billing.monthly')}</span>
-          <button
-            onClick={() => setIsYearly(!isYearly)}
-            className="w-14 h-7 bg-[#F0FDF4] border border-[#bbf7d0] rounded-full p-1 transition-all duration-300 relative focus:outline-none cursor-pointer hover:bg-[#dcfce7]"
-          >
-            <div className={cn("w-5 h-5 bg-[#166534] rounded-full transition-all duration-300 shadow-sm", isYearly ? (isRtl ? "-translate-x-7" : "translate-x-7") : "translate-x-0")} />
-          </button>
-          <div className="flex items-center gap-2">
-            <span className={cn("text-xs font-black uppercase tracking-wider", isYearly ? "text-slate-900" : "text-slate-400")}>{t('pricing.billing.yearly')}</span>
-            <span className="text-[9px] font-black uppercase tracking-widest bg-[#dcfce7] text-[#166534] px-2.5 py-1 rounded-md border border-[#bbf7d0]">{t('pricing.billing.saving')}</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center max-w-6xl mx-auto">
-          {displayPlans.map((plan) => (
-            <div key={plan.name} className={cn(
-              "p-10 rounded-[2.5rem] flex flex-col transition-all duration-500 relative group overflow-hidden",
-              plan.highlighted
-                ? "bg-white text-slate-900 border-2 border-[#166534] shadow-[0_20px_60px_rgba(22,101,52,0.12)] md:-translate-y-4 z-10"
-                : "bg-white text-slate-900 border border-slate-200/80 hover:border-[#bbf7d0] hover:shadow-xl hover:shadow-indigo-900/5 hover:-translate-y-2"
-            )}>
-
-              {plan.highlighted && (
-                <div className={cn("absolute top-6 bg-[#F0FDF4] text-[#166534] border border-[#bbf7d0] text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm", isRtl ? "left-6" : "right-6")}>
-                  <Sparkles size={12} className="text-[#166534]" /> {t('pricing.business.badge')}
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch max-w-6xl mx-auto">
+          {discoveryCards.map((card) => (
+            <div
+              key={card.key}
+              className={cn(
+                'p-8 rounded-3xl flex flex-col transition-all duration-300 text-start',
+                card.highlighted
+                  ? 'bg-white text-slate-900 border-2 border-[#166534] shadow-[0_20px_50px_rgba(22,101,52,0.10)]'
+                  : 'bg-white text-slate-900 border border-slate-200/90 hover:border-[#bbf7d0] hover:shadow-lg',
               )}
+            >
+              <h3 className="text-xs font-black uppercase tracking-[0.16em] text-[#166534] mb-3">
+                {card.title}
+              </h3>
+              <p className="text-lg font-bold text-slate-900 mb-6 leading-snug">{card.question}</p>
 
-              <h3 className={cn("text-sm font-black uppercase tracking-[0.2em] mb-2", plan.highlighted ? "text-[#166534]" : "text-slate-500")}>{plan.name}</h3>
-              <p className="text-slate-500 text-xs font-medium mb-6 min-h-[32px]">{plan.desc}</p>
-
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-5xl font-black tracking-tight text-slate-900">{getPriceLabel(plan)}</span>
-                {plan.price !== 'Custom' && plan.price !== t('pricing.enterprise.price_custom') && <span className="text-sm font-medium text-slate-400">{t('pricing.billing.per_month')}</span>}
-              </div>
-
-              <div className="h-6 mb-8">
-                {isYearly && plan.price !== 'Custom' && plan.price !== t('pricing.enterprise.price_custom') && (
-                  <span className="block text-[10.5px] font-bold text-[#166534] uppercase tracking-wider bg-[#F0FDF4] w-fit px-2.5 py-1 rounded-md border border-[#bbf7d0]">{t('pricing.billing.saving')}</span>
-                )}
-              </div>
-
-              <div className="flex-1 space-y-4 mb-10">
-                {plan.features.map((f: string) => (
-                  <div key={f} className="flex items-start gap-3 text-sm font-medium text-slate-700">
-                    <CheckCircle2 size={18} className={cn("shrink-0 mt-0.5", plan.highlighted ? "text-[#166534]" : "text-[#22C55E]")} />
-                    <span>{f}</span>
+              <div className="flex-1 space-y-4 mb-8">
+                {card.points.map((pt) => (
+                  <div key={pt} className="flex items-start gap-3 text-sm font-medium text-slate-600">
+                    <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-[#166534]" />
+                    <span>{pt}</span>
                   </div>
                 ))}
               </div>
 
               <NavLink
-                to={`/signup?plan=${plan.key}`}
+                to="/contact?type=quote"
                 className={cn(
-                  "w-full py-4 rounded-xl font-bold text-[13px] uppercase tracking-widest transition-all active:scale-95 cursor-pointer text-center block relative overflow-hidden group-hover:shadow-md",
-                  plan.highlighted
-                    ? "bg-[#166534] text-white hover:bg-[#14532d] shadow-lg shadow-[#166534]/30"
-                    : "bg-slate-50 border border-slate-200 text-slate-800 hover:border-[#166534] hover:text-[#166534] hover:bg-white"
+                  'w-full py-3.5 rounded-xl font-bold text-[13px] transition-all active:scale-95 text-center block',
+                  card.highlighted
+                    ? 'bg-[#166534] text-white hover:bg-[#14532d]'
+                    : 'bg-slate-50 border border-slate-200 text-slate-800 hover:border-[#166534] hover:text-[#166534] hover:bg-white',
                 )}
               >
-                <span className="relative z-10">{t('pricing.plans.get_started')}</span>
+                {t('shared.actions.requestQuote', 'Request a quote')}
               </NavLink>
             </div>
           ))}
@@ -1289,6 +1274,14 @@ export function FAQ() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   const faqs = [
+    {
+      q: t('pricing.faq.cost.question'),
+      a: t('pricing.faq.cost.answer')
+    },
+    {
+      q: t('pricing.faq.channels.question'),
+      a: t('pricing.faq.channels.answer')
+    },
     {
       q: t('pricing.faq.connect.question'),
       a: t('pricing.faq.connect.answer')
@@ -1436,36 +1429,16 @@ export function FinalCTA() {
           {t('home.finalCta.description')}
         </p>
 
-        {/* Checklist */}
-        <div className="flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs font-normal text-stone-300">
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
-            <span>{t('home.finalCta.unlimitedMessaging')}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
-            <span>{t('home.finalCta.aiIncluded')}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
-            <span>{t('home.finalCta.crmIncluded')}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 size={14} strokeWidth={1.5} className="text-[#22C55E]" />
-            <span>{t('home.finalCta.noCard')}</span>
-          </div>
-        </div>
-
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 w-full">
           <NavLink
-            to="/signup"
+            to="/contact?type=quote"
             className="w-full sm:w-auto px-6 py-3 bg-[#FAFAF9] hover:bg-white text-[#12263A] font-sans font-medium text-sm rounded-lg transition-colors duration-150 active:scale-[0.98] text-center"
           >
-            {t('shared.actions.startFreeTrial')}
+            {t('shared.actions.requestQuote', 'Request a quote')}
           </NavLink>
           <NavLink
-            to="/contact"
+            to="/contact?type=demo"
             className="w-full sm:w-auto px-6 py-3 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-sans font-medium text-sm rounded-lg transition-colors duration-150 active:scale-[0.98] text-center"
           >
             {t('shared.actions.bookDemo')}
