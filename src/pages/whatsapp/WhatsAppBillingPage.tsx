@@ -239,12 +239,12 @@ export default function WhatsAppBillingPage() {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {isRtl ? 'إدارة فواتير ومدفوعات واتساب' : 'WhatsApp Billing & Payments'}
+                {isRtl ? 'فوترة واتساب وطرق الدفع في Meta' : 'WhatsApp billing and payment methods on Meta'}
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                 {isRtl
-                  ? 'إدارة إعدادات الفوترة وبطاقات الدفع الخاصة بحساب Meta WhatsApp Business الخاص بشركتك'
-                  : 'Manage Meta WhatsApp Business Account billing configuration, currency, and payment methods'}
+                  ? 'اشتراك ثروبتك بالريال السعودي. تظهر رسوم واتساب بعملة الفوترة المحددة في حساب Meta.'
+                  : 'ThrobTech bills your subscription in Saudi riyals. WhatsApp fees are shown in your Meta billing currency.'}
               </p>
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function WhatsAppBillingPage() {
             className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-xs shadow-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin text-emerald-600')} />
-            <span>{isRefreshing ? (isRtl ? 'جارٍ الفحص...' : 'Checking Meta...') : (isRtl ? 'تحديث حالة الفوترة' : 'Refresh Billing Status')}</span>
+            <span>{isRefreshing ? (isRtl ? 'جارٍ الفحص...' : 'Checking Meta...') : (isRtl ? 'تحديث حالة الفوترة' : 'Refresh billing status')}</span>
           </button>
 
           <button
@@ -266,7 +266,7 @@ export default function WhatsAppBillingPage() {
             className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center gap-2 transition-all cursor-pointer hover:shadow-md"
           >
             <CreditCard className="w-4 h-4" />
-            <span>{isRtl ? 'إدارة طريقة الدفع في Meta' : 'Manage Payment Method'}</span>
+            <span>{isRtl ? 'إدارة طريقة الدفع في Meta' : 'Manage payment method on Meta'}</span>
             <ExternalLink className="w-3.5 h-3.5 opacity-80" />
           </button>
         </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/public/Navbar';
 import Footer from '../../components/public/Footer';
 import { FAQ } from '../../components/public/LandingSections';
@@ -9,16 +10,28 @@ import { cn } from '../../lib/utils';
 
 export default function ContactPage() {
   const { t, isRtl } = useI18n();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  const initialType = searchParams.get('type');
+  const [requestType, setRequestType] = useState<'quote' | 'demo' | 'support' | ''>(
+    initialType === 'quote' || initialType === 'demo' || initialType === 'support' ? initialType : '',
+  );
   const [form, setForm] = useState({ name: '', email: '', company: '', message: '' });
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requestType) {
+      toast.error(
+        isRtl ? 'نوع الطلب' : 'Request type',
+        isRtl ? 'فضلا، اختر نوع الطلب.' : 'Please select a request type.',
+      );
+      return;
+    }
     if (!form.name || !form.email || !form.message) {
       toast.error(isRtl ? 'حقول مطلوبة' : 'Required Fields', isRtl ? 'يرجى إكمال النموذج قبل الإرسال.' : 'Please complete the form before submitting.');
       return;
@@ -27,10 +40,48 @@ export default function ContactPage() {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      toast.success(isRtl ? 'تم استلام الرسالة' : 'Form Received', isRtl ? 'سيتواصل معك فريق الدعم خلال ساعتين.' : 'Our support representatives will follow up within 2 hours.');
+      toast.success(
+        isRtl ? 'تم استلام طلبك' : 'Request sent',
+        isRtl
+          ? 'شكرا لتواصلك معنا. وصلنا طلبك.'
+          : 'Thanks for getting in touch. We’ve received your request.',
+      );
       setForm({ name: '', email: '', company: '', message: '' });
     }, 1000);
   };
+
+  const messagePlaceholder =
+    requestType === 'demo'
+      ? isRtl
+        ? 'حاب أشوف كيف يتابع فريقنا المحادثات من أكثر من قناة.'
+        : 'I’d like to see how our team can manage conversations across channels.'
+      : requestType === 'support'
+        ? isRtl
+          ? 'أحتاج مساعدة في ربط حساب واتساب بثروبتك.'
+          : 'I need help connecting my WhatsApp account to ThrobTech.'
+        : isRtl
+          ? 'فريقنا من خمسة أشخاص، ونحتاج نتابع رسائل واتساب وإنستغرام من صندوق واحد.'
+          : 'Five of us need to manage WhatsApp and Instagram messages in one inbox.';
+
+  const submitLabel = loading
+    ? isRtl
+      ? 'نعمل على إرسال طلبك…'
+      : 'Sending your request…'
+    : requestType === 'quote'
+      ? isRtl
+        ? 'إرسال طلب عرض السعر'
+        : 'Send quote request'
+      : requestType === 'demo'
+        ? isRtl
+          ? 'إرسال طلب العرض التوضيحي'
+          : 'Send demo request'
+        : requestType === 'support'
+          ? isRtl
+            ? 'إرسال طلب الدعم'
+            : 'Send support request'
+          : isRtl
+            ? 'إرسال الرسالة'
+            : 'Send message';
 
   return (
     <div className="bg-white text-slate-900 min-h-screen selection:bg-brand/20 selection:text-brand-dark overflow-x-hidden">
@@ -114,6 +165,33 @@ export default function ContactPage() {
                   <p className="text-slate-500 text-sm mt-2 font-medium">{t('contact.form.description')}</p>
                 </div>
 
+                <div className="space-y-2.5 text-start">
+                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
+                    {isRtl ? 'نوع الطلب' : 'Request type'}
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {[
+                      { id: 'quote' as const, en: 'Quote request', ar: 'طلب عرض السعر' },
+                      { id: 'demo' as const, en: 'Demo request', ar: 'طلب العرض التوضيحي' },
+                      { id: 'support' as const, en: 'Technical support', ar: 'دعم فني' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setRequestType(opt.id)}
+                        className={cn(
+                          'h-11 rounded-xl border px-3 text-xs font-bold transition-all cursor-pointer',
+                          requestType === opt.id
+                            ? 'border-[#166534] bg-[#F0FDF4] text-[#166534]'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300',
+                        )}
+                      >
+                        {isRtl ? opt.ar : opt.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2.5 text-start">
                     <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">{t('contact.form.full_name')}</label>
@@ -152,7 +230,7 @@ export default function ContactPage() {
                   <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">{t('contact.form.message')}</label>
                   <textarea
                     rows={4}
-                    placeholder={t('contact.form.message_placeholder')}
+                    placeholder={messagePlaceholder}
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     className="w-full p-4 bg-white border border-slate-200/80 rounded-2xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none leading-relaxed placeholder:text-slate-400 shadow-sm"
@@ -164,7 +242,7 @@ export default function ContactPage() {
                   disabled={loading}
                   className="w-full h-14 bg-gradient-to-r from-[#12263A] to-[#166534] hover:from-[#0a1826] hover:to-[#14532d] text-white font-bold rounded-xl transition-all active:scale-95 text-sm uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-lg shadow-[#12263A]/25"
                 >
-                  {loading ? (isRtl ? 'جاري الإرسال...' : 'Submitting Form...') : t('contact.form.send')} <ArrowRight size={16} className={cn(isRtl && "rotate-180")} />
+                  {submitLabel} <ArrowRight size={16} className={cn(isRtl && "rotate-180")} />
                 </button>
               </form>
             </div>

@@ -108,7 +108,7 @@ export default function SubmissionsListPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
             <FileText size={24} className="text-[#166534]" />
-            <span>Form & Survey Submissions</span>
+            <span>Form and survey submissions</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             View captured inquiries, survey ratings, and automatically synchronized CRM leads.
@@ -122,7 +122,7 @@ export default function SubmissionsListPage() {
           className="px-4 py-2.5 bg-white hover:bg-slate-50 text-[#166534] border border-[#166534]/40 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer disabled:opacity-50 self-start sm:self-auto"
         >
           <Download size={15} />
-          <span>{exporting ? 'Exporting...' : 'Export to CSV'}</span>
+          <span>{exporting ? 'Exporting...' : 'Export CSV'}</span>
         </button>
       </div>
 
@@ -132,7 +132,7 @@ export default function SubmissionsListPage() {
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by name, email, or data..."
+            placeholder="Search by name, email, or response…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534] focus:bg-white"
@@ -145,7 +145,7 @@ export default function SubmissionsListPage() {
             onChange={(e) => setSelectedFormId(e.target.value)}
             className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none"
           >
-            <option value="all">All Forms & Surveys</option>
+            <option value="all">All forms and surveys</option>
             {forms.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.title}

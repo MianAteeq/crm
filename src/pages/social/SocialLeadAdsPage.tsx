@@ -439,7 +439,7 @@ export default function SocialLeadAdsPage() {
               activeTab === 'forms' ? 'text-[#166534]' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            Lead Forms ({forms.length})
+            Ad forms ({forms.length})
             {activeTab === 'forms' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#166534] rounded-full" />
             )}
@@ -452,7 +452,7 @@ export default function SocialLeadAdsPage() {
               activeTab === 'submissions' ? 'text-[#166534]' : 'text-slate-500 hover:text-slate-800'
             }`}
           >
-            Submissions Audit Log ({metrics?.total_leads || submissions.length})
+            Form submission audit log ({metrics?.total_leads || submissions.length})
             {activeTab === 'submissions' && (
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#166534] rounded-full" />
             )}
@@ -482,7 +482,7 @@ export default function SocialLeadAdsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search forms or leads..."
+              placeholder="Search forms or leads…"
               className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#166534] w-52 transition-all"
             />
           </div>

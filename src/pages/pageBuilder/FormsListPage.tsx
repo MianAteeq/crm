@@ -148,7 +148,7 @@ export default function FormsListPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
             <ClipboardList size={24} className="text-[#166534]" />
-            <span>Forms & Surveys</span>
+            <span>Forms and surveys</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Create high-converting lead forms, multi-step inquiries, and customer feedback surveys.
@@ -161,7 +161,7 @@ export default function FormsListPage() {
           className="px-4 py-2.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer self-start sm:self-auto"
         >
           <Plus size={16} />
-          <span>New Form / Survey</span>
+          <span>New form or survey</span>
         </button>
       </div>
 
@@ -171,7 +171,7 @@ export default function FormsListPage() {
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search forms by title or slug..."
+            placeholder="Search by form or survey title or the last part of the URL…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534] focus:bg-white"
@@ -182,8 +182,8 @@ export default function FormsListPage() {
           {/* Type Filter */}
           <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
             {[
-              { id: 'all', label: 'All' },
-              { id: 'lead_form', label: 'Lead Forms' },
+              { id: 'all', label: 'All types' },
+              { id: 'lead_form', label: 'Lead capture forms' },
               { id: 'survey', label: 'Surveys' },
             ].map((t) => (
               <button

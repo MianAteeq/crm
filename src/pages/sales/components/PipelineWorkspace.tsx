@@ -3,8 +3,12 @@ import { CalendarClock, CheckSquare, Columns3, List, Plus, RotateCcw, Search, Us
 import { salesWorkspaceApi as api } from '../../../services/salesWorkspaceApi';
 import { Drawer, EmptyState, Pagination, StatusBadge, TableSkeleton, Timeline } from '../../../components/crm/CrmUi';
 import SalesRecordModal from './SalesRecordModal';
+import { useI18n } from '../../../i18n';
+
+const tr=(en:string,ar:string)=>useI18n.getState().isRtl?ar:en;
 
 export default function PipelineWorkspace({boot,money,refreshOverview}:{boot:any;money:(v:any)=>string;refreshOverview:()=>void}){
+ useI18n((state)=>state.locale);
  const savedViews=(boot.list_views||[]).filter((x:any)=>x.entity_type==='opportunities');
  const defaultSaved=savedViews.find((x:any)=>x.is_default);
  const [pipelineId,setPipelineId]=useState(boot.pipelines[0]?.id);
@@ -55,21 +59,21 @@ export default function PipelineWorkspace({boot,money,refreshOverview}:{boot:any
   <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
    <div className="flex flex-col gap-4 border-b border-slate-100 p-4 xl:flex-row xl:items-center xl:justify-between">
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-     <label className="min-w-0 sm:w-64"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pipeline</span><select aria-label="Pipeline" value={pipelineId} onChange={e=>{setPipelineId(Number(e.target.value));setPage(1)}} className={`${controlClass} w-full font-semibold text-slate-900`}>{boot.pipelines.map((p:any)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+     <label className="min-w-0 sm:w-64"><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">{tr('Sales pipeline','مسار المبيعات')}</span><select aria-label={tr('Sales pipeline','مسار المبيعات')} value={pipelineId} onChange={e=>{setPipelineId(Number(e.target.value));setPage(1)}} className={`${controlClass} w-full font-semibold text-slate-900`}>{boot.pipelines.map((p:any)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
      <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-      <Summary label="Opportunities" value={meta.total}/><Summary label="Visible value" value={money(visibleValue)}/><Summary label="Weighted" value={money(weightedValue)}/>
+      <Summary label={tr('Opportunities','فرص البيع')} value={meta.total}/><Summary label={tr('Visible value','القيمة الظاهرة')} value={money(visibleValue)}/><Summary label={tr('Weighted','الموزونة')} value={money(weightedValue)}/>
      </div>
     </div>
     <div className="flex flex-wrap items-center gap-2">
      <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-1" aria-label="Opportunity view">
-      <button onClick={()=>{setView('board');setPage(1)}} className={`flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold ${view==='board'?'bg-white text-slate-900 shadow-sm':'text-slate-500 hover:text-slate-800'}`}><Columns3 size={15}/>Board</button>
-      <button onClick={()=>{setView('table');setPage(1)}} className={`flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold ${view==='table'?'bg-white text-slate-900 shadow-sm':'text-slate-500 hover:text-slate-800'}`}><List size={15}/>Table</button>
+      <button onClick={()=>{setView('board');setPage(1)}} className={`flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold ${view==='board'?'bg-white text-slate-900 shadow-sm':'text-slate-500 hover:text-slate-800'}`}><Columns3 size={15}/>{tr('Board view','عرض اللوحة')}</button>
+      <button onClick={()=>{setView('table');setPage(1)}} className={`flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold ${view==='table'?'bg-white text-slate-900 shadow-sm':'text-slate-500 hover:text-slate-800'}`}><List size={15}/>{tr('Table view','عرض كجدول')}</button>
      </div>
-     <button onClick={()=>setEditing({})} className="flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"><Plus size={16}/>New opportunity</button>
+     <button onClick={()=>setEditing({})} className="flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"><Plus size={16}/>{tr('New opportunity','فرصة بيع جديدة')}</button>
     </div>
    </div>
    <div className="flex flex-col gap-3 bg-slate-50/60 p-3 lg:flex-row lg:items-center">
-    <label className="relative min-w-0 flex-1 lg:max-w-md"><Search className="absolute left-3 top-2.5 text-slate-400" size={17}/><span className="sr-only">Search opportunities</span><input value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}} placeholder="Search opportunities, contacts, or companies" className={`${controlClass} w-full bg-white pl-9`}/></label>
+    <label className="relative min-w-0 flex-1 lg:max-w-md"><Search className="absolute left-3 top-2.5 text-slate-400" size={17}/><span className="sr-only">{tr('Search opportunities','البحث في فرص البيع')}</span><input value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}} placeholder={tr('Search opportunities, contacts, or companies…','فرصة بيع أو جهة اتصال أو شركة…')} className={`${controlClass} w-full bg-white pl-9`}/></label>
     <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
      <select aria-label="Owner filter" value={owner} onChange={e=>{setOwner(e.target.value);setPage(1)}} className={controlClass}><option value="">All owners</option>{boot.users.map((u:any)=><option key={u.id} value={u.id}>{u.name}</option>)}</select>
      <select aria-label="Status filter" value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}} className={controlClass}><option value="">All statuses</option><option value="open">Open</option><option value="won">Won</option><option value="lost">Lost</option></select>

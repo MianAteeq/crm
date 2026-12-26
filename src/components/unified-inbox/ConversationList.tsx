@@ -105,7 +105,7 @@ export function ConversationList({
     },
     {
       key: 'pending',
-      label: tr('Pending', 'معلّقة'),
+      label: tr('Pending', 'معلقة'),
       active: view !== 'unread' && status === 'pending',
       onClick: () => {
         if (view === 'unread') setView('team');
@@ -132,19 +132,19 @@ export function ConversationList({
       <header className="space-y-2.5 border-b border-[#E5EAF0] px-3.5 py-3">
         <div className="flex items-center justify-between gap-2 lg:hidden">
           <h2 className="text-[15px] font-semibold text-[#172033]">
-            {tr('Unified Inbox', 'صندوق الوارد')}
+            {tr('Conversations', 'المحادثات')}
           </h2>
           <div className="flex items-center gap-1.5">
             <select
               value={channel}
               onChange={(event) => setChannel(event.target.value as any)}
               className={inboxControlClass}
-              aria-label={tr('Channel', 'القناة')}
+              aria-label={tr('Channels', 'القنوات')}
             >
-              <option value="all">{tr('All Channels', 'كل القنوات')}</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="facebook">Facebook</option>
-              <option value="instagram">Instagram</option>
+              <option value="all">{tr('All channels', 'كل القنوات')}</option>
+              <option value="whatsapp">{tr('WhatsApp', 'واتساب')}</option>
+              <option value="facebook">{tr('Facebook', 'فيسبوك')}</option>
+              <option value="instagram">{tr('Instagram', 'إنستغرام')}</option>
               <option value="tiktok">TikTok</option>
             </select>
             <select
@@ -154,17 +154,17 @@ export function ConversationList({
               aria-label={tr('Inbox view', 'عرض الصندوق')}
             >
               <option value="team">
-                {tr('All', 'الكل')} ({counts.team || 0})
+                {tr('All conversations', 'كل المحادثات')} ({counts.team || 0})
               </option>
               <option value="mine">
-                {tr('Mine', 'الخاص بي')} ({counts.mine || 0})
+                {tr('My conversations', 'محادثاتي')} ({counts.mine || 0})
               </option>
               <option value="unread">
                 {tr('Unread', 'غير مقروءة')} ({counts.unread || 0})
               </option>
-              <option value="starred">{tr('Starred', 'المميزة')}</option>
+              <option value="starred">{tr('Starred', 'مميزة بنجمة')}</option>
               <option value="unassigned">{tr('Unassigned', 'غير مسندة')}</option>
-              <option value="sla_overdue">{tr('SLA Overdue', 'متأخرة')}</option>
+              <option value="sla_overdue">{tr('Past SLA deadline', 'تجاوزت مهلة الخدمة')}</option>
             </select>
           </div>
         </div>
@@ -181,7 +181,7 @@ export function ConversationList({
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={tr('Search name, phone, or message…', 'ابحث بالاسم أو الرقم أو الرسالة…')}
+              placeholder={tr('Search by name, mobile number or message…', 'الاسم أو رقم الجوال أو نص الرسالة…')}
               className="h-9 w-full rounded-[10px] border border-[#E5EAF0] bg-[#F8FAFC] pl-9 pr-7 text-[13px] text-[#172033] outline-none transition placeholder:text-[#64748B] focus:border-[#059669] focus:bg-white focus:ring-2 focus:ring-emerald-500/15"
             />
             {search && (
@@ -240,9 +240,20 @@ export function ConversationList({
 
       <div className="flex-1 overflow-y-auto">
         {error && (
-          <div className="m-3 flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
-            <AlertCircle size={14} className="mt-0.5 shrink-0" />
-            <span className="flex-1">{error}</span>
+          <div className="m-3 flex flex-col gap-2 rounded-[10px] border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+            <div className="flex items-start gap-2">
+              <AlertCircle size={14} className="mt-0.5 shrink-0" />
+              <span className="flex-1">
+                {tr('We couldn’t refresh your conversations. You can try again.', 'تعذر تحديث المحادثات. تقدر تحاول مرة ثانية.')}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="self-start rounded-md border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-100"
+            >
+              {tr('Try again', 'إعادة المحاولة')}
+            </button>
           </div>
         )}
 
@@ -263,12 +274,37 @@ export function ConversationList({
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] text-[#64748B]">
                 <MessageCircle size={20} />
               </div>
-              <h3 className="mt-3 text-sm font-semibold text-[#172033]">
-                {tr('No conversations found', 'لا توجد محادثات')}
-              </h3>
-              <p className="mt-1 max-w-56 text-xs leading-relaxed text-[#64748B]">
-                {tr('Try adjusting your channel, status filter, or search query.', 'جرّب تغيير القناة أو الحالة أو عبارة البحث.')}
-              </p>
+              {search || status || channel !== 'all' || view !== 'team' ? (
+                <>
+                  <h3 className="mt-3 text-sm font-semibold text-[#172033]">
+                    {tr('No conversations match your search or filters.', 'ما فيه محادثات تطابق بحثك أو الفلاتر اللي اخترتها.')}
+                  </h3>
+                  <p className="mt-1 max-w-56 text-xs leading-relaxed text-[#64748B]">
+                    {tr('Try a different channel, status or search term.', 'تقدر تغير القناة أو حالة المحادثة أو كلمة البحث.')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('');
+                      setStatus('');
+                      setChannel('all');
+                      setView('team');
+                    }}
+                    className="mt-3 inline-flex items-center rounded-lg border border-[#E5EAF0] bg-white px-3 py-1.5 text-xs font-medium text-[#172033] transition hover:bg-[#F8FAFC]"
+                  >
+                    {tr('Clear search and filters', 'مسح البحث والفلاتر')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <h3 className="mt-3 text-sm font-semibold text-[#172033]">
+                    {tr('0 conversations', 'عدد المحادثات: 0')}
+                  </h3>
+                  <p className="mt-1 max-w-56 text-xs leading-relaxed text-[#64748B]">
+                    {tr('Your conversations will appear here when you receive your first message.', 'أول ما توصلك رسالة، بتظهر محادثاتك هنا.')}
+                  </p>
+                </>
+              )}
             </div>
           </div>
         )}

@@ -99,7 +99,7 @@ export default function PageBuilderDashboard() {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
-                Page & Form Builder
+                Page and form builder
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Build high-converting landing pages, lead capture forms, and surveys with automatic CRM lead sync.
@@ -115,7 +115,7 @@ export default function PageBuilderDashboard() {
             onClick={fetchMetrics}
             disabled={loading}
             className="p-2.5 text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all cursor-pointer"
-            title="Refresh Metrics"
+            title="Refresh metrics"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -126,7 +126,7 @@ export default function PageBuilderDashboard() {
             className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
           >
             <Plus size={15} className="text-[#166534]" />
-            <span>New Form / Survey</span>
+            <span>New form or survey</span>
           </button>
 
           <button
@@ -135,7 +135,7 @@ export default function PageBuilderDashboard() {
             className="px-4 py-2.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus size={15} />
-            <span>Create Landing Page</span>
+            <span>Create landing page</span>
           </button>
         </div>
       </div>

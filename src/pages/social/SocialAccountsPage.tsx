@@ -443,7 +443,7 @@ export default function SocialAccountsPage() {
           </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-[#172033]">
-              Connected Social Accounts
+              Connected social accounts
             </h1>
             <p className="mt-0.5 text-xs text-[#64748B]">
               Manage and connect your social media accounts to enable publishing, automation, and analytics.

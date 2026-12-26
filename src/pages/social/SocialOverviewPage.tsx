@@ -117,7 +117,7 @@ export default function SocialOverviewPage() {
             <Share2 size={13} />
             <span>Facebook & Instagram Planner</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Social Media Overview</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Social media overview</h1>
           <p className="text-xs text-white/80 max-w-xl">
             Schedule, manage, and analyze your Facebook Pages and Instagram Professional accounts in one unified command center.
           </p>

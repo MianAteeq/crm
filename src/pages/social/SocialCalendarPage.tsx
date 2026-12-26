@@ -484,7 +484,7 @@ export default function SocialCalendarPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">Content Calendar</h1>
+          <h1 className="text-xl font-bold text-slate-800">Content calendar</h1>
           <p className="text-xs text-slate-500">
             View, reschedule, and manage scheduled posts across Facebook Pages and Instagram accounts.
           </p>
@@ -494,7 +494,7 @@ export default function SocialCalendarPage() {
           className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs self-start sm:self-auto"
         >
           <Plus size={15} strokeWidth={2.5} />
-          Create Post
+          Create post
         </Link>
       </div>
 

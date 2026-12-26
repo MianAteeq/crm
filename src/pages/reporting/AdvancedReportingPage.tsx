@@ -232,7 +232,7 @@ export const AdvancedReportingPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Marketing & Team Analytics
+                Marketing &amp; team analytics
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
                 Multi-channel acquisition, Meta Ads performance, social reach, and agent response velocity.
@@ -253,11 +253,11 @@ export const AdvancedReportingPage: React.FC = () => {
             >
               <option value="today">Today</option>
               <option value="yesterday">Yesterday</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="this_month">This Month</option>
-              <option value="last_month">Last Month</option>
-              <option value="custom">Custom Date Range</option>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="this_month">This month</option>
+              <option value="last_month">Last month</option>
+              <option value="custom">Custom date range</option>
             </select>
           </div>
 
@@ -288,7 +288,7 @@ export const AdvancedReportingPage: React.FC = () => {
             title="Save this view configuration"
           >
             <Bookmark className="w-3.5 h-3.5 text-slate-500" />
-            <span>Save View</span>
+            <span>Save view</span>
           </button>
 
           {/* Export CSV Button */}
@@ -308,11 +308,11 @@ export const AdvancedReportingPage: React.FC = () => {
       <div className="flex items-center gap-1.5 bg-slate-200/60 p-1 rounded-2xl overflow-x-auto border border-slate-200/80">
         {[
           { id: 'overview', label: 'Overview', icon: TrendingUp },
-          { id: 'ads', label: 'Meta Lead Ads', icon: Target },
-          { id: 'social', label: 'Social Reach', icon: Share2 },
-          { id: 'leads', label: 'Lead Attribution', icon: Layers },
-          { id: 'team', label: 'Team Velocity', icon: Users },
-          { id: 'saved', label: 'Saved Reports', icon: Bookmark, badge: savedReports.length },
+          { id: 'ads', label: 'Meta lead ads', icon: Target },
+          { id: 'social', label: 'Social media reach', icon: Share2 },
+          { id: 'leads', label: 'Lead sources', icon: Layers },
+          { id: 'team', label: 'Team velocity', icon: Users },
+          { id: 'saved', label: 'Saved reports', icon: Bookmark, badge: savedReports.length },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

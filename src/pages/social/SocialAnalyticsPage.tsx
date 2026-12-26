@@ -91,7 +91,7 @@ export default function SocialAnalyticsPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">Social Media Analytics</h1>
+          <h1 className="text-xl font-bold text-slate-800">Social media analytics</h1>
           <p className="text-xs text-slate-500">
             Track performance, engagement, reach, and audience growth across your Facebook Pages and Instagram accounts.
           </p>
@@ -105,7 +105,7 @@ export default function SocialAnalyticsPage() {
             onChange={(e) => setPlatform(e.target.value === 'all' ? undefined : (e.target.value as SocialPlatform))}
             className="text-xs font-semibold bg-white text-slate-700 border border-slate-200/90 rounded-xl px-3 py-1.5 shadow-2xs focus:outline-none focus:ring-1 focus:ring-[#166534]"
           >
-            <option value="all">All Platforms</option>
+            <option value="all">All platforms</option>
             <option value="facebook">Facebook</option>
             <option value="instagram">Instagram</option>
             <option value="tiktok_business">TikTok</option>

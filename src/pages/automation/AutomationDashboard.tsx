@@ -135,7 +135,7 @@ export default function AutomationDashboard() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#12263A]">
-            {isRtl ? 'نظرة عامة على أتمتة واتساب' : 'WhatsApp Automation Overview'}
+            {isRtl ? 'أتمتة واتساب' : 'WhatsApp automation'}
           </h1>
           <p className="text-xs sm:text-sm text-[#64748B] mt-1 font-medium">
             {isRtl ? 'مؤشرات الأداء الحية، حالات التشغيل ومسارات العمل التي تتطلب انتباهاً.' : 'Real-time pipeline metrics, live throughput, and execution telemetry.'}
@@ -146,7 +146,7 @@ export default function AutomationDashboard() {
           <button
             onClick={loadData}
             className="p-2 border border-[#E2E8F0] rounded-xl text-slate-600 hover:bg-slate-50 transition-colors"
-            title="Refresh statistics"
+            title={isRtl ? 'تحديث الإحصائيات' : 'Refresh statistics'}
           >
             <RefreshCw size={14} className={isLoading ? "animate-spin text-[#166534]" : ""} />
           </button>
@@ -168,8 +168,8 @@ export default function AutomationDashboard() {
             <Plus size={18} />
           </div>
           <div>
-            <h4 className="text-xs font-bold">{isRtl ? 'مسار عمل جديد' : 'New Workflow'}</h4>
-            <p className="text-[10px] text-white/80">{isRtl ? 'إنشاء مسار فارغ' : 'Build from scratch'}</p>
+            <h4 className="text-xs font-bold">{isRtl ? 'مسار عمل جديد' : 'New workflow'}</h4>
+            <p className="text-[10px] text-white/80">{isRtl ? 'إنشاء مسار بدون قالب' : 'Start from scratch'}</p>
           </div>
         </button>
 
@@ -181,8 +181,8 @@ export default function AutomationDashboard() {
             <Sparkles size={18} />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-[#12263A]">{isRtl ? 'استخدام قالب' : 'Use Template'}</h4>
-            <p className="text-[10px] text-slate-500">{isRtl ? '14 قالب واتساب معتمد' : '14 WhatsApp playbooks'}</p>
+            <h4 className="text-xs font-bold text-[#12263A]">{isRtl ? 'استخدام قالب' : 'Use a template'}</h4>
+            <p className="text-[10px] text-slate-500">{isRtl ? '14 قالبا لمسارات واتساب' : '14 WhatsApp workflow templates'}</p>
           </div>
         </button>
 

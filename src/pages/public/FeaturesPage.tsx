@@ -600,56 +600,6 @@ export default function FeaturesPage() {
         </section>
 
         {/* ==========================================
-            WHY CHOOSE OUR PLATFORM (COMPARISON TABLE)
-            ========================================== */}
-        <section className="py-28 px-6 bg-white border-b border-slate-100">
-          <div className="max-w-5xl mx-auto text-center space-y-16">
-            <div className="space-y-4">
-              <span className="text-xs font-[500] uppercase tracking-[1.5px] text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-100/50">
-                Core Comparison
-              </span>
-              <h2 className="font-display font-[700] text-[32px] md:text-[42px] leading-tight tracking-[-1.5px] text-slate-900">
-                Our Platform vs Traditional Tools
-              </h2>
-              <p className="font-sans font-normal text-slate-500 max-w-xl mx-auto text-sm md:text-base">
-                Why use 8 separate tools when you can centralize your customer journey operations inside one dashboard?
-              </p>
-            </div>
-
-            {/* Comparison Grid Table */}
-            <div className="border border-slate-200 rounded-[2rem] overflow-hidden shadow-md">
-              <div className="grid grid-cols-3 bg-slate-950 text-white font-bold p-5 border-b border-slate-800 text-[13px] md:text-[14px]">
-                <span className="text-left">Feature capabilities</span>
-                <span>Our Unified Platform</span>
-                <span>Traditional Tools stack</span>
-              </div>
-              <div className="divide-y divide-slate-150 font-sans text-xs md:text-sm">
-                {[
-                  { name: "One Integrated Platform", unified: true, traditional: false },
-                  { name: "AI Agent Included", unified: true, traditional: false },
-                  { name: "CRM Database Included", unified: true, traditional: false },
-                  { name: "WhatsApp Business API Connectivity", unified: true, traditional: false },
-                  { name: "Marketing Journeys Automation", unified: true, traditional: false },
-                  { name: "Media Assets Storage & Analytics", unified: true, traditional: false },
-                  { name: "Social Channels Planner Calendar", unified: true, traditional: false },
-                  { name: "Landing Pages & Drag Builder", unified: true, traditional: false }
-                ].map((row, idx) => (
-                  <div key={idx} className="grid grid-cols-3 p-5 items-center bg-white hover:bg-slate-50 transition-colors">
-                    <span className="text-left font-bold text-slate-850">{row.name}</span>
-                    <span className="flex items-center justify-center text-emerald-600 font-semibold gap-1.5">
-                      <Check size={16} className="bg-emerald-100 text-emerald-700 p-0.5 rounded-full" /> Yes
-                    </span>
-                    <span className="flex items-center justify-center text-red-500 font-semibold gap-1.5">
-                      <XCircle size={16} className="text-red-500/30" /> No
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ==========================================
             INTEGRATIONS GRID
             ========================================== */}
         <section className="py-28 px-6 bg-slate-50 border-b border-slate-100">
@@ -671,7 +621,7 @@ export default function FeaturesPage() {
                 { name: "WhatsApp", desc: "Official Business Messaging" },
                 { name: "Meta Pages", desc: "Facebook Lead Ads sync" },
                 { name: "Instagram", desc: "Story comment replies" },
-                { name: "TikTok", desc: "Account connection subject to TikTok approval" },
+                { name: "TikTok", desc: "Direct messaging requires TikTok approval" },
                 { name: "Google Business", desc: "Local SEO review replies" },
                 { name: "Slack Alerts", desc: "Team notifications feed" },
                 { name: "Zapier", desc: "Connect 5,000+ app routes" },

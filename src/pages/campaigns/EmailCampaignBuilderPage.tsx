@@ -917,7 +917,7 @@ export default function EmailCampaignBuilderPage() {
       await emailCampaignApi.createCampaign(payload);
       toast.success(
         asDraft 
-          ? (isRtl ? 'تم حفظ الحملة كمسودة' : 'Campaign saved as draft')
+          ? (isRtl ? 'تم حفظ الحملة كمسودة ولم يتم إرسالها.' : 'Draft saved. The campaign hasn’t been sent.')
           : (sendOption === 'now' 
               ? (isRtl ? 'تم إطلاق الحملة بنجاح!' : 'Campaign launched successfully!') 
               : (isRtl ? 'تمت جدولة الحملة بنجاح!' : 'Campaign scheduled!'))

@@ -1901,11 +1901,18 @@ export default function BusinessScraperPage() {
             </div>
           )}
 
+          {/* Compliance Notice (ADD-05) */}
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-xs font-medium text-amber-900">
+            {isRtl
+              ? 'ظهور رقم جوال أو بريد إلكتروني في نتائج البحث ما يعني أن صاحبه وافق على استقبال رسائل تسويقية.'
+              : 'A phone number or email address in search results doesn’t mean its owner has agreed to receive marketing messages.'}
+          </div>
+
           {/* RESULT SUMMARY CARDS (6 Dynamic Metric Cards) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                {isRtl ? 'المنشآت المكتشفة' : 'Businesses Found'}
+                {isRtl ? 'المنشآت المطابقة للبحث' : 'Businesses found'}
               </span>
               <p className="text-2xl font-black text-slate-900 mt-1">{displayMetrics.found}</p>
             </div>

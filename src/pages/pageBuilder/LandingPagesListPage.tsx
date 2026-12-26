@@ -138,7 +138,7 @@ export default function LandingPagesListPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2.5">
             <Layout size={24} className="text-[#166534]" />
-            <span>Landing Pages</span>
+            <span>Landing pages</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Create, publish, and manage conversion-focused landing pages and micro-sites.
@@ -152,7 +152,7 @@ export default function LandingPagesListPage() {
             className="px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
           >
             <Sparkles size={16} className="text-amber-500" />
-            <span>Turnkey Templates</span>
+            <span>Ready-made templates</span>
           </button>
           <button
             type="button"
@@ -160,7 +160,7 @@ export default function LandingPagesListPage() {
             className="px-4 py-2.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus size={16} />
-            <span>Create Blank Page</span>
+            <span>Start with a blank page</span>
           </button>
         </div>
       </div>
@@ -171,7 +171,7 @@ export default function LandingPagesListPage() {
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search pages by title or slug..."
+            placeholder="Search by page title or the last part of the URL…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#166534] focus:bg-white"

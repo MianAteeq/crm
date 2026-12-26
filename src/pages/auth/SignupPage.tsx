@@ -282,12 +282,6 @@ className={`h-10 md:h-11 w-auto max-w-[220px] object-contain shrink-0 transition
           
           {/* Header */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F0FDF4] text-[#166534] border border-[#22C55E]/30 rounded-full text-[11px] font-bold">
-                <Sparkles size={12} className="text-[#22C55E]" />
-                {activePlan ? `Selected: ${activePlan.name} Trial` : (isRtl ? 'تجربة مجانية لمدة 14 يومًا • دون بطاقة ائتمان' : '14-Day Free Trial • No Credit Card')}
-              </span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#12263A] tracking-tight">
               {t('auth.signup.heroTitle')}
             </h1>

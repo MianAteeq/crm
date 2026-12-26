@@ -56,12 +56,12 @@ export function ChatWorkspace({
             <MessageCircle size={26} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-[#172033]">
-            {tr('Select a conversation', 'اختر محادثة')}
+            {tr('Select a conversation to view its details.', 'اختر محادثة لعرض تفاصيلها')}
           </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">
             {tr(
-              'View customer messages across WhatsApp, Facebook, Instagram, and TikTok, assign teammates, and manage CRM context in one place.',
-              'اعرض رسائل العملاء عبر واتساب وفيسبوك وإنستغرام وتيك توك، وأسند المحادثات، وأدر بيانات CRM من مكان واحد.',
+              'Manage conversations, assign them to your team and update customer details from your inbox.',
+              'من صندوق الوارد تقدر تتابع المحادثات وتوزعها على فريقك وتعدل بيانات العملاء.',
             )}
           </p>
         </div>

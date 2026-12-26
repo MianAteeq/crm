@@ -38,30 +38,30 @@ export function InboxNavigation({
     items: { id: InboxView; label: string; icon: any }[];
   }[] = [
     {
-      label: tr('INBOX', 'صندوق الوارد'),
+      label: tr('Inbox', 'صندوق الوارد'),
       items: [
-        { id: 'team', label: tr('All Conversations', 'كل المحادثات'), icon: Users },
+        { id: 'team', label: tr('All conversations', 'كل المحادثات'), icon: Users },
         { id: 'unread', label: tr('Unread', 'غير مقروءة'), icon: MailOpen },
-        { id: 'starred', label: tr('Starred', 'المميزة بنجمة'), icon: Star },
+        { id: 'starred', label: tr('Starred', 'مميزة بنجمة'), icon: Star },
       ],
     },
     {
       label: tr('MY WORK', 'عملي'),
       items: [
-        { id: 'mine', label: tr('Assigned to Me', 'المسندة إليّ'), icon: UserCheck },
-        { id: 'following', label: tr('Following', 'قيد المتابعة'), icon: UserPlus },
+        { id: 'mine', label: tr('Assigned to me', 'مسندة لي'), icon: UserCheck },
+        { id: 'following', label: tr('Following', 'أتابعها'), icon: UserPlus },
       ],
     },
     {
-      label: tr('TEAM', 'الفريق'),
+      label: tr('Team', 'الفريق'),
       items: [
         { id: 'unassigned', label: tr('Unassigned', 'غير مسندة'), icon: Inbox },
-        { id: 'others', label: tr('Other Assignees', 'مسندة لآخرين'), icon: AtSign },
+        { id: 'others', label: tr('Assigned to others', 'مسندة لأعضاء آخرين'), icon: AtSign },
       ],
     },
     {
-      label: tr('MONITORING', 'المراقبة'),
-      items: [{ id: 'sla_overdue', label: tr('SLA Overdue', 'متأخرة عن SLA'), icon: BellRing }],
+      label: tr('SLA monitoring', 'متابعة مهلة الخدمة (SLA)'),
+      items: [{ id: 'sla_overdue', label: tr('Past SLA deadline', 'تجاوزت مهلة الخدمة'), icon: BellRing }],
     },
   ];
 
@@ -69,10 +69,10 @@ export function InboxNavigation({
     id: 'all' | 'whatsapp' | 'facebook' | 'instagram' | 'tiktok';
     label: string;
   }[] = [
-    { id: 'all', label: tr('All Channels', 'كل القنوات') },
-    { id: 'whatsapp', label: 'WhatsApp' },
-    { id: 'facebook', label: 'Facebook' },
-    { id: 'instagram', label: 'Instagram' },
+    { id: 'all', label: tr('All channels', 'كل القنوات') },
+    { id: 'whatsapp', label: tr('WhatsApp', 'واتساب') },
+    { id: 'facebook', label: tr('Facebook', 'فيسبوك') },
+    { id: 'instagram', label: tr('Instagram', 'إنستغرام') },
     { id: 'tiktok', label: 'TikTok' },
   ];
 
@@ -85,17 +85,17 @@ export function InboxNavigation({
       <div className="flex items-center justify-between border-b border-[#E5EAF0] px-4 py-3.5">
         <div className="min-w-0">
           <h1 className="truncate text-[15px] font-semibold tracking-tight text-[#172033]">
-            {tr('Unified Inbox', 'صندوق الوارد الموحّد')}
+            {tr('Conversations', 'المحادثات')}
           </h1>
           <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
-            {tr('Multi-channel support', 'دعم متعدد القنوات')}
+            {tr('Customer conversations across channels in one inbox', 'محادثات عملائك من مختلف القنوات في صندوق واحد')}
           </p>
         </div>
         <button
           type="button"
           onClick={openSettings}
-          aria-label={tr('Inbox settings', 'إعدادات الصندوق')}
-          title={tr('Inbox settings', 'إعدادات الصندوق')}
+          aria-label={tr('Conversation settings', 'إعدادات المحادثات')}
+          title={tr('Conversation settings', 'إعدادات المحادثات')}
           className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] border border-[#E5EAF0] bg-white text-[#64748B] transition hover:border-slate-300 hover:bg-[#F8FAFC] hover:text-[#172033]"
         >
           <Settings2 size={15} />
@@ -150,7 +150,7 @@ export function InboxNavigation({
 
         <div>
           <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-            {tr('CHANNELS', 'القنوات')}
+            {tr('Channels', 'القنوات')}
           </div>
           <div className="space-y-0.5">
             {channels.map((ch) => {
@@ -190,8 +190,8 @@ export function InboxNavigation({
           <Clock3 size={13} className="shrink-0" />
           <span className="truncate">
             {whatsAppSlaActive
-              ? tr('SLA monitoring active', 'مراقبة SLA مفعّلة')
-              : tr('SLA monitoring off', 'مراقبة SLA معطّلة')}
+              ? tr('SLA monitoring', 'متابعة مهلة الخدمة (SLA)')
+              : tr('SLA monitoring is off', 'متابعة مهلة الخدمة غير مفعلة')}
           </span>
         </div>
       </div>

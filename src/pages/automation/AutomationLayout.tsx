@@ -32,22 +32,22 @@ export default function AutomationLayout() {
       desc: isRtl ? 'مسارات وأنابيب الأتمتة' : 'Automation pipelines' 
     },
     { 
-      label: isRtl ? 'مكتبة القوالب' : 'Templates', 
+      label: isRtl ? 'القوالب' : 'Templates', 
       path: '/automation/templates', 
       icon: Sparkles, 
-      desc: isRtl ? 'قوالب واتساب الجاهزة' : 'WhatsApp template library' 
+      desc: isRtl ? 'قوالب مسارات واتساب' : 'WhatsApp workflow templates' 
     },
     { 
-      label: isRtl ? 'سجلات التنفيذ' : 'Executions', 
+      label: isRtl ? 'سجل التشغيل' : 'Run history', 
       path: '/automation/executions', 
       icon: History, 
-      desc: isRtl ? 'سجلات وسجل التشغيل' : 'Execution history & logs' 
+      desc: isRtl ? 'سجل التشغيل والأخطاء' : 'Run history and errors' 
     },
     { 
       label: isRtl ? 'الإعدادات' : 'Settings', 
       path: '/automation/settings', 
       icon: Settings, 
-      desc: isRtl ? 'إعدادات وقواعد الأتمتة' : 'Policies, pause & bot rules' 
+      desc: isRtl ? 'إعدادات الأتمتة وقواعدها' : 'Automation settings and rules' 
     },
   ];
 
