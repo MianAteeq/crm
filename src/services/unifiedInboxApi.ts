@@ -73,7 +73,7 @@ export const unifiedInboxApi = {
     conversation_id?: number;
     without_contact?: boolean;
     parameters?: string[];
-  }) => apiClient.post('/messages/send-template', payload).then((r) => r.data),
+  }) => apiClient.post('/whatsapp/templates/send', payload).then((r) => r.data),
   detail: (channel: InboxChannel, id: number) =>
     apiClient.get(`/inbox/conversations/${channel}/${id}`, SKIP).then((r) => r.data),
   updateState: (channel: InboxChannel, id: number, data: any) =>

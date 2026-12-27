@@ -271,17 +271,32 @@ export function MessageComposer({
                       const res = await unifiedInboxApi.whatsappTemplates();
                       const list = Array.isArray(res?.templates)
                         ? res.templates
-                        : Array.isArray(res?.data)
-                          ? res.data
-                          : Array.isArray(res)
-                            ? res
-                            : [];
+                        : Array.isArray(res?.data?.data)
+                          ? res.data.data
+                          : Array.isArray(res?.data)
+                            ? res.data
+                            : Array.isArray(res)
+                              ? res
+                              : [];
                       const approved = list.filter(
                         (t: any) => !t.status || String(t.status).toUpperCase() === 'APPROVED',
                       );
-                      setTemplates(approved);
-                      if (approved.length > 0) {
-                        setSelectedTemplateId(Number(approved[0].id));
+                      const usable = approved.length > 0 ? approved : list;
+                      setTemplates(usable);
+                      if (usable.length > 0) {
+                        const first = usable[0];
+                        setSelectedTemplateId(Number(first.id));
+                        const comps = Array.isArray(first?.components)
+                          ? first.components
+                          : typeof first?.components === 'string'
+                            ? (() => { try { return JSON.parse(first.components); } catch { return []; } })()
+                            : [];
+                        const bodyComp = Array.isArray(comps)
+                          ? comps.find((c: any) => String(c.type).toUpperCase() === 'BODY')
+                          : null;
+                        const bodyText = String(bodyComp?.text || first?.body?.text || '');
+                        const matches = bodyText.match(/\{\{\d+\}\}/g) || [];
+                        setTemplateParams(matches.map(() => ''));
                       }
                     } catch {
                       setTemplateError(
@@ -529,10 +544,16 @@ export function MessageComposer({
                         const nextId = Number(e.target.value);
                         setSelectedTemplateId(nextId);
                         const tpl = templates.find((t) => Number(t.id) === nextId);
-                        const bodyComp = Array.isArray(tpl?.components)
-                          ? tpl.components.find((c: any) => String(c.type).toUpperCase() === 'BODY')
+                        const comps = Array.isArray(tpl?.components)
+                          ? tpl.components
+                          : typeof tpl?.components === 'string'
+                            ? (() => { try { return JSON.parse(tpl.components); } catch { return []; } })()
+                            : [];
+                        const bodyComp = Array.isArray(comps)
+                          ? comps.find((c: any) => String(c.type).toUpperCase() === 'BODY')
                           : null;
-                        const matches = String(bodyComp?.text || '').match(/\{\{\d+\}\}/g) || [];
+                        const bodyText = String(bodyComp?.text || tpl?.body?.text || '');
+                        const matches = bodyText.match(/\{\{\d+\}\}/g) || [];
                         setTemplateParams(matches.map(() => ''));
                       }}
                       className="h-9 w-full rounded-[10px] border border-[#E5EAF0] bg-white px-3 text-xs text-[#172033] outline-none focus:border-[#059669]"
@@ -547,10 +568,15 @@ export function MessageComposer({
 
                   {(() => {
                     const tpl = templates.find((t) => Number(t.id) === selectedTemplateId);
-                    const bodyComp = Array.isArray(tpl?.components)
-                      ? tpl.components.find((c: any) => String(c.type).toUpperCase() === 'BODY')
+                    const comps = Array.isArray(tpl?.components)
+                      ? tpl.components
+                      : typeof tpl?.components === 'string'
+                        ? (() => { try { return JSON.parse(tpl.components); } catch { return []; } })()
+                        : [];
+                    const bodyComp = Array.isArray(comps)
+                      ? comps.find((c: any) => String(c.type).toUpperCase() === 'BODY')
                       : null;
-                    const bodyText = String(bodyComp?.text || '');
+                    const bodyText = String(bodyComp?.text || tpl?.body?.text || '');
                     const placeholders = bodyText.match(/\{\{\d+\}\}/g) || [];
                     return (
                       <>
