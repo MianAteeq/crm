@@ -113,6 +113,7 @@ export function ChatWorkspace({
         onSend={send}
         onSendMedia={sendMedia}
         onNote={addNote}
+        onTemplateSent={refresh}
       />
 
       {linkOpen && (

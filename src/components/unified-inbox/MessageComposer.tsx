@@ -32,6 +32,7 @@ interface MessageComposerProps {
     onProgress?: (percent: number) => void,
   ) => Promise<void>;
   onNote: (message: string) => Promise<void>;
+  onTemplateSent?: () => Promise<void> | void;
 }
 
 export function MessageComposer({
@@ -42,6 +43,7 @@ export function MessageComposer({
   onSend,
   onSendMedia,
   onNote,
+  onTemplateSent,
 }: MessageComposerProps) {
   const [mode, setMode] = useState<'reply' | 'note'>('reply');
   const [draft, setDraft] = useState('');
@@ -53,6 +55,13 @@ export function MessageComposer({
   const [error, setError] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [templatesLoading, setTemplatesLoading] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
+  const [templateParams, setTemplateParams] = useState<string[]>([]);
+  const [templateSending, setTemplateSending] = useState(false);
+  const [templateError, setTemplateError] = useState('');
 
   const imageInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -245,9 +254,49 @@ export function MessageComposer({
         </div>
 
         {replyDisabled && (
-          <div className="mb-2 flex items-start gap-2 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-[#D97706]">
-            <AlertCircle size={14} className="mt-0.5 shrink-0" />
-            <span>{conversation.send_restriction}</span>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-[#D97706]">
+            <div className="flex items-start gap-2">
+              <AlertCircle size={14} className="mt-0.5 shrink-0" />
+              <span>{conversation.send_restriction}</span>
+            </div>
+            {conversation.channel === 'whatsapp' && (
+              <button
+                type="button"
+                onClick={async () => {
+                  setTemplateOpen(true);
+                  setTemplateError('');
+                  if (templates.length === 0) {
+                    setTemplatesLoading(true);
+                    try {
+                      const res = await unifiedInboxApi.whatsappTemplates();
+                      const list = Array.isArray(res?.templates)
+                        ? res.templates
+                        : Array.isArray(res?.data)
+                          ? res.data
+                          : Array.isArray(res)
+                            ? res
+                            : [];
+                      const approved = list.filter(
+                        (t: any) => !t.status || String(t.status).toUpperCase() === 'APPROVED',
+                      );
+                      setTemplates(approved);
+                      if (approved.length > 0) {
+                        setSelectedTemplateId(Number(approved[0].id));
+                      }
+                    } catch {
+                      setTemplateError(
+                        tr('Could not load WhatsApp templates.', 'تعذر تحميل قوالب واتساب.'),
+                      );
+                    } finally {
+                      setTemplatesLoading(false);
+                    }
+                  }
+                }}
+                className="shrink-0 rounded-lg bg-[#059669] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
+              >
+                {tr('Send WhatsApp template', 'إرسال قالب واتساب')}
+              </button>
+            )}
           </div>
         )}
 
@@ -433,6 +482,159 @@ export function MessageComposer({
           </div>
         </div>
       </div>
+
+      {templateOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E5EAF0] bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E5EAF0] pb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-[#172033]">
+                  {tr('Send WhatsApp Template', 'إرسال قالب واتساب')}
+                </h3>
+                <p className="text-xs text-[#64748B]">
+                  {tr(
+                    `To: ${conversation.external_id || conversation.display_name}`,
+                    `إلى: ${conversation.external_id || conversation.display_name}`,
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTemplateOpen(false)}
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#172033]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {templatesLoading ? (
+                <div className="flex items-center gap-2 py-6 text-xs text-[#64748B]">
+                  <Loader2 size={15} className="animate-spin text-[#059669]" />
+                  <span>{tr('Loading approved templates…', 'جاري تحميل القوالب المعتمدة…')}</span>
+                </div>
+              ) : templates.length === 0 ? (
+                <p className="py-4 text-xs text-[#64748B]">
+                  {tr('No approved WhatsApp templates found.', 'لا توجد قوالب واتساب معتمدة.')}
+                </p>
+              ) : (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#172033]">
+                      {tr('Select Template', 'اختر القالب')}
+                    </label>
+                    <select
+                      value={selectedTemplateId ?? ''}
+                      onChange={(e) => {
+                        const nextId = Number(e.target.value);
+                        setSelectedTemplateId(nextId);
+                        const tpl = templates.find((t) => Number(t.id) === nextId);
+                        const bodyComp = Array.isArray(tpl?.components)
+                          ? tpl.components.find((c: any) => String(c.type).toUpperCase() === 'BODY')
+                          : null;
+                        const matches = String(bodyComp?.text || '').match(/\{\{\d+\}\}/g) || [];
+                        setTemplateParams(matches.map(() => ''));
+                      }}
+                      className="h-9 w-full rounded-[10px] border border-[#E5EAF0] bg-white px-3 text-xs text-[#172033] outline-none focus:border-[#059669]"
+                    >
+                      {templates.map((tpl) => (
+                        <option key={tpl.id} value={tpl.id}>
+                          {tpl.name} ({tpl.language || 'en_US'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {(() => {
+                    const tpl = templates.find((t) => Number(t.id) === selectedTemplateId);
+                    const bodyComp = Array.isArray(tpl?.components)
+                      ? tpl.components.find((c: any) => String(c.type).toUpperCase() === 'BODY')
+                      : null;
+                    const bodyText = String(bodyComp?.text || '');
+                    const placeholders = bodyText.match(/\{\{\d+\}\}/g) || [];
+                    return (
+                      <>
+                        {bodyText && (
+                          <div className="rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] p-3 text-xs whitespace-pre-wrap text-[#172033]">
+                            {bodyText}
+                          </div>
+                        )}
+                        {placeholders.map((ph, idx) => (
+                          <div key={ph + idx}>
+                            <label className="mb-1 block text-xs font-medium text-[#172033]">
+                              {tr(`Variable ${ph}`, `المتغير ${ph}`)}
+                            </label>
+                            <input
+                              value={templateParams[idx] ?? ''}
+                              onChange={(e) => {
+                                const next = [...templateParams];
+                                next[idx] = e.target.value;
+                                setTemplateParams(next);
+                              }}
+                              placeholder={tr(`Enter value for ${ph}`, `أدخل قيمة ${ph}`)}
+                              className="h-9 w-full rounded-[10px] border border-[#E5EAF0] bg-white px-3 text-xs text-[#172033] outline-none focus:border-[#059669]"
+                            />
+                          </div>
+                        ))}
+                      </>
+                    );
+                  })()}
+                </>
+              )}
+
+              {templateError && (
+                <div className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {templateError}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex justify-end gap-2 border-t border-[#E5EAF0] pt-3">
+              <button
+                type="button"
+                onClick={() => setTemplateOpen(false)}
+                className="rounded-lg border border-[#E5EAF0] bg-white px-3.5 py-2 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC]"
+              >
+                {tr('Cancel', 'إلغاء')}
+              </button>
+              <button
+                type="button"
+                disabled={templateSending || !selectedTemplateId || templates.length === 0}
+                onClick={async () => {
+                  if (!selectedTemplateId) return;
+                  setTemplateSending(true);
+                  setTemplateError('');
+                  try {
+                    await unifiedInboxApi.sendWhatsAppTemplate({
+                      template_id: selectedTemplateId,
+                      phone:
+                        conversation.external_id ||
+                        conversation.contact?.phone ||
+                        conversation.display_name,
+                      conversation_id: conversation.source_id,
+                      without_contact: !conversation.contact_id,
+                      parameters: templateParams,
+                    });
+                    setTemplateOpen(false);
+                    await onTemplateSent?.();
+                  } catch (err: any) {
+                    setTemplateError(
+                      err?.response?.data?.message ||
+                        tr('Failed to send WhatsApp template.', 'فشل إرسال قالب واتساب.'),
+                    );
+                  } finally {
+                    setTemplateSending(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+              >
+                {templateSending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                <span>{tr('Send Template', 'إرسال القالب')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

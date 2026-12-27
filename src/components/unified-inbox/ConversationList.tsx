@@ -54,6 +54,8 @@ export function ConversationList({
   refresh,
 }: ConversationListProps) {
   const [syncing, setSyncing] = useState(false);
+  const [startingWhatsApp, setStartingWhatsApp] = useState(false);
+  const [startError, setStartError] = useState('');
 
   const handleSync = async () => {
     setSyncing(true);
@@ -74,6 +76,42 @@ export function ConversationList({
       }),
     [items],
   );
+
+  const trimmedSearch = search.trim();
+  const searchDigits = trimmedSearch.replace(/\D/g, '');
+  const isPhoneSearch =
+    (channel === 'all' || channel === 'whatsapp') &&
+    searchDigits.length >= 7 &&
+    searchDigits.length <= 15 &&
+    /^[+\d\s\-().]+$/.test(trimmedSearch);
+  const hasExactWhatsappMatch = useMemo(
+    () =>
+      isPhoneSearch &&
+      sortedItems.some(
+        (item) =>
+          item.channel === 'whatsapp' &&
+          (item.external_id || '').replace(/\D/g, '') === searchDigits,
+      ),
+    [isPhoneSearch, searchDigits, sortedItems],
+  );
+
+  const handleStartWhatsApp = async () => {
+    if (!isPhoneSearch || startingWhatsApp) return;
+    setStartingWhatsApp(true);
+    setStartError('');
+    try {
+      const res = await unifiedInboxApi.startWhatsApp(trimmedSearch);
+      await refresh();
+      setSelected({ channel: 'whatsapp', id: res.conversation_id });
+    } catch (err: any) {
+      setStartError(
+        err?.response?.data?.message ||
+          tr('Could not start WhatsApp conversation.', 'تعذر بدء محادثة واتساب.'),
+      );
+    } finally {
+      setStartingWhatsApp(false);
+    }
+  };
 
   const quickTabs = [
     {
@@ -260,21 +298,91 @@ export function ConversationList({
         {loading ? (
           <ConversationSkeleton />
         ) : sortedItems.length ? (
-          sortedItems.map((item) => (
-            <ConversationItem
-              key={`${item.channel}:${item.source_id}`}
-              item={item}
-              active={selected?.channel === item.channel && selected?.id === item.source_id}
-              onSelect={() => setSelected({ channel: item.channel, id: item.source_id })}
-            />
-          ))
+          <>
+            {isPhoneSearch && !hasExactWhatsappMatch && (
+              <div className="border-b border-[#E5EAF0] bg-emerald-50/60 px-3.5 py-2.5">
+                <button
+                  type="button"
+                  disabled={startingWhatsApp}
+                  onClick={() => void handleStartWhatsApp()}
+                  className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#059669] px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  <MessageCircle size={14} />
+                  <span>
+                    {startingWhatsApp
+                      ? tr('Starting WhatsApp chat…', 'جاري بدء محادثة واتساب…')
+                      : tr(
+                          `Message ${trimmedSearch} on WhatsApp without saving contact`,
+                          `مراسلة ${trimmedSearch} على واتساب بدون حفظ جهة الاتصال`,
+                        )}
+                  </span>
+                </button>
+                {startError && (
+                  <p className="mt-1.5 text-[11px] font-medium text-red-600">{startError}</p>
+                )}
+              </div>
+            )}
+            {sortedItems.map((item) => (
+              <ConversationItem
+                key={`${item.channel}:${item.source_id}`}
+                item={item}
+                active={selected?.channel === item.channel && selected?.id === item.source_id}
+                onSelect={() => setSelected({ channel: item.channel, id: item.source_id })}
+              />
+            ))}
+          </>
         ) : (
           <div className="grid h-full min-h-56 place-items-center p-6 text-center">
             <div>
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-xl border border-[#E5EAF0] bg-[#F8FAFC] text-[#64748B]">
                 <MessageCircle size={20} />
               </div>
-              {search || status || channel !== 'all' || view !== 'team' ? (
+              {isPhoneSearch ? (
+                <>
+                  <h3 className="mt-3 text-sm font-semibold text-[#172033]">
+                    {tr('No saved conversation for this number', 'لا توجد محادثة محفوظة لهذا الرقم')}
+                  </h3>
+                  <p className="mt-1 max-w-64 text-xs leading-relaxed text-[#64748B]">
+                    {tr(
+                      'You can message this WhatsApp number directly without saving it as a contact.',
+                      'يمكنك مراسلة رقم واتساب هذا مباشرة بدون حفظه كجهة اتصال.',
+                    )}
+                  </p>
+                  <div className="mt-3 flex flex-col items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={startingWhatsApp}
+                      onClick={() => void handleStartWhatsApp()}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      <MessageCircle size={14} />
+                      <span>
+                        {startingWhatsApp
+                          ? tr('Starting WhatsApp chat…', 'جاري بدء محادثة واتساب…')
+                          : tr(
+                              'Message on WhatsApp without saving contact',
+                              'مراسلة على واتساب بدون حفظ جهة الاتصال',
+                            )}
+                      </span>
+                    </button>
+                    {startError && (
+                      <p className="text-[11px] font-medium text-red-600">{startError}</p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch('');
+                        setStatus('');
+                        setChannel('all');
+                        setView('team');
+                      }}
+                      className="inline-flex items-center rounded-lg border border-[#E5EAF0] bg-white px-3 py-1.5 text-xs font-medium text-[#172033] transition hover:bg-[#F8FAFC]"
+                    >
+                      {tr('Clear search and filters', 'مسح البحث والفلاتر')}
+                    </button>
+                  </div>
+                </>
+              ) : search || status || channel !== 'all' || view !== 'team' ? (
                 <>
                   <h3 className="mt-3 text-sm font-semibold text-[#172033]">
                     {tr('No conversations match your search or filters.', 'ما فيه محادثات تطابق بحثك أو الفلاتر اللي اخترتها.')}

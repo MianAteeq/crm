@@ -63,6 +63,17 @@ export const unifiedInboxApi = {
     apiClient.get('/inbox/bootstrap', { headers: { 'X-Skip-Loader': 'true' } }).then((r) => r.data),
   conversations: (params: any) =>
     apiClient.get('/inbox/conversations', { params, ...SKIP }).then((r) => r.data),
+  startWhatsApp: (phone: string) =>
+    apiClient.post('/inbox/whatsapp/start', { phone }).then((r) => r.data),
+  whatsappTemplates: () =>
+    apiClient.get('/whatsapp/templates', SKIP).then((r) => r.data),
+  sendWhatsAppTemplate: (payload: {
+    template_id: number;
+    phone: string;
+    conversation_id?: number;
+    without_contact?: boolean;
+    parameters?: string[];
+  }) => apiClient.post('/messages/send-template', payload).then((r) => r.data),
   detail: (channel: InboxChannel, id: number) =>
     apiClient.get(`/inbox/conversations/${channel}/${id}`, SKIP).then((r) => r.data),
   updateState: (channel: InboxChannel, id: number, data: any) =>
