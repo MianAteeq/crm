@@ -138,6 +138,8 @@ export interface FormSettings {
   submit_button_text: string;
   thank_you_message: string;
   redirect_url?: string;
+  test_mode?: boolean;
+  language?: 'auto' | 'en' | 'ar';
   theme?: {
     primary_color: string;
     background_color: string;
@@ -150,6 +152,7 @@ export interface CrmMapping {
   field_mappings: Record<string, string>; // form_field_name -> crm_contact_column
   auto_tags: string[];
   assigned_user_id?: number | null;
+  workflow_id?: number | null;
   duplicate_strategy: 'update' | 'create_always' | 'skip';
 }
 
@@ -183,6 +186,8 @@ export interface BuilderSubmission {
   form_id: number;
   page_id?: number | null;
   contact_id?: number | null;
+  submission_type?: 'lead' | 'survey';
+  is_test?: boolean;
   data: Record<string, any>;
   survey_results?: {
     ratings?: Record<string, number>;

@@ -32,6 +32,7 @@ export default function SubmissionsListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedFormId, setSelectedFormId] = useState<string>(formIdParam || 'all');
+  const [testModeFilter, setTestModeFilter] = useState<'exclude' | 'only'>('exclude');
   const [selectedSubmission, setSelectedSubmission] = useState<BuilderSubmission | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -47,8 +48,9 @@ export default function SubmissionsListPage() {
       setLoading(true);
       const res = await pageBuilderApi.getSubmissions({
         form_id: selectedFormId !== 'all' ? Number(selectedFormId) : undefined,
+        test_mode: testModeFilter,
         search: search.trim() || undefined,
-      });
+      } as any);
       if (res.success && res.data) {
         setSubmissions(res.data.data || []);
       }
@@ -62,7 +64,7 @@ export default function SubmissionsListPage() {
 
   useEffect(() => {
     fetchSubmissions();
-  }, [selectedFormId]);
+  }, [selectedFormId, testModeFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +76,8 @@ export default function SubmissionsListPage() {
       setExporting(true);
       const blobData = await pageBuilderApi.exportSubmissionsCsv({
         form_id: selectedFormId !== 'all' ? Number(selectedFormId) : undefined,
-      });
+        test_mode: testModeFilter,
+      } as any);
       const url = window.URL.createObjectURL(new Blob([blobData]));
       const link = document.createElement('a');
       link.href = url;
@@ -146,6 +149,27 @@ export default function SubmissionsListPage() {
         </form>
 
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
+          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setTestModeFilter('exclude')}
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                testModeFilter === 'exclude' ? 'bg-white text-[#166534] shadow-2xs' : 'text-slate-500'
+              }`}
+            >
+              {tr('Live', 'الحية')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTestModeFilter('only')}
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                testModeFilter === 'only' ? 'bg-amber-500 text-white shadow-2xs' : 'text-slate-500'
+              }`}
+            >
+              {tr('Test Mode', 'وضع الاختبار')}
+            </button>
+          </div>
+
           <select
             value={selectedFormId}
             onChange={(e) => setSelectedFormId(e.target.value)}
@@ -213,16 +237,27 @@ export default function SubmissionsListPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4">
-                        {sub.contact_id ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-50 text-[#166534] border border-emerald-200">
-                            <Users size={11} />
-                            <span>Contact #{sub.contact_id}</span>
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">
-                            Unsynced
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {sub.is_test && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-800 border border-amber-200">
+                              TEST
+                            </span>
+                          )}
+                          {sub.contact_id ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-50 text-[#166534] border border-emerald-200">
+                              <Users size={11} />
+                              <span>Contact #{sub.contact_id}</span>
+                            </span>
+                          ) : sub.submission_type === 'survey' ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-purple-50 text-purple-700 border border-purple-200">
+                              {tr('Survey Response', 'رد استبيان')}
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">
+                              {tr('Unsynced', 'غير مزامن')}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         {sub.survey_results?.average_rating ? (

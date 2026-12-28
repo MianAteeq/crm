@@ -31,6 +31,7 @@ import {
   Code2,
 } from 'lucide-react';
 import { pageBuilderApi } from '../../services/pageBuilderApi';
+import { apiClient } from '../../services/apiClient';
 import {
   BuilderForm,
   FormField,
@@ -142,6 +143,17 @@ export default function FormEditorPage() {
 
   // Conditional Logic Modal
   const [conditionalField, setConditionalField] = useState<FormField | null>(null);
+  const [workflows, setWorkflows] = useState<Array<{ id: number; name: string; status: string }>>([]);
+
+  useEffect(() => {
+    apiClient
+      .get('/workflows')
+      .then((res) => {
+        const list = res.data?.data || res.data || [];
+        if (Array.isArray(list)) setWorkflows(list);
+      })
+      .catch(() => {});
+  }, []);
 
   // Load existing form
   useEffect(() => {
@@ -729,6 +741,36 @@ export default function FormEditorPage() {
                 If specified, visitor will automatically be redirected to this URL after submitting.
               </p>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">{tr('Form Language', 'لغة النموذج')}</label>
+                <select
+                  value={settings.language || 'auto'}
+                  onChange={(e) => setSettings({ ...settings, language: e.target.value as 'auto' | 'en' | 'ar' })}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#166534]"
+                >
+                  <option value="auto">{tr('Auto-detect (by content / URL)', 'تلقائي (حسب المحتوى أو الرابط)')}</option>
+                  <option value="ar">{tr('Arabic (RTL)', 'العربية (RTL)')}</option>
+                  <option value="en">{tr('English (LTR)', 'الإنجليزية (LTR)')}</option>
+                </select>
+              </div>
+
+              <label className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-200 bg-amber-50/50 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settings.test_mode)}
+                  onChange={(e) => setSettings({ ...settings, test_mode: e.target.checked })}
+                  className="mt-0.5 rounded text-[#166534] focus:ring-[#166534]"
+                />
+                <div>
+                  <span className="font-bold text-slate-800 block">{tr('Test Mode (Isolate Submissions)', 'وضع الاختبار (عزل الردود)')}</span>
+                  <span className="text-[11px] text-slate-500">
+                    {tr('Blocks CRM writes, workflows, messages, appointments, and live report counts.', 'يمنع إنشاء جهات الاتصال والأتمتة والرسائل ويستبعدها من التقارير الحية.')}
+                  </span>
+                </div>
+              </label>
+            </div>
           </div>
         )}
 
@@ -813,6 +855,27 @@ export default function FormEditorPage() {
                 <option value="update">Update existing contact if email or phone matches (Recommended)</option>
                 <option value="create_always">Always create a new contact record</option>
                 <option value="skip">Skip contact creation if duplicate is detected</option>
+              </select>
+            </div>
+
+            {/* Follow-up Workflow */}
+            <div className="space-y-2 pt-3 border-t border-slate-100">
+              <label className="font-bold text-slate-700 block">
+                {tr('Follow-Up Workflow (Runs Once Per Valid Lead)', 'مسار المتابعة التلقائي (يعمل مرة واحدة لكل عميل محتمل صالح)')}
+              </label>
+              <select
+                value={crmMapping.workflow_id || ''}
+                onChange={(e) =>
+                  setCrmMapping({ ...crmMapping, workflow_id: e.target.value ? Number(e.target.value) : null })
+                }
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-semibold focus:outline-none"
+              >
+                <option value="">{tr('Default (dispatch form_submitted event)', 'افتراضي (إطلاق حدث إرسال النموذج)')}</option>
+                {workflows.map((wf) => (
+                  <option key={wf.id} value={wf.id}>
+                    {wf.name} ({wf.status})
+                  </option>
+                ))}
               </select>
             </div>
           </div>

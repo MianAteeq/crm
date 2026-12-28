@@ -18,12 +18,18 @@ import {
   Clock,
 } from 'lucide-react';
 import { pageBuilderApi } from '../../services/pageBuilderApi';
-import { BuilderPage, PageSection } from '../../types/pageBuilder';
+import { BuilderForm, BuilderPage, PageSection } from '../../types/pageBuilder';
+import BuilderFormRenderer from '../../components/pageBuilder/BuilderFormRenderer';
+import { useI18n } from '../../i18n';
 
 export default function PublicPageView() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const isPreviewParam = searchParams.get('preview') === 'true';
+  const isTestParam = searchParams.get('test') === 'true' || searchParams.get('test') === '1';
+  const { locale } = useI18n();
+  const isArabic = searchParams.get('lang') === 'ar' || (searchParams.get('lang') !== 'en' && locale === 'ar-SA');
+  const tr = (en: string, ar: string) => (isArabic ? ar : en);
 
   const [page, setPage] = useState<BuilderPage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -576,102 +582,45 @@ export default function PublicPageView() {
                 </div>
               )}
 
-              {/* CONTACT FORM with Instant CRM Lead Sync */}
-              {sec.type === 'contact_form' && (
-                <div id="contact" className="max-w-xl mx-auto text-center space-y-6">
-                  <div>
-                    <h2 className="text-2xl sm:text-3xl font-black text-slate-900">{sec.content.title}</h2>
-                    {sec.content.subtitle && <p className="text-sm text-slate-500 mt-1">{sec.content.subtitle}</p>}
+              {/* CONTACT FORM with Connected CRM Form */}
+              {sec.type === 'contact_form' && (() => {
+                const connectedForm = (page.forms || []).find(
+                  (f: BuilderForm) => Number(f.id) === Number(sec.content?.form_id),
+                );
+                return (
+                  <div id="contact" className="max-w-xl mx-auto text-center space-y-6">
+                    <div>
+                      <h2 className="text-2xl sm:text-3xl font-black text-slate-900">{sec.content.title}</h2>
+                      {sec.content.subtitle && <p className="text-sm text-slate-500 mt-1">{sec.content.subtitle}</p>}
+                    </div>
+
+                    <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-md text-start space-y-4">
+                      {connectedForm ? (
+                        <BuilderFormRenderer
+                          form={connectedForm}
+                          pageSlug={page.slug}
+                          primaryColor={primaryColor}
+                          isTestMode={isTestParam || isPreviewParam || isDraft}
+                          submitButtonOverride={sec.content.submit_button_text}
+                        />
+                      ) : (
+                        <div className="p-6 text-center space-y-2 text-slate-500">
+                          <AlertTriangle size={24} className="mx-auto text-amber-500" />
+                          <p className="text-xs font-bold text-slate-700">
+                            {tr('Form unavailable', 'النموذج غير متاح')}
+                          </p>
+                          <p className="text-xs">
+                            {tr(
+                              'The connected CRM form is missing or currently unpublished.',
+                              'النموذج المرتبط مفقود أو غير منشور حالياً.',
+                            )}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
-
-                  <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-md text-left space-y-4">
-                    {submitSuccess ? (
-                      <div className="p-6 text-center space-y-3">
-                        <div className="w-12 h-12 rounded-full bg-emerald-50 text-[#166534] flex items-center justify-center mx-auto">
-                          <CheckCircle2 size={24} />
-                        </div>
-                        <h3 className="text-base font-bold text-slate-800">Inquiry Received</h3>
-                        <p className="text-xs text-slate-500 leading-relaxed">{submitSuccess}</p>
-                      </div>
-                    ) : (
-                      <form onSubmit={(e) => handleFormSubmit(e, sec.content?.form_id)} className="space-y-4 text-xs">
-                        {submitError && (
-                          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                            {submitError}
-                          </div>
-                        )}
-
-                        <div>
-                          <label className="font-bold text-slate-700 block mb-1">Your Full Name *</label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. Jane Doe"
-                            value={formData.name || ''}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#166534]"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="font-bold text-slate-700 block mb-1">Email Address *</label>
-                            <input
-                              type="email"
-                              required
-                              placeholder="jane@example.com"
-                              value={formData.email || ''}
-                              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#166534]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="font-bold text-slate-700 block mb-1">Phone Number</label>
-                            <input
-                              type="tel"
-                              placeholder="+1 (555) 000-0000"
-                              value={formData.phone || ''}
-                              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#166534]"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="font-bold text-slate-700 block mb-1">How can we help you?</label>
-                          <textarea
-                            rows={3}
-                            placeholder="Tell us about your project or inquiry..."
-                            value={formData.message || ''}
-                            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#166534]"
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="w-full py-3 rounded-xl font-bold text-white text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                          style={{ backgroundColor: primaryColor }}
-                        >
-                          {isSubmitting ? (
-                            <>
-                              <RefreshCw size={14} className="animate-spin text-white" />
-                              <span>Submitting...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Send size={14} />
-                              <span>{sec.content.submit_button_text || 'Submit Inquiry'}</span>
-                            </>
-                          )}
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* FOOTER */}
               {sec.type === 'footer' && (

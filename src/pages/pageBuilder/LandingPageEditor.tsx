@@ -545,6 +545,30 @@ export default function LandingPageEditor() {
       setSaving(true);
       const nextStatus = publishToggle ? (status === 'published' ? 'draft' : 'published') : status;
 
+      if (nextStatus === 'published') {
+        for (const sec of sections) {
+          if (sec.type === 'contact_form' && sec.visible) {
+            const fid = sec.content?.form_id;
+            const connected = availableForms.find((f) => Number(f.id) === Number(fid));
+            if (!fid || !connected) {
+              toast.error(tr('Please connect a valid CRM form before publishing this page.', 'يرجى ربط نموذج صالح قبل نشر الصفحة.'));
+              setSaving(false);
+              return;
+            }
+            if (connected.status !== 'published') {
+              toast.error(
+                tr(
+                  `Connected form "${connected.title}" is unpublished. Publish the form first.`,
+                  `النموذج المرتبط «${connected.title}» غير منشور. يرجى نشر النموذج أولاً.`,
+                ),
+              );
+              setSaving(false);
+              return;
+            }
+          }
+        }
+      }
+
       const payload: Partial<BuilderPage> = {
         title,
         slug,
@@ -2049,33 +2073,72 @@ export default function LandingPageEditor() {
                           )}
                         </div>
                         <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
-                          <div className="space-y-1">
-                            <label className="text-[11px] font-bold text-slate-700">Full Name</label>
-                            <input
-                              type="text"
-                              disabled
-                              placeholder="John Doe"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-[11px] font-bold text-slate-700">Email Address</label>
-                            <input
-                              type="email"
-                              disabled
-                              placeholder="john@example.com"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-[11px] font-bold text-slate-700">Phone (WhatsApp)</label>
-                            <input
-                              type="tel"
-                              disabled
-                              placeholder="+1 555-0199"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-                            />
-                          </div>
+                          {(() => {
+                            const connectedForm = availableForms.find(
+                              (f) => Number(f.id) === Number(sec.content?.form_id),
+                            );
+                            const previewFields = connectedForm?.schema?.steps?.[0]?.fields || [];
+                            if (!connectedForm) {
+                              return (
+                                <div className="p-4 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/70 text-center space-y-1">
+                                  <p className="text-xs font-bold text-amber-800">
+                                    {tr('No CRM form connected', 'لم يتم ربط نموذج بعد')}
+                                  </p>
+                                  <p className="text-[11px] text-amber-700">
+                                    {tr('Select a published CRM form from the right inspector.', 'اختر نموذجاً منشوراً من لوحة الإعدادات.')}
+                                  </p>
+                                </div>
+                              );
+                            }
+                            return (
+                              <>
+                                <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 border-b border-slate-100 pb-2">
+                                  <span>{connectedForm.title}</span>
+                                  <span className={connectedForm.status === 'published' ? 'text-emerald-600' : 'text-amber-600'}>
+                                    {connectedForm.status}
+                                  </span>
+                                </div>
+                                {previewFields.length === 0 ? (
+                                  <p className="text-[11px] text-slate-400 text-center py-2">
+                                    {tr('This form has no fields yet.', 'لا توجد حقول في هذا النموذج بعد.')}
+                                  </p>
+                                ) : (
+                                  previewFields.map((field) => (
+                                    <div key={field.id} className="space-y-1">
+                                      <label className="text-[11px] font-bold text-slate-700">
+                                        {field.label} {field.required && <span className="text-rose-500">*</span>}
+                                      </label>
+                                      {field.type === 'radio' || field.type === 'checkbox' ? (
+                                        <div className="space-y-1">
+                                          {(field.options || []).map((opt, idx) => (
+                                            <div key={idx} className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600">
+                                              {opt}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      ) : field.type === 'yes_no' ? (
+                                        <div className="flex gap-2">
+                                          <span className="flex-1 text-center py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600">
+                                            {tr('Yes', 'نعم')}
+                                          </span>
+                                          <span className="flex-1 text-center py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600">
+                                            {tr('No', 'لا')}
+                                          </span>
+                                        </div>
+                                      ) : (
+                                        <input
+                                          type="text"
+                                          disabled
+                                          placeholder={field.placeholder || field.label}
+                                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                                        />
+                                      )}
+                                    </div>
+                                  ))
+                                )}
+                              </>
+                            );
+                          })()}
                           <div className="pt-2 text-center">
                             <span
                               contentEditable
@@ -2757,21 +2820,66 @@ export default function LandingPageEditor() {
                           />
                         </div>
                         <div>
-                          <label className="font-bold text-slate-700 block mb-1">Connected CRM Form</label>
+                          <label className="font-bold text-slate-700 block mb-1">
+                            {tr('Connected CRM Form', 'النموذج المرتبط')}
+                          </label>
                           <select
                             value={selectedSection.content.form_id || ''}
-                            onChange={(e) => updateSectionContent(selectedSection.id, 'form_id', e.target.value ? Number(e.target.value) : null)}
+                            onChange={(e) => {
+                              const nextFormId = e.target.value ? Number(e.target.value) : null;
+                              const chosen = availableForms.find((f) => Number(f.id) === Number(nextFormId));
+                              const updatedSections = sections.map((s) =>
+                                s.id === selectedSection.id
+                                  ? {
+                                      ...s,
+                                      content: {
+                                        ...s.content,
+                                        form_id: nextFormId,
+                                        workspace_id: chosen?.tenant_id ?? null,
+                                      },
+                                    }
+                                  : s,
+                              );
+                              setSections(updatedSections);
+                              pushToHistory(updatedSections);
+                            }}
                             className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800"
                           >
-                            <option value="">Default Contact Form</option>
+                            <option value="">{tr('Select a CRM Form / Survey...', 'اختر نموذجاً أو استبياناً...')}</option>
                             {availableForms.map((f) => (
                               <option key={f.id} value={f.id}>
-                                {f.name} ({f.category})
+                                {f.title} ({f.form_type}){f.status !== 'published' ? ` [${f.status}]` : ''}
                               </option>
                             ))}
                           </select>
+                          {(() => {
+                            const fid = selectedSection.content.form_id;
+                            const chosen = availableForms.find((f) => Number(f.id) === Number(fid));
+                            if (!fid) {
+                              return (
+                                <p className="mt-1.5 text-[11px] font-semibold text-amber-600">
+                                  {tr('Select a published form before publishing this page.', 'اختر نموذجاً منشوراً قبل نشر الصفحة.')}
+                                </p>
+                              );
+                            }
+                            if (!chosen) {
+                              return (
+                                <p className="mt-1.5 text-[11px] font-semibold text-rose-600">
+                                  {tr(`Form ID ${fid} is missing or deleted.`, `النموذج رقم ${fid} مفقود أو محذوف.`)}
+                                </p>
+                              );
+                            }
+                            if (chosen.status !== 'published') {
+                              return (
+                                <p className="mt-1.5 text-[11px] font-semibold text-amber-600">
+                                  {tr(`"${chosen.title}" is ${chosen.status}. Publish it before publishing this page.`, `«${chosen.title}» حالته ${chosen.status}. انشره قبل نشر الصفحة.`)}
+                                </p>
+                              );
+                            }
+                            return null;
+                          })()}
                           <p className="text-[10px] text-slate-400 mt-1">
-                            Submissions will map directly into your CRM contacts and trigger automations.
+                            {tr('Submissions will map directly into your CRM contacts and trigger automations.', 'تتم مزامنة الردود الصالحة مع جهات الاتصال وتفعيل الأتمتة.')}
                           </p>
                         </div>
                       </div>
