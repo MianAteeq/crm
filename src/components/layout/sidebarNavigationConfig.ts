@@ -26,10 +26,15 @@ import {
   Settings2,
   Share2,
   ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
   Smartphone,
   Sparkles,
+  Store,
   Users,
   Workflow,
+  CreditCard,
+  History,
 } from 'lucide-react';
 
 export interface SidebarNavigationItem {
@@ -136,6 +141,23 @@ export const buildSidebarNavigation = (t: Translate, isRtl = false): SidebarNavi
         ],
       },
       {
+        id: 'ecommerce-integrations',
+        label: label('E-commerce', 'التجارة الإلكترونية'),
+        icon: Store,
+        route: '/integrations/ecommerce',
+        children: [
+          { id: 'ecommerce-overview', label: label('Overview', 'نظرة عامة'), icon: PanelsTopLeft, route: '/integrations/ecommerce' },
+          { id: 'ecommerce-stores', label: label('Connected Stores', 'المتاجر المرتبطة'), icon: Store, route: '/integrations/ecommerce/stores' },
+          { id: 'ecommerce-customers', label: label('Customers', 'العملاء'), icon: Users, route: '/integrations/ecommerce/customers' },
+          { id: 'ecommerce-orders', label: label('Orders', 'الطلبات'), icon: ShoppingBag, route: '/integrations/ecommerce/orders' },
+          { id: 'ecommerce-payments', label: label('Payments', 'المدفوعات'), icon: CreditCard, route: '/integrations/ecommerce/payments' },
+          { id: 'ecommerce-carts', label: label('Abandoned Carts', 'السلات المتروكة'), icon: ShoppingCart, route: '/integrations/ecommerce/abandoned-carts' },
+          { id: 'ecommerce-automation', label: label('Automation', 'الأتمتة'), icon: Workflow, route: '/integrations/ecommerce/automation' },
+          { id: 'ecommerce-sync-history', label: label('Sync History', 'سجل المزامنة'), icon: History, route: '/integrations/ecommerce/sync-history' },
+          { id: 'ecommerce-settings', label: label('Settings', 'الإعدادات'), icon: Settings2, route: '/integrations/ecommerce/settings' },
+        ],
+      },
+      {
         id: 'ai-marketing-agent',
         label: t('app.dashboard.ai_marketing_agent_d02ae6', undefined, 'AI Marketing Agent'),
         icon: Sparkles,
@@ -210,6 +232,7 @@ export const buildSidebarNavigation = (t: Translate, isRtl = false): SidebarNavi
 const exactRoutes = new Set([
   '/sales',
   '/social-planner',
+  '/integrations/ecommerce',
   '/page-builder',
 ]);
 

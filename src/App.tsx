@@ -71,6 +71,18 @@ import AdminPlans from './pages/admin/AdminPlans';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminSendingDomains from './pages/admin/AdminSendingDomains';
 
+// E-commerce Integration Module
+import EcommerceOverviewPage from './modules/ecommerce/pages/EcommerceOverviewPage';
+import ConnectedStoresPage from './modules/ecommerce/pages/ConnectedStoresPage';
+import EcommerceCustomersPage from './modules/ecommerce/pages/EcommerceCustomersPage';
+import EcommerceOrdersPage from './modules/ecommerce/pages/EcommerceOrdersPage';
+import EcommercePaymentsPage from './modules/ecommerce/pages/EcommercePaymentsPage';
+import EcommerceAbandonedCartsPage from './modules/ecommerce/pages/EcommerceAbandonedCartsPage';
+import EcommerceAutomationPage from './modules/ecommerce/pages/EcommerceAutomationPage';
+import EcommerceSyncHistoryPage from './modules/ecommerce/pages/EcommerceSyncHistoryPage';
+import EcommerceSettingsPage from './modules/ecommerce/pages/EcommerceSettingsPage';
+import AdminEcommercePage from './modules/ecommerce/pages/AdminEcommercePage';
+
 // Automation Pages & Layout
 import AutomationLayout from './pages/automation/AutomationLayout';
 import AutomationDashboard from './pages/automation/AutomationDashboard';
@@ -125,6 +137,7 @@ function PublicChatbot() {
                        !pathname.startsWith('/whatsapp') && 
                        !pathname.startsWith('/automation') && 
                        !pathname.startsWith('/social-planner') && !pathname.startsWith('/media-library') && !pathname.startsWith('/reporting') && 
+                       !pathname.startsWith('/integrations/ecommerce') &&
                        !pathname.startsWith('/page-builder') && 
                        !pathname.startsWith('/p/') && 
                        !pathname.startsWith('/f/') && 
@@ -271,6 +284,17 @@ export default function App() {
           <Route path="social-planner/analytics" element={<SocialAnalyticsPage />} />
           <Route path="social-planner/lead-ads" element={<SocialLeadAdsPage />} />
 
+          {/* E-commerce Integration Routes */}
+          <Route path="integrations/ecommerce" element={<EcommerceOverviewPage />} />
+          <Route path="integrations/ecommerce/stores" element={<ConnectedStoresPage />} />
+          <Route path="integrations/ecommerce/customers" element={<EcommerceCustomersPage />} />
+          <Route path="integrations/ecommerce/orders" element={<EcommerceOrdersPage />} />
+          <Route path="integrations/ecommerce/payments" element={<EcommercePaymentsPage />} />
+          <Route path="integrations/ecommerce/abandoned-carts" element={<EcommerceAbandonedCartsPage />} />
+          <Route path="integrations/ecommerce/automation" element={<EcommerceAutomationPage />} />
+          <Route path="integrations/ecommerce/sync-history" element={<EcommerceSyncHistoryPage />} />
+          <Route path="integrations/ecommerce/settings" element={<EcommerceSettingsPage />} />
+
           {/* Media Storage & Advanced Reporting Routes */}
           <Route path="media-library" element={<MediaLibraryPage />} />
           <Route path="media" element={<Navigate to="/media-library" replace />} />
@@ -289,6 +313,7 @@ export default function App() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="sending-domains" element={<AdminSendingDomains />} />
           <Route path="plans" element={<AdminPlans />} />
+          <Route path="ecommerce" element={<AdminEcommercePage />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
