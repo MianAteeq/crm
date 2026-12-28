@@ -46,6 +46,7 @@ import {
   AccountDataDeletionPage,
   LocalizedLegalRedirect,
   PrivacyPage,
+  SubprocessorsPage,
   SupportPage,
   TermsPage,
 } from './pages/public/LegalPages';
@@ -171,14 +172,17 @@ export default function App() {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/support" element={<SupportPage />} />
         <Route path="/account-data-deletion" element={<AccountDataDeletionPage />} />
+        <Route path="/subprocessors" element={<SubprocessorsPage />} />
         <Route path="/en/privacy" element={<LocalizedLegalRedirect locale="en" slug="privacy" />} />
         <Route path="/en/terms" element={<LocalizedLegalRedirect locale="en" slug="terms" />} />
         <Route path="/en/support" element={<LocalizedLegalRedirect locale="en" slug="support" />} />
         <Route path="/en/account-data-deletion" element={<LocalizedLegalRedirect locale="en" slug="account-data-deletion" />} />
+        <Route path="/en/subprocessors" element={<LocalizedLegalRedirect locale="en" slug="subprocessors" />} />
         <Route path="/ar/privacy" element={<LocalizedLegalRedirect locale="ar-SA" slug="privacy" />} />
         <Route path="/ar/terms" element={<LocalizedLegalRedirect locale="ar-SA" slug="terms" />} />
         <Route path="/ar/support" element={<LocalizedLegalRedirect locale="ar-SA" slug="support" />} />
         <Route path="/ar/account-data-deletion" element={<LocalizedLegalRedirect locale="ar-SA" slug="account-data-deletion" />} />
+        <Route path="/ar/subprocessors" element={<LocalizedLegalRedirect locale="ar-SA" slug="subprocessors" />} />
         {/* Public Standalone Landing Page & Form Routes */}
         <Route path="/p/:slug" element={<PublicPageView />} />
         <Route path="/f/:slug" element={<PublicFormView />} />

@@ -95,6 +95,7 @@ className={`h-10 md:h-11 w-auto max-w-[240px] object-contain shrink-0 ${(!websit
             </h4>
             <ul className="space-y-3 text-start">
               <li><Link to="/privacy" className="text-xs font-normal text-stone-300 hover:text-white transition-colors">{t('shared.footer.privacyPolicy', 'Privacy Policy')}</Link></li>
+              <li><Link to="/subprocessors" className="text-xs font-normal text-stone-300 hover:text-white transition-colors">{isRtl ? 'المعالجون الفرعيون والأمن' : 'Subprocessors & Security'}</Link></li>
               <li><Link to="/terms" className="text-xs font-normal text-stone-300 hover:text-white transition-colors">{t('shared.footer.termsConditions', 'Terms & Conditions')}</Link></li>
               <li><Link to="/support" className="text-xs font-normal text-stone-300 hover:text-white transition-colors">{isRtl ? 'الدعم الفني' : 'Technical Support'}</Link></li>
               <li><Link to="/account-data-deletion" className="text-xs font-normal text-stone-300 hover:text-white transition-colors">{isRtl ? 'حذف الحساب والبيانات' : 'Account & Data Deletion'}</Link></li>

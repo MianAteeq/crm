@@ -1,0 +1,101 @@
+<!-- UTF-8 HTML fragment | THROBTECH | subprocessors | en | updated 2026-12-28 -->
+<article class="legal-page" lang="en" dir="ltr" aria-labelledby="legal-title">
+<h1 id="legal-title">Subprocessors &amp; Security</h1>
+<p class="legal-meta">THROBTECH · Last updated: 28 December 2026</p>
+
+<section aria-labelledby="intro"><h2 id="intro">1. Introduction</h2>
+<p><strong>THROBTECH Establishment</strong> (<span lang="ar" dir="rtl">مؤسسة ثروبتيك</span>, Unified National Number <bdi dir="ltr">7054502617</bdi>) uses carefully selected infrastructure providers, technical subprocessors, and authorized external platform integrations to operate <strong>ThrobTech CRM</strong>. This page documents the actual providers identified in our application architecture, their processing purposes, data categories, locations, and data protection safeguards, in support of our <a href="/privacy">Privacy Policy</a> and TikTok Business Messaging API Data Security &amp; Privacy Review.</p>
+<p>Where a hosting region, storage provider, or contractual detail depends on production infrastructure settings that cannot be verified from application source code alone, it is clearly marked for administrator confirmation rather than assumed.</p>
+</section>
+
+<section aria-labelledby="subprocessors-table"><h2 id="subprocessors-table">2. Infrastructure, Subprocessors, and External Integrations</h2>
+<div class="legal-table-wrap">
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Provider / Technology</th>
+<th>Processing Purpose</th>
+<th>Categories of Data Shared</th>
+<th>Processing Location</th>
+<th>Data Protection Safeguards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cloud Hosting &amp; Compute</strong></td>
+<td>Laravel / PHP 8.3 application server &amp; Laravel Reverb WebSocket server<br><em>[Admin placeholder: Cloud Hosting Provider Name]</em></td>
+<td>Application hosting, API request handling, queue workers, and real-time inbox updates.</td>
+<td>Account data, workspace CRM data, messages, and encrypted OAuth tokens in transit/memory.</td>
+<td><em>[Admin confirmation required: e.g., AWS / host country &amp; region]</em></td>
+<td>HTTPS/TLS in transit, Sanctum token auth, strict <code>tenant_id</code> isolation, no-store OAuth headers.</td>
+</tr>
+<tr>
+<td><strong>Database Infrastructure</strong></td>
+<td>MySQL Relational Database (<code>DB_CONNECTION=mysql</code>)<br><em>[Admin placeholder: Managed DB / Host]</em></td>
+<td>Primary persistent storage for tenants, users, contacts, conversations, messages, leads, and OAuth connections.</td>
+<td>Account profiles, CRM contacts, messages, lead submissions, audit logs, and encrypted OAuth tokens.</td>
+<td><em>[Admin confirmation required: DB server country &amp; region]</em></td>
+<td>Model-level AES encryption casts on OAuth tokens, <code>$hidden</code> serialization guards, tenant-scoped queries, <em>[Admin confirm: DB encryption at rest &amp; backups]</em>.</td>
+</tr>
+<tr>
+<td><strong>Media &amp; Attachment Storage</strong></td>
+<td>Local filesystem disk (<code>storage/app/public</code>); S3-compatible driver configurable if enabled<br><em>[Admin placeholder: Storage Provider if S3]</em></td>
+<td>Storing uploaded social post media, CRM assets, and message attachments.</td>
+<td>Uploaded images, videos, documents, and attachment metadata.</td>
+<td><em>[Admin confirmation required: storage server/bucket region]</em></td>
+<td>Tenant-prefixed storage paths (<code>media/{tenantId}</code>, <code>social/{tenantId}</code>); note: public media stream access controls are under hardening review.</td>
+</tr>
+<tr>
+<td><strong>Email &amp; Communications</strong></td>
+<td>Mailtrap (<code>EMAIL_PROVIDER=mailtrap</code>); SendGrid / SMTP / Amazon SES supported in code<br><em>[Admin placeholder: Confirm active prod mailer]</em></td>
+<td>Sending transactional emails, notifications, and business email campaigns.</td>
+<td>Recipient email addresses, names, and email message content.</td>
+<td><em>[Admin confirmation required: Mailtrap / email provider region]</em></td>
+<td>TLS in transit, API key/webhook secret stored server-side, no TikTok DM data shared with email providers.</td>
+</tr>
+<tr>
+<td><strong>AI Inference Services (Optional)</strong></td>
+<td>DeepSeek (<code>api.deepseek.com</code>, primary) &amp; OpenAI (<code>api.openai.com</code>, fallback)</td>
+<td>WhatsApp/CRM AI auto-reply, on-demand Social AI Copilot, and on-demand TikTok lead qualification (note: TikTok DMs do <strong>not</strong> trigger AI auto-replies).</td>
+<td>Relevant prompt text, WhatsApp message context (where enabled), or non-email/non-phone lead metadata for qualification.</td>
+<td>Provider API infrastructure (outside Saudi Arabia; exact region per provider).</td>
+<td>HTTPS/TLS in transit; ThrobTech does not use TikTok conversation data to train AI models. <em>[Admin confirmation required: provider ZDR / DPA status]</em>.</td>
+</tr>
+<tr>
+<td><strong>Monitoring &amp; Diagnostics</strong></td>
+<td>Internal Laravel logging (<code>laravel.log</code>), AuditService, Laravel Telescope/Pail (no Sentry/external APM SDK in code)</td>
+<td>Application error diagnostics and authenticated mutation auditing.</td>
+<td>Request metadata, error traces (tokens excluded), and audit records.</td>
+<td>Same as primary application hosting environment.</td>
+<td>OAuth tokens/secrets excluded from logs; <em>[Admin confirmation required: log rotation &amp; external infra monitoring if any]</em>.</td>
+</tr>
+<tr>
+<td><strong>External Social Platform: TikTok</strong></td>
+<td>TikTok (TikTok Business API &amp; Login Kit)</td>
+<td>OAuth authentication, TikTok Business Messaging (when approved &amp; authorized), Lead Generation sync, and Content Publishing.</td>
+<td>OAuth tokens, account IDs, authorized direct messages/attachments, lead form submissions, and published media.</td>
+<td>TikTok global/regional API infrastructure.</td>
+<td>Official OAuth 2.0, encrypted token storage, HMAC-SHA256 webhook verification (when secret configured), TikTok terms &amp; privacy policy.</td>
+</tr>
+<tr>
+<td><strong>External Social Platform: Meta</strong></td>
+<td>Meta Platforms (WhatsApp Business Platform, Instagram, Facebook Messenger)</td>
+<td>Authorized messaging, WhatsApp templates, comment management, and lead retrieval.</td>
+<td>Account/Page/WABA IDs, tokens, authorized messages, attachments, delivery statuses, and lead forms.</td>
+<td>Meta global/regional API infrastructure.</td>
+<td>Official Meta Graph API, OAuth/token protections, tenant isolation, Meta terms &amp; privacy policy.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="security-summary"><h2 id="security-summary">3. Technical and Organizational Security Summary</h2>
+<ul>
+<li><strong>Encryption:</strong> HTTPS/TLS for data in transit; Laravel <code>encrypted</code> casts and <code>Crypt::encryptString</code> for stored TikTok OAuth tokens and temporary OAuth authorization codes.</li>
+<li><strong>Tenant Isolation &amp; Access Control:</strong> Strict <code>tenant_id</code> scoping across database queries, API controllers, and private WebSocket channels; Laravel Sanctum authentication and role-based permissions (<code>tenant.permission</code>).</li>
+<li><strong>Incident Management &amp; Deletion:</strong> Structured breach investigation, containment, and Saudi PDPL-aligned customer/SDAIA notification procedures; non-logged-in deletion request support via <a href="mailto:support@throbtech.com"><bdi dir="ltr">support@throbtech.com</bdi></a> and <a href="/en/account-data-deletion">Account &amp; Data Deletion</a>.</li>
+</ul>
+</section>
+</article>
