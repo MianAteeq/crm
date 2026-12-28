@@ -58,6 +58,7 @@ export default function EcommerceSyncHistoryPage() {
               <th className="py-2.5 px-3">{tr('Mode', 'الوضع')}</th>
               <th className="py-2.5 px-3">{tr('Processed', 'المعالج')}</th>
               <th className="py-2.5 px-3">{tr('Status', 'الحالة')}</th>
+              <th className="py-2.5 px-3">{tr('Details / Error', 'التفاصيل / الخطأ')}</th>
               <th className="py-2.5 px-3">{tr('Started', 'البدء')}</th>
             </tr>
           </thead>
@@ -68,6 +69,7 @@ export default function EcommerceSyncHistoryPage() {
                 <td className="py-2.5 px-3">{l.sync_type}</td>
                 <td className="py-2.5 px-3">{l.records_processed} ({l.records_created} new, {l.records_updated} upd, {l.records_failed} err)</td>
                 <td className="py-2.5 px-3"><span className="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-[10px] uppercase">{l.status}</span></td>
+                <td className="py-2.5 px-3 text-rose-600 max-w-xs truncate" title={l.error_message || ''}>{l.error_message || '—'}</td>
                 <td className="py-2.5 px-3 text-slate-400">{l.started_at ? new Date(l.started_at).toLocaleString() : '—'}</td>
               </tr>
             ))}

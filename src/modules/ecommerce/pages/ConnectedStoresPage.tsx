@@ -56,8 +56,13 @@ export default function ConnectedStoresPage() {
 
   const handleSyncNow = async (storeId: number) => {
     try {
-      await ecommerceApi.triggerSync(storeId, 'all');
-      toast.success(tr('Full sync queued!', 'تمت جدولة المزامنة!'));
+      const res = await ecommerceApi.triggerSync(storeId, 'all');
+      if (res?.success === false) {
+        toast.error(res.message || tr('Sync completed with errors', 'اكتملت المزامنة مع أخطاء'));
+      } else {
+        toast.success(res?.message || tr('Synchronization completed!', 'اكتملت المزامنة!'));
+      }
+      await load();
     } catch (err: any) {
       toast.error(err?.response?.data?.message || tr('Sync failed', 'فشلت المزامنة'));
     }
