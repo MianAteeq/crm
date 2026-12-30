@@ -304,6 +304,7 @@ export default function EcommerceOrdersPage() {
                       <option value="all">{tr('All Providers', 'كل المزودين')}</option>
                       <option value="salla">Salla</option>
                       <option value="zid">Zid</option>
+                      <option value="shopify">Shopify</option>
                     </select>
                   </div>
 

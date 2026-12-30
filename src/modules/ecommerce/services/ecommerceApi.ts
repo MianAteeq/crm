@@ -20,8 +20,8 @@ export const ecommerceApi = {
   deactivateAddon: () =>
     apiClient.post('/ecommerce/addon/deactivate').then((r) => r.data),
 
-  connectProvider: (provider: string) =>
-    apiClient.post<{ success: boolean; authorization_url: string }>(`/ecommerce/oauth/${provider}/connect`).then((r) => r.data),
+  connectProvider: (provider: string, payload?: { shop?: string }) =>
+    apiClient.post<{ success: boolean; authorization_url: string }>(`/ecommerce/oauth/${provider}/connect`, payload || {}).then((r) => r.data),
 
   updateSettings: (id: number, payload: Record<string, any>) =>
     apiClient.put(`/ecommerce/integrations/${id}/settings`, payload).then((r) => r.data),
@@ -55,6 +55,12 @@ export const ecommerceApi = {
 
   getPayments: (params?: Record<string, any>) =>
     apiClient.get('/ecommerce/payments', { params }).then((r) => r.data),
+
+  getProducts: (params?: Record<string, any>) =>
+    apiClient.get('/ecommerce/products', { params }).then((r) => r.data),
+
+  getFulfillments: (params?: Record<string, any>) =>
+    apiClient.get('/ecommerce/fulfillments', { params }).then((r) => r.data),
 
   getAbandonedCarts: (params?: Record<string, any>) =>
     apiClient.get('/ecommerce/abandoned-carts', { params }).then((r) => r.data),

@@ -17,7 +17,7 @@ import { useI18n } from '../../../i18n';
 
 interface TriggerMeta {
   key: string;
-  category: 'Order' | 'Payment' | 'Cart' | 'Customer';
+  category: 'Order' | 'Payment' | 'Cart' | 'Customer' | 'Product' | 'Fulfillment';
   descriptionEn: string;
   descriptionAr: string;
   payloadFields: string[];
@@ -114,6 +114,41 @@ const REGISTERED_TRIGGERS: TriggerMeta[] = [
     descriptionEn: 'Fires when an existing e-commerce customer record is updated.',
     descriptionAr: 'ينطلق عند تحديث بيانات عميل متجر حالي.',
     payloadFields: ['contact', 'integration', 'ecommerce_customer', 'customer_type'],
+  },
+  {
+    key: 'ecommerce.order.refunded',
+    category: 'Order',
+    descriptionEn: 'Fires when an order is refunded in the connected store.',
+    descriptionAr: 'ينطلق عند استرجاع مبلغ طلب في المتجر.',
+    payloadFields: ['contact', 'integration', 'order', 'payment_status'],
+  },
+  {
+    key: 'ecommerce.product.created',
+    category: 'Product',
+    descriptionEn: 'Fires when a new product is synced from Shopify.',
+    descriptionAr: 'ينطلق عند مزامنة منتج جديد من شوبيفاي.',
+    payloadFields: ['provider', 'integration_id', 'product_id', 'title'],
+  },
+  {
+    key: 'ecommerce.product.updated',
+    category: 'Product',
+    descriptionEn: 'Fires when an existing product is updated in Shopify.',
+    descriptionAr: 'ينطلق عند تحديث منتج في شوبيفاي.',
+    payloadFields: ['provider', 'integration_id', 'product_id', 'title'],
+  },
+  {
+    key: 'ecommerce.fulfillment.created',
+    category: 'Fulfillment',
+    descriptionEn: 'Fires when a new shipment/fulfillment is created for an order.',
+    descriptionAr: 'ينطلق عند إنشاء شحنة جديدة للطلب.',
+    payloadFields: ['contact', 'order_number', 'tracking_number', 'tracking_url', 'shipping_company'],
+  },
+  {
+    key: 'ecommerce.fulfillment.updated',
+    category: 'Fulfillment',
+    descriptionEn: 'Fires when fulfillment or tracking status is updated.',
+    descriptionAr: 'ينطلق عند تحديث حالة الشحنة أو التتبع.',
+    payloadFields: ['contact', 'order_number', 'status', 'tracking_number', 'tracking_url'],
   },
 ];
 

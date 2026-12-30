@@ -14,6 +14,7 @@ export default function ConnectedStoresPage() {
   const [stores, setStores] = useState<EcommerceIntegration[]>([]);
   const [loading, setLoading] = useState(true);
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
+  const [shopifyDomain, setShopifyDomain] = useState('');
 
   const load = async () => {
     try {
@@ -32,7 +33,8 @@ export default function ConnectedStoresPage() {
 
   useEffect(() => {
     if (searchParams.get('connected') === '1') {
-      const prov = searchParams.get('provider') === 'zid' ? 'Zid' : 'Salla';
+      const pKey = searchParams.get('provider');
+      const prov = pKey === 'zid' ? 'Zid' : pKey === 'shopify' ? 'Shopify' : 'Salla';
       toast.success(tr(`${prov} store connected and initial sync queued!`, `تم ربط متجر ${prov} وبدأت المزامنة!`));
       setSearchParams({});
     } else if (searchParams.get('error')) {
@@ -43,9 +45,16 @@ export default function ConnectedStoresPage() {
   }, []);
 
   const handleConnect = async (providerKey: string) => {
+    if (providerKey === 'shopify' && !shopifyDomain.trim()) {
+      toast.error(tr('Please enter your Shopify store domain (e.g. your-store.myshopify.com)', 'يرجى إدخال نطاق متجر شوبيفاي'));
+      return;
+    }
     try {
       setConnectingProvider(providerKey);
-      const res = await ecommerceApi.connectProvider(providerKey);
+      const res = await ecommerceApi.connectProvider(
+        providerKey,
+        providerKey === 'shopify' ? { shop: shopifyDomain.trim() } : undefined
+      );
       if (res.authorization_url) {
         window.location.href = res.authorization_url;
       }
@@ -87,7 +96,7 @@ export default function ConnectedStoresPage() {
           {tr('E-commerce Marketplace & Connected Stores', 'سوق التكاملات والمتاجر المرتبطة')}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-          {tr('Connect your Salla or Zid store via official OAuth 2.0.', 'اربط متجر سلة أو زد عبر تفويض OAuth الرسمي.')}
+          {tr('Connect your Salla, Zid, or Shopify store via official OAuth 2.0.', 'اربط متجر سلة أو زد أو شوبيفاي عبر تفويض OAuth الرسمي.')}
         </p>
       </div>
 
@@ -97,7 +106,7 @@ export default function ConnectedStoresPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {providers.map((p) => {
               const isComingSoon = !p.capabilities.available;
               const isConnectingThis = connectingProvider === p.key;
@@ -132,12 +141,26 @@ export default function ConnectedStoresPage() {
                     </div>
                     <p className="text-xs text-slate-600">{p.description}</p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {['Customers', 'Orders', 'Payments', 'Abandoned Carts', 'Webhooks'].map((feat) => (
+                      {(p.key === 'shopify'
+                        ? ['Customers', 'Orders', 'Products', 'Fulfillments', 'Payments', 'Abandoned Checkouts', 'Webhooks']
+                        : ['Customers', 'Orders', 'Payments', 'Abandoned Carts', 'Webhooks']
+                      ).map((feat) => (
                         <span key={feat} className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[10px] font-semibold text-slate-600">
                           {feat}
                         </span>
                       ))}
                     </div>
+                    {p.key === 'shopify' && (
+                      <div className="pt-2">
+                        <input
+                          type="text"
+                          value={shopifyDomain}
+                          onChange={(e) => setShopifyDomain(e.target.value)}
+                          placeholder="your-store.myshopify.com"
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-[#166534]"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <button
