@@ -43,6 +43,7 @@ export default function EcommerceCustomersPage() {
   const [stores, setStores] = useState<EcommerceIntegration[]>([]);
   const [search, setSearch] = useState('');
   const [storeFilter, setStoreFilter] = useState<string>('all');
+  const [providerFilter, setProviderFilter] = useState<'all' | 'salla' | 'zid'>('all');
   const [crmFilter, setCrmFilter] = useState<'all' | 'linked' | 'unlinked'>('all');
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -78,6 +79,7 @@ export default function EcommerceCustomersPage() {
       const res = await ecommerceApi.getCustomers({
         search: search.trim() || undefined,
         integration_id: storeFilter !== 'all' ? Number(storeFilter) : undefined,
+        provider: providerFilter !== 'all' ? providerFilter : undefined,
         page: targetPage,
         per_page: 15,
       });
@@ -105,7 +107,7 @@ export default function EcommerceCustomersPage() {
 
   useEffect(() => {
     loadCustomers(page);
-  }, [page, storeFilter]);
+  }, [page, storeFilter, providerFilter]);
 
   const filteredCustomers = useMemo(() => {
     if (crmFilter === 'linked') return customers.filter((c) => Boolean(c.contact_id));
@@ -338,6 +340,22 @@ export default function EcommerceCustomersPage() {
 
               {filterOpen && (
                 <div className="absolute right-0 z-30 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl space-y-3 text-xs">
+                  <div>
+                    <label className="mb-1 block font-bold text-slate-700">{tr('Provider', 'المزود')}</label>
+                    <select
+                      value={providerFilter}
+                      onChange={(e) => {
+                        setProviderFilter(e.target.value as any);
+                        setPage(1);
+                      }}
+                      className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-800 outline-none"
+                    >
+                      <option value="all">{tr('All Providers', 'كل المزودين')}</option>
+                      <option value="salla">Salla</option>
+                      <option value="zid">Zid</option>
+                    </select>
+                  </div>
+
                   <div>
                     <label className="mb-1 block font-bold text-slate-700">{tr('Store', 'المتجر')}</label>
                     <select

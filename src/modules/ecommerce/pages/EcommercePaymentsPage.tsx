@@ -44,6 +44,7 @@ export default function EcommercePaymentsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [methodFilter, setMethodFilter] = useState<string>('all');
+  const [providerFilter, setProviderFilter] = useState<'all' | 'salla' | 'zid'>('all');
   const [filterOpen, setFilterOpen] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -64,6 +65,7 @@ export default function EcommercePaymentsPage() {
       setError(null);
       const res = await ecommerceApi.getPayments({
         payment_status: statusFilter !== 'all' ? statusFilter : undefined,
+        provider: providerFilter !== 'all' ? providerFilter : undefined,
         page: targetPage,
         per_page: 15,
       });
@@ -89,7 +91,7 @@ export default function EcommercePaymentsPage() {
 
   useEffect(() => {
     load(page);
-  }, [page, statusFilter]);
+  }, [page, statusFilter, providerFilter]);
 
   const availableMethods = useMemo(() => {
     const set = new Set<string>();
@@ -272,6 +274,19 @@ export default function EcommercePaymentsPage() {
                 </div>
               )}
             </div>
+
+            <select
+              value={providerFilter}
+              onChange={(e) => {
+                setProviderFilter(e.target.value as any);
+                setPage(1);
+              }}
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-[#166534]"
+            >
+              <option value="all">{tr('All Providers', 'كل المزودين')}</option>
+              <option value="salla">Salla</option>
+              <option value="zid">Zid</option>
+            </select>
 
             <select
               value={statusFilter}

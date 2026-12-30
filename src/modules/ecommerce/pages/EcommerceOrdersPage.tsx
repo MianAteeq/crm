@@ -74,6 +74,7 @@ export default function EcommerceOrdersPage() {
   const [search, setSearch] = useState('');
   const [orderStatus, setOrderStatus] = useState<string>('all');
   const [paymentStatus, setPaymentStatus] = useState<string>('all');
+  const [providerFilter, setProviderFilter] = useState<'all' | 'salla' | 'zid'>('all');
   const [filterOpen, setFilterOpen] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -98,6 +99,7 @@ export default function EcommerceOrdersPage() {
         search: search.trim() || undefined,
         order_status: orderStatus !== 'all' ? orderStatus : undefined,
         payment_status: paymentStatus !== 'all' ? paymentStatus : undefined,
+        provider: providerFilter !== 'all' ? providerFilter : undefined,
         page: targetPage,
         per_page: 15,
       });
@@ -123,7 +125,7 @@ export default function EcommerceOrdersPage() {
 
   useEffect(() => {
     load(page);
-  }, [page, orderStatus, paymentStatus]);
+  }, [page, orderStatus, paymentStatus, providerFilter]);
 
   const kpis = useMemo(() => {
     const totalOrders = pagination.total || orders.length;
@@ -289,6 +291,22 @@ export default function EcommerceOrdersPage() {
 
               {filterOpen && (
                 <div className="absolute right-0 z-30 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl space-y-3 text-xs">
+                  <div>
+                    <label className="mb-1 block font-bold text-slate-700">{tr('Provider', 'المزود')}</label>
+                    <select
+                      value={providerFilter}
+                      onChange={(e) => {
+                        setProviderFilter(e.target.value as any);
+                        setPage(1);
+                      }}
+                      className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-800 outline-none"
+                    >
+                      <option value="all">{tr('All Providers', 'كل المزودين')}</option>
+                      <option value="salla">Salla</option>
+                      <option value="zid">Zid</option>
+                    </select>
+                  </div>
+
                   <div>
                     <label className="mb-1 block font-bold text-slate-700">{tr('Order Status', 'حالة الطلب')}</label>
                     <select

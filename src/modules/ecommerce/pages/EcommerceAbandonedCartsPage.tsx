@@ -41,6 +41,7 @@ export default function EcommerceAbandonedCartsPage() {
   const [carts, setCarts] = useState<EcommerceAbandonedCart[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [providerFilter, setProviderFilter] = useState<'all' | 'salla' | 'zid'>('all');
   const [followupFilter, setFollowupFilter] = useState<'all' | 'sent' | 'pending'>('all');
   const [dateRange, setDateRange] = useState<'all' | '7' | '30' | '90'>('all');
   const [filterOpen, setFilterOpen] = useState(false);
@@ -64,6 +65,7 @@ export default function EcommerceAbandonedCartsPage() {
       setError(null);
       const res = await ecommerceApi.getAbandonedCarts({
         cart_status: statusFilter !== 'all' ? statusFilter : undefined,
+        provider: providerFilter !== 'all' ? providerFilter : undefined,
         page: targetPage,
         per_page: 15,
       });
@@ -89,7 +91,7 @@ export default function EcommerceAbandonedCartsPage() {
 
   useEffect(() => {
     load(page);
-  }, [page, statusFilter]);
+  }, [page, statusFilter, providerFilter]);
 
   const visibleCarts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -288,6 +290,19 @@ export default function EcommerceAbandonedCartsPage() {
                 </div>
               )}
             </div>
+
+            <select
+              value={providerFilter}
+              onChange={(e) => {
+                setProviderFilter(e.target.value as any);
+                setPage(1);
+              }}
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-[#166534]"
+            >
+              <option value="all">{tr('All Providers', 'كل المزودين')}</option>
+              <option value="salla">Salla</option>
+              <option value="zid">Zid</option>
+            </select>
 
             <select
               value={statusFilter}

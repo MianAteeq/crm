@@ -81,6 +81,13 @@ const REGISTERED_TRIGGERS: TriggerMeta[] = [
     payloadFields: ['contact', 'integration', 'payment', 'order', 'payment_status'],
   },
   {
+    key: 'ecommerce.payment.failed',
+    category: 'Payment',
+    descriptionEn: 'Fires when a payment attempt fails in the connected store.',
+    descriptionAr: 'ينطلق عند فشل محاولة الدفع في المتجر المرتبط.',
+    payloadFields: ['contact', 'integration', 'payment', 'order', 'payment_status'],
+  },
+  {
     key: 'ecommerce.cart.abandoned',
     category: 'Cart',
     descriptionEn: 'Fires when a new abandoned cart is detected from Salla.',

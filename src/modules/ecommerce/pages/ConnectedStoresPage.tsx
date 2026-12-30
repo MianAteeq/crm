@@ -13,7 +13,7 @@ export default function ConnectedStoresPage() {
   const [providers, setProviders] = useState<MarketplaceProvider[]>([]);
   const [stores, setStores] = useState<EcommerceIntegration[]>([]);
   const [loading, setLoading] = useState(true);
-  const [connecting, setConnecting] = useState(false);
+  const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
 
   const load = async () => {
     try {
@@ -32,7 +32,8 @@ export default function ConnectedStoresPage() {
 
   useEffect(() => {
     if (searchParams.get('connected') === '1') {
-      toast.success(tr('Salla store connected and initial sync queued!', 'تم ربط متجر سلة وبدأت المزامنة!'));
+      const prov = searchParams.get('provider') === 'zid' ? 'Zid' : 'Salla';
+      toast.success(tr(`${prov} store connected and initial sync queued!`, `تم ربط متجر ${prov} وبدأت المزامنة!`));
       setSearchParams({});
     } else if (searchParams.get('error')) {
       toast.error(searchParams.get('error') || tr('OAuth connection failed', 'فشل ربط المتجر'));
@@ -43,14 +44,14 @@ export default function ConnectedStoresPage() {
 
   const handleConnect = async (providerKey: string) => {
     try {
-      setConnecting(true);
+      setConnectingProvider(providerKey);
       const res = await ecommerceApi.connectProvider(providerKey);
       if (res.authorization_url) {
         window.location.href = res.authorization_url;
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || tr('Could not start Salla OAuth', 'تعذر بدء الربط'));
-      setConnecting(false);
+      toast.error(err?.response?.data?.message || tr(`Could not start ${providerKey} OAuth`, 'تعذر بدء الربط'));
+      setConnectingProvider(null);
     }
   };
 
@@ -86,7 +87,7 @@ export default function ConnectedStoresPage() {
           {tr('E-commerce Marketplace & Connected Stores', 'سوق التكاملات والمتاجر المرتبطة')}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-          {tr('Connect your Salla store via official OAuth 2.0. Zid support is coming soon.', 'اربط متجر سلة عبر تفويض OAuth الرسمي. دعم زد قريباً.')}
+          {tr('Connect your Salla or Zid store via official OAuth 2.0.', 'اربط متجر سلة أو زد عبر تفويض OAuth الرسمي.')}
         </p>
       </div>
 
@@ -98,8 +99,8 @@ export default function ConnectedStoresPage() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {providers.map((p) => {
-              const isSalla = p.key === 'salla';
               const isComingSoon = !p.capabilities.available;
+              const isConnectingThis = connectingProvider === p.key;
               const connectedCount = stores.filter((s) => s.provider === p.key && s.connection_status === 'connected').length;
 
               return (
@@ -141,15 +142,15 @@ export default function ConnectedStoresPage() {
 
                   <button
                     type="button"
-                    disabled={isComingSoon || connecting || !isSalla}
+                    disabled={isComingSoon || Boolean(connectingProvider)}
                     onClick={() => handleConnect(p.key)}
                     className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#166534] hover:bg-[#14532d] text-white disabled:bg-slate-200 disabled:text-slate-500 cursor-pointer transition-colors"
                   >
                     {isComingSoon
                       ? tr('Coming Soon', 'قريباً')
-                      : connecting
-                        ? tr('Redirecting to Salla...', 'جاري التحويل إلى سلة...')
-                        : tr('Connect Salla Store', 'ربط متجر سلة')}
+                      : isConnectingThis
+                        ? tr(`Redirecting to ${p.name}...`, `جاري التحويل إلى ${p.name}...`)
+                        : tr(`Connect ${p.name} Store`, `ربط متجر ${p.name}`)}
                   </button>
                 </div>
               );
@@ -165,10 +166,13 @@ export default function ConnectedStoresPage() {
                     <div>
                       <div className="font-bold text-sm text-slate-900 flex items-center gap-2">
                         <span>{s.store_name || s.store_id}</span>
+                        <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-50 text-[#166534] font-bold">{s.provider}</span>
                         <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">{s.connection_status}</span>
                       </div>
-                      <div className="text-xs text-slate-500 flex items-center gap-2">
-                        <span>{s.store_domain || s.store_id}</span>
+                      <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+                        <span>ID: {s.store_id}</span>
+                        <span>·</span>
+                        <span>{s.store_domain || s.provider}</span>
                         {s.store_domain && (
                           <a href={s.store_domain.startsWith('http') ? s.store_domain : `https://${s.store_domain}`} target="_blank" rel="noreferrer" className="text-[#166534]">
                             <ExternalLink size={12} />

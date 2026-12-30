@@ -29,6 +29,12 @@ export const ecommerceApi = {
   registerWebhooks: (id: number) =>
     apiClient.post(`/ecommerce/integrations/${id}/webhooks/register`).then((r) => r.data),
 
+  getWebhookHealth: (id: number) =>
+    apiClient.get(`/ecommerce/integrations/${id}/webhooks/health`).then((r) => r.data),
+
+  recoverWebhooks: (id: number) =>
+    apiClient.post(`/ecommerce/integrations/${id}/webhooks/recover`).then((r) => r.data),
+
   disconnect: (id: number) =>
     apiClient.delete(`/ecommerce/integrations/${id}`).then((r) => r.data),
 
