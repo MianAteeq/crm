@@ -12,6 +12,7 @@ import {
   Search,
   Send,
   Settings2,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { interactiveMenuApi } from '../services/interactiveMenuApi';
@@ -94,6 +95,10 @@ export default function InteractiveMenuBuilderPage() {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryDesc, setNewCategoryDesc] = useState('');
   const [sessionTimeoutHours, setSessionTimeoutHours] = useState('24');
+
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiLanguage, setAiLanguage] = useState<'auto' | 'en' | 'ar'>('auto');
+  const [aiGenerating, setAiGenerating] = useState(false);
 
   const loadAll = async () => {
     try {
@@ -260,6 +265,46 @@ export default function InteractiveMenuBuilderPage() {
       await loadAll();
     } catch {
       toast.error(tr('Failed to add category', 'تعذر إضافة التصنيف'));
+    }
+  };
+
+  const handleGenerateWithAi = async () => {
+    if (!aiPrompt.trim() || aiPrompt.trim().length < 5) {
+      toast.error(tr('Please enter a prompt describing the menu you want.', 'يرجى إدخال وصف للقائمة المطلوبة.'));
+      return;
+    }
+    try {
+      setAiGenerating(true);
+      const res = await interactiveMenuApi.generateWithAi({
+        prompt: aiPrompt.trim(),
+        menu_type: form.menu_type === 'buttons' ? 'buttons' : 'list',
+        language: aiLanguage,
+      });
+      if (res.success && res.data) {
+        const g = res.data;
+        setForm((prev) => ({
+          ...prev,
+          name: g.name || prev.name,
+          description: g.description || prev.description,
+          menu_type: (g.menu_type as MenuType) || prev.menu_type,
+          welcome_message: g.welcome_message ?? prev.welcome_message,
+          header_text: g.header_text ?? prev.header_text,
+          body_text: g.body_text || prev.body_text,
+          footer_text: g.footer_text ?? prev.footer_text,
+          button_label: g.button_label ?? prev.button_label,
+          trigger_keywords: g.trigger_keywords || prev.trigger_keywords,
+          sections: g.sections && g.sections.length > 0 ? g.sections : prev.sections,
+          buttons: g.buttons && g.buttons.length > 0 ? g.buttons : prev.buttons,
+        }));
+        if (g.trigger_keywords && g.trigger_keywords.length > 0) {
+          setKeywordsText(g.trigger_keywords.join(', '));
+        }
+        toast.success(tr('Menu generated with DeepSeek AI! Review and publish when ready.', 'تم إنشاء القائمة بالذكاء الاصطناعي! راجعها ثم انشرها.'));
+      }
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || tr('AI menu generation failed', 'فشل إنشاء القائمة بالذكاء الاصطناعي'));
+    } finally {
+      setAiGenerating(false);
     }
   };
 
@@ -523,6 +568,69 @@ export default function InteractiveMenuBuilderPage() {
       {activeTab === 'builder' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+            {/* DeepSeek AI Menu Assistant */}
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#166534] text-white flex items-center justify-center">
+                    <Sparkles size={14} />
+                  </div>
+                  <div>
+                    <div className="text-xs font-black text-slate-900">
+                      {tr('AI Menu Assistant (DeepSeek)', 'مساعد إنشاء القوائم بالذكاء الاصطناعي (DeepSeek)')}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {tr('Describe your menu and DeepSeek will build sections, rows, and replies within WhatsApp limits.', 'صف القائمة المطلوبة وسيقوم DeepSeek ببناء الأقسام والخيارات والردود تلقائياً.')}
+                    </div>
+                  </div>
+                </div>
+                <select
+                  value={aiLanguage}
+                  onChange={(e) => setAiLanguage(e.target.value as 'auto' | 'en' | 'ar')}
+                  className="px-2.5 py-1 text-xs rounded-lg border border-emerald-200 bg-white font-semibold"
+                >
+                  <option value="auto">{tr('Auto Language', 'لغة تلقائية')}</option>
+                  <option value="en">English</option>
+                  <option value="ar">العربية</option>
+                </select>
+              </div>
+              <textarea
+                rows={2}
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                placeholder={tr(
+                  'e.g. Create a dermatology clinic WhatsApp menu with Book Appointment, Our Services, Monthly Offers, Our Branches (Riyadh, Jeddah), and Transfer to Human Support.',
+                  'مثال: أنشئ قائمة واتساب لعيادة تجميل تتضمن حجز موعد، خدماتنا، العروض الشهرية، فروعنا، والتحدث مع موظف.'
+                )}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              />
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Clinic main menu with booking, services, offers & branches',
+                    'E-commerce support menu with order status, returns & agent handover',
+                  ].map((sample) => (
+                    <button
+                      key={sample}
+                      type="button"
+                      onClick={() => setAiPrompt(sample)}
+                      className="px-2 py-1 rounded-lg bg-white border border-emerald-200 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-50 cursor-pointer"
+                    >
+                      {sample}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={aiGenerating}
+                  onClick={handleGenerateWithAi}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                >
+                  <Sparkles size={13} />
+                  {aiGenerating ? tr('Generating...', 'جاري الإنشاء...') : tr('Generate with DeepSeek AI', 'إنشاء بالذكاء الاصطناعي')}
+                </button>
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">{tr('Menu Name', 'اسم القائمة')}</label>

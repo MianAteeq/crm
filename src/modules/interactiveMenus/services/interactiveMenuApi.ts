@@ -34,4 +34,7 @@ export const interactiveMenuApi = {
 
   getAnalytics: () =>
     apiClient.get<{ success: boolean; data: MenuAnalyticsData }>('/whatsapp/menus/analytics').then((r) => r.data),
+
+  generateWithAi: (payload: { prompt: string; menu_type?: 'list' | 'buttons'; language?: 'auto' | 'en' | 'ar' }) =>
+    apiClient.post<{ success: boolean; data: Partial<InteractiveMenu> }>('/whatsapp/menus/ai-generate', payload).then((r) => r.data),
 };
