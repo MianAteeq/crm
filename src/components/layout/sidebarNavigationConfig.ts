@@ -16,6 +16,7 @@ import {
   Inbox,
   Instagram,
   LayoutDashboard,
+  Layers,
   Layers3,
   ListTodo,
   Mail,
