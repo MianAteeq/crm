@@ -121,6 +121,7 @@ export const buildSidebarNavigation = (t: Translate, isRtl = false): SidebarNavi
         route: '/templates',
         children: [
           { id: 'whatsapp-templates', label: label('WhatsApp templates', 'قوالب واتساب'), icon: FileText, route: '/templates' },
+          { id: 'whatsapp-interactive-menus', label: label('Interactive Menu Builder', 'منشئ القوائم التفاعلية'), icon: Layers, route: '/whatsapp/menus' },
           { id: 'whatsapp-numbers', label: label('WhatsApp numbers', 'أرقام واتساب'), icon: Smartphone, route: '/whatsapp/connect' },
           { id: 'whatsapp-billing', label: label('WhatsApp billing and payment methods on Meta', 'فوترة واتساب وطرق الدفع في Meta'), icon: CircleDollarSign, route: '/whatsapp/billing' },
           { id: 'whatsapp-settings', label: label('WhatsApp settings', 'إعدادات واتساب'), icon: Settings2, route: '/settings/whatsapp' },

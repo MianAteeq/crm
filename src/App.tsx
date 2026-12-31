@@ -82,6 +82,7 @@ import EcommerceAutomationPage from './modules/ecommerce/pages/EcommerceAutomati
 import EcommerceSyncHistoryPage from './modules/ecommerce/pages/EcommerceSyncHistoryPage';
 import EcommerceSettingsPage from './modules/ecommerce/pages/EcommerceSettingsPage';
 import AdminEcommercePage from './modules/ecommerce/pages/AdminEcommercePage';
+import InteractiveMenuBuilderPage from './modules/interactiveMenus/pages/InteractiveMenuBuilderPage';
 
 // Automation Pages & Layout
 import AutomationLayout from './pages/automation/AutomationLayout';
@@ -294,6 +295,7 @@ export default function App() {
           <Route path="integrations/ecommerce/automation" element={<EcommerceAutomationPage />} />
           <Route path="integrations/ecommerce/sync-history" element={<EcommerceSyncHistoryPage />} />
           <Route path="integrations/ecommerce/settings" element={<EcommerceSettingsPage />} />
+          <Route path="whatsapp/menus" element={<InteractiveMenuBuilderPage />} />
 
           {/* Media Storage & Advanced Reporting Routes */}
           <Route path="media-library" element={<MediaLibraryPage />} />
