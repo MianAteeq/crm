@@ -179,6 +179,8 @@ export default function InteractiveMenuBuilderPage() {
       ...form,
       status: targetStatus,
       trigger_keywords: keywords,
+      sections: form.menu_type === 'list' ? form.sections : [],
+      buttons: form.menu_type === 'buttons' ? form.buttons : [],
     };
 
     try {
